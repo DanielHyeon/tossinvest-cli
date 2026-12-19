@@ -154,7 +154,8 @@ func TestR1jDowngradeIsNotAWorsening(t *testing.T) {
 }
 
 // TestR1jGapCapExcessHeldBoundaries 는 「보유 초과 · 매도 안 함」 의 경계를 고정함: 하향된 상한 × 총자산을 「넘게」(같으면 없음) · k 0 ~ 2 · 판정 불가일은 없음 ·
-// 실제 정정 매도 회차와 겹쳐도 정정 수량이 k 와 무관하게 같음(이 줄은 정정 판단에 닿지 않음) · 이벤트 글자 그대로.
+// 실제 정정 매도 회차와 겹쳐도 정정 수량이 k 와 무관하게 같음(이 줄은 정정 판단에 닿지 않음) · 이벤트 글자 그대로 ·
+// 상한이 이미 사다리 맨 아래(0.5)면 구멍이 내린 것이 없으므로 기록 없음(r1j2 — design D10 141 (가) 「하향된 상한이 하향 전 상한보다 낮을 때만」).
 func TestR1jGapCapExcessHeldBoundaries(t *testing.T) {
 	for _, c := range []struct {
 		name     string
@@ -192,26 +193,75 @@ func TestR1jGapCapExcessHeldBoundaries(t *testing.T) {
 			}
 		}
 	}
-	// 정정 매도 회차(중립 → 방어, 상한 0.7 → 0.5)와 겹침: k 3 이어도 정정 수량이 k 0 과 같고, 「보유 초과」 줄은 하향된 상한(방어 0.5 → 0.5)으로 따로 남음.
-	sells := map[int]string{}
-	for _, k := range []int{0, 3} {
-		cx := v4Ctx(t, MarketKR, map[string]string{"X": "1100", "Y": "900"})
-		cx.regime.IndexGapCount, cx.prevRegime = k, RegimeNeutral
-		a := NewLedger().Accounts[1]
-		a.Cash[MarketKR] = "1000000"
-		a.Positions = []Position{v4Pos(a.ID, MarketKR, "X", "1000", "1000.0000"), v4Pos(a.ID, MarketKR, "Y", "1000", "1000.0000")}
-		log := DayLog{Trades: map[string][]Trade{}}
-		v4Signals(t, &a, cx, &log)
-		sells[k] = jsonOf(t, v4Sells(a))
-		if n := len(eventsOf([]DayLog{log}, EventRegimeReduce)); n != 1 {
-			t.Errorf("k=%d regime_reduce %d, want 1 (a real cap drop)", k, n)
-		}
-		if n := len(eventsOf([]DayLog{log}, "gap_cap_excess_held")); (k == 3) != (n == 1) || n > 1 {
-			t.Errorf("k=%d gap_cap_excess_held %d", k, n)
+	// 상한이 이미 사다리 맨 아래(0.5)인 판정된 날(악화 아님): 구멍이 내린 상한이 없으므로 노출이 0.5 × 총자산을 넘어도 기록 없음(r1j2 — design D10 141 (가)).
+	// KR 방어(세 계좌) · 레인 A 의 US 50% 제한(중립 · 200일선 아래 — laneACap). 바닥임은 accountCap 으로 먼저 단언함(표본이 바닥이 아니면 시험이 빈말이 됨).
+	for _, c := range []struct {
+		name   string
+		m      Market
+		regime string
+		ids    []int
+		px     string
+		avg    string
+		cash   string
+	}{
+		{"KR defense at the bottom", MarketKR, RegimeDefense, v4Accounts, "1200", "1200.0000", "1199999"},
+		{"US lane A neutral under the 50% limit", MarketUS, RegimeNeutral, []int{0}, "120.00", "120.0000", "119999.99"},
+	} {
+		for _, i := range c.ids {
+			cx := v4Ctx(t, c.m, map[string]string{"X": c.px})
+			cx.regime.Regime, cx.regime.IndexGapCount, cx.prevRegime, cx.worsened = c.regime, 3, c.regime, false
+			a := NewLedger().Accounts[i]
+			if got := accountCap(a.ID, c.m, cx.regime).FloatString(2); got != "0.50" {
+				t.Fatalf("%s %s: cap %s, want the ladder bottom 0.50", c.name, a.ID, got)
+			}
+			a.Cash[c.m] = c.cash
+			a.Positions = []Position{v4Pos(a.ID, c.m, "X", "1000", c.avg)}
+			log := DayLog{Trades: map[string][]Trade{}}
+			v4Signals(t, &a, cx, &log)
+			if e := eventsOf([]DayLog{log}, EventGapCapExcessHeld); len(e) != 0 {
+				t.Errorf("%s %s: gap_cap_excess_held %+v, want none (the gap lowered nothing)", c.name, a.ID, e)
+			}
+			if len(v4Sells(a)) != 0 || len(eventsOf([]DayLog{log}, EventRegimeReduce)) != 0 {
+				t.Errorf("%s %s: sells %+v — not a correction day", c.name, a.ID, v4Sells(a))
+			}
 		}
 	}
-	if sells[0] != sells[3] || sells[0] == "null" {
-		t.Errorf("correction sells k=0 %s vs k=3 %s — must be equal and non-empty", sells[0], sells[3])
+	// 정정 매도 회차와 겹침: k 3 이어도 정정 수량이 k 0 과 같음(이 줄은 정정 판단에 닿지 않음).
+	//   - 중립 → 방어(상한 0.7 → 0.5): 방어 0.5 는 바닥이라 구멍이 내린 것이 없음 → 「보유 초과」 기록 0(r1j2 — D10 141 (가), r1j 에서는 1 이었음).
+	//   - 공격 → 중립(상한 0.9 → 0.7, 구멍으로 0.5): 실제 하락과 겹친 회차 — 「보유 초과」 한 줄이 따로 남고 detail 은 하향 전 / 후 상한 글자 그대로.
+	// 장부: X 1000주 @1100 · Y 1000주 @900 → 노출 2,000,000. 중립 → 방어는 현금 1,000,000(총자산 3,000,000), 공격 → 중립은 현금 500,000(총자산 2,500,000 · 노출 80%).
+	for _, c := range []struct {
+		name, prev, now, cash, held string
+	}{
+		{"neutral→defense", RegimeNeutral, RegimeDefense, "1000000", ""},
+		{"offense→neutral", RegimeOffense, RegimeNeutral, "500000", "k=3 cap=0.70 gap_cap=0.50 exposure=2000000 equity=2500000"},
+	} {
+		sells := map[int]string{}
+		for _, k := range []int{0, 3} {
+			cx := v4Ctx(t, MarketKR, map[string]string{"X": "1100", "Y": "900"})
+			cx.regime.Regime, cx.regime.IndexGapCount, cx.prevRegime = c.now, k, c.prev
+			a := NewLedger().Accounts[1]
+			a.Cash[MarketKR] = c.cash
+			a.Positions = []Position{v4Pos(a.ID, MarketKR, "X", "1000", "1000.0000"), v4Pos(a.ID, MarketKR, "Y", "1000", "1000.0000")}
+			log := DayLog{Trades: map[string][]Trade{}}
+			v4Signals(t, &a, cx, &log)
+			sells[k] = jsonOf(t, v4Sells(a))
+			if n := len(eventsOf([]DayLog{log}, EventRegimeReduce)); n != 1 {
+				t.Errorf("%s k=%d regime_reduce %d, want 1 (a real cap drop)", c.name, k, n)
+			}
+			e := eventsOf([]DayLog{log}, EventGapCapExcessHeld)
+			switch {
+			case k == 0 || c.held == "":
+				if len(e) != 0 {
+					t.Errorf("%s k=%d gap_cap_excess_held %+v, want none", c.name, k, e)
+				}
+			case len(e) != 1 || e[0].Detail != c.held:
+				t.Errorf("%s k=%d gap_cap_excess_held %+v, want one %q", c.name, k, e, c.held)
+			}
+		}
+		if sells[0] != sells[3] || sells[0] == "null" {
+			t.Errorf("%s: correction sells k=0 %s vs k=3 %s — must be equal and non-empty", c.name, sells[0], sells[3])
+		}
 	}
 }
 

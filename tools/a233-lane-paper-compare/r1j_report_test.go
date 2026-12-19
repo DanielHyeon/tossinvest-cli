@@ -64,6 +64,33 @@ func TestR1jReportLines(t *testing.T) {
 			t.Errorf("gapGrade(%d, %s) = %q, want %q", c.k, c.regime, got, c.want)
 		}
 	}
+	// 마지막 신호 단계가 판정 불가면 「지금」 이유는 k 등급이 아니라 그 사유 글자(r1j2 — design D10 141 (나)): 실제는 새 매수 0 이므로
+	// 「매수 상한 한 칸 아래」 · 「정상 계산」 으로 읽히면 안 됨. k ≥ 10 도 코드가 index_gaps_over_limit 이라 같은 꼴(r1j 에서는 「새 매수 0」 만 적었음).
+	// 같은 줄의 「기간 안 등급별 날 수」 는 k 등급으로만 셈 — 다른 사유로 판정 불가인 날도 k 등급 칸에 들어감(D10 141 (다) ⓐ 한계, 글자로 고정해 둠).
+	// 위 head 의 판정된 k=3 문장(「매수 상한 한 칸 아래(0.70 → 0.50) — 정정 매도 없음」)은 그대로임.
+	for _, c := range []struct {
+		r    RegimeResult
+		want string
+	}{
+		{RegimeResult{Regime: RegimeDefense, Code: ReasonIndexRecentGapsOverLimit, Reason: ReasonIndexRecentGapsOverLimit, IndexGapCount: 4, IndexRecentGapCount: 3,
+			IndexBarMissing: "2026-11-02 2026-12-24 2026-12-28 2027-01-07"},
+			"KR 지금 k=4(2026-11-02, 2026-12-24, 2026-12-28, 2027-01-07 · 그중 최근 20봉 구간 안 3) — 새 매수 0 — 국면 판정 불가(index_recent_gaps_over_limit) · " +
+				"기간 안 정상 계산 0일 · 매수 상한 한 칸 아래 1일 · 새 매수 0 0일 · 창 확인 기록 없음 · US 이 기간 기록 없음\n"},
+		{RegimeResult{Regime: RegimeDefense, Code: ReasonIndexGapsOverLimit, Reason: ReasonIndexGapsOverLimit, IndexGapCount: 10, IndexBarMissing: "2026-11-02"},
+			"KR 지금 k=10(2026-11-02 · 그중 최근 20봉 구간 안 0) — 새 매수 0 — 국면 판정 불가(index_gaps_over_limit) · " +
+				"기간 안 정상 계산 0일 · 매수 상한 한 칸 아래 0일 · 새 매수 0 1일 · 창 확인 기록 없음 · US 이 기간 기록 없음\n"},
+		{RegimeResult{Regime: RegimeDefense, Code: ReasonMA200Unavailable, Reason: ReasonMA200Unavailable},
+			"KR 지금 k=0(없음 · 그중 최근 20봉 구간 안 0) — 새 매수 0 — 국면 판정 불가(ma200_unavailable) · " +
+				"기간 안 정상 계산 1일 · 매수 상한 한 칸 아래 0일 · 새 매수 0 0일 · 창 확인 기록 없음 · US 이 기간 기록 없음\n"},
+	} {
+		root := t.TempDir()
+		writeSynth(t, root, MarketKR, days[0], StageFills, synthStage{})
+		writeSynth(t, root, MarketKR, days[0], stageSignals, synthStage{regime: &c.r})
+		head, _ := w3cbReport(t, root, days[0])
+		if want := "- 지수 봉 구멍(200봉 창 — 영업일인데 봉이 없는 날, 누가 찾았든 같은 규칙): " + c.want; !strings.Contains(head, want) {
+			t.Errorf("%s: head lacks\n%q\nhead:\n%s", c.r.Code, want, head)
+		}
+	}
 	// 창 확인 미완료 · 기록 없음 문구.
 	r := &reporter{}
 	l := loaded{in: StageInput{Day: DayInput{IndexDaily: dailyFor(t, MarketKR, asc, risingIndex(len(asc))), CalendarCheckedFrom: asc[11]}}}
