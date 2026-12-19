@@ -82,6 +82,10 @@ func TestR1jReportLines(t *testing.T) {
 		{RegimeResult{Regime: RegimeDefense, Code: ReasonMA200Unavailable, Reason: ReasonMA200Unavailable},
 			"KR 지금 k=0(없음 · 그중 최근 20봉 구간 안 0) — 새 매수 0 — 국면 판정 불가(ma200_unavailable) · " +
 				"기간 안 정상 계산 1일 · 매수 상한 한 칸 아래 0일 · 새 매수 0 0일 · 창 확인 기록 없음 · US 이 기간 기록 없음\n"},
+		// 대조: 코드가 있어도 판정된 국면(20일선 아래 · 200일선 위 — 중립)이면 k 등급 문장 그대로(판정 불가 목록으로 가름, 코드 유무가 아님).
+		{RegimeResult{Regime: RegimeNeutral, Code: CodeBelow20Above200, Reason: ReasonBelow20Above200, IndexGapCount: 3, IndexBarMissing: "2026-11-02 2026-12-24 2026-12-28"},
+			"KR 지금 k=3(2026-11-02, 2026-12-24, 2026-12-28 · 그중 최근 20봉 구간 안 0) — 매수 상한 한 칸 아래(0.70 → 0.50) — 정정 매도 없음 · " +
+				"기간 안 정상 계산 0일 · 매수 상한 한 칸 아래 1일 · 새 매수 0 0일 · 창 확인 기록 없음 · US 이 기간 기록 없음\n"},
 	} {
 		root := t.TempDir()
 		writeSynth(t, root, MarketKR, days[0], StageFills, synthStage{})
