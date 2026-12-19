@@ -1,0 +1,45 @@
+# a233 r1j 사전 측정(브리프 할 일 1번) — 시작 커밋 ea78820bb, 2026-12-18, 편집 전
+# 방법: rtk proxy grep(비시험 .go = *_test.go 아닌 파일) + tools/logic-map AST(analysis/ast-evidence/r1j--*.before.ast.json, 25 함수 — 아래 목록).
+# f4e75cb14 에서 뽑았던 r1j--*.before 10개(RegimeAt · indexBarDefects · accountCap · laneACap · capDropped · regimeCapCheck · newDayCtx · placeBuy · fillDay ·
+# laneBSignals)는 ea78820bb 에서 다시 뽑아도 바이트가 같았음(git status 변화 없음 — 그 함수들의 소스 · 줄 번호가 그 사이 안 바뀜).
+# 새로 뽑은 15개: officialSupplier.chainDays · newOfficialSupplier · officialSupplier.supply · verifyState · judgeState · Run · reporter.indexBarDefectLine ·
+# reporter.regimeUnjudgedStreakLine · reporter.head · officialAdapter.Calendar · officialAdapter.latchTransient · officialAdapter.blocked · officialAdapter.capped ·
+# runCommand · drawReport.
+
+## ① 비시험 코드에서 DayInput{ 을 만드는 자리 전수 — 2곳
+- rules_dump.go:277  rulesJSONTag(DayInput{}, "LaneALogicStop") — 빈 리터럴(JSON 태그 이름을 읽는 반사용, 단계 입력을 만들지 않음).
+- supply_official.go:350  officialSupplier.supply 안 `in := StageInput{… Day: DayInput{Market: s.m, Date: day, TradingDays: …, IndexDaily: idx, Daily: …}}` — 원소 있는 리터럴은 이것 하나.
+→ 「생산의 유일한 공급자 = officialSupplier.supply」 와 맞음. 시험 TestR1jDayInputBuiltInOnePlace 가 「원소 있는 리터럴 = supply_official.go:supply 하나」 를 AST 로 고정(빈 리터럴은 세지 않음 —
+  rules_dump 의 반사용 자리를 오탐하지 않게, 양성 대조 = 심은 소스 2자리).
+
+## ② Transient() 를 읽는 자리 전수(비시험) — 정의 1 + 읽기 5
+- official.go:99   정의(첫 사유 기록 반환).
+- run_cmd.go:232   failed(): 실행이 오류로 끝났을 때만, 걸쇠 사유가 call_cap 이면 오류 문구에 「호출 상한 도달: --max-calls 를 올려 다시 실행」 을 붙임.
+- supply_official.go:252 · 253  futureDays(US 실적 구간의 미래 거래일 사슬): 걸쇠가 걸렸으면 오류(그 단계 미기록 — 공시 호출을 아낌).
+- supply_official.go:364  supply: 걸쇠가 걸렸으면 「official API transient failure (…) — stage not written, rerun later」 — 그 단계를 쓰지 않음(본 호출의 판정 자리).
+- supply_official.go:446  signals: 걸쇠가 걸렸으면 공시 조립을 부르지 않음(supply 가 어차피 버림).
+걸쇠를 거는 자리: official.go blocked()(호출 상한 — 다음 논리 호출 앞) · errorOutcome()(officialTransientReasons 사유). 어댑터는 run 명령 하나에 하나(runCommand 의 newOfficialAdapter) — 그 실행의 모든 단계가 공유.
+→ 창 확인 호출이 걸쇠를 걸면 같은 실행에서 그 뒤 supply 의 364 행이 단계를 버림. 그래서 창 확인은 걸쇠 없는 호출(official.go calendarUnlatched — Calendar 를 부르고 걸쇠 값만 되돌림)을 쓰고,
+  windowCall 은 Transient() 를 읽지 않고 결과 사유(officialTransientReasons · call_cap)로 「일시 실패」 를 가름. 본 호출 Calendar 의 걸쇠 동작은 그대로(TestR1jWindowCallLeavesNoLatch).
+
+## ③ Run 이 거래일 목록에서 메울 날을 고르는 식(state.go Run, 시작 커밋 509 ~ 539행 — 이 로트에서 편집 안 함)
+- seq = 거래일 목록(오름차순) 날마다 (d, fills), (d, signals). tgt = pos(D, stage), last = pos(마지막으로 쓴 단계)(없으면 −1), start = last + 1.
+- todo = seq[start : tgt+1] — 「마지막으로 쓴 단계 뒤 ~ 목표 단계」 의 위치 구간. 빠진 날 수 > maxFillDays(10) 이면 오류.
+- 창 확인이 걸은 날은 거래일 목록에 넣지 않으므로(DayInput.TradingDays 그대로 · CalendarWindowGaps 따로) seq 자체가 안 바뀜 → todo 불변.
+  (설령 L 앞에 옛 날이 더해져도 start 는 pos(L)+1 로 L 에 묶여 todo 가 안 바뀜 — 하지만 이 로트는 그 길도 쓰지 않음.)
+  A/B(r1j-ab.txt): 「거래일 목록 전부 같음」 으로 실측.
+
+## ④ 한 run 명령이 쓰는 단계 수(시장별)와 창 확인이 앞 단계에서 한도를 쓰면
+- KR: --stage fills|signals 회차 하나. fills 회차는 마지막으로 쓴 단계 뒤 빠진 날(최대 10일 × 체결 · 신호 2단계)을 메운 뒤 D 체결 단계 — 단계 1 ~ 21개, D 단계는 마지막 하나.
+  signals 회차는 D 신호 단계 하나(같은 날 체결 바로 뒤에만).
+- US: 한 회차가 체결 → 신호(그날 체결만 써 둔 상태면 신호만) + 그 앞 메우기. D 단계가 둘(체결 · 신호)이고 신호가 마지막.
+- 어댑터(호출 상한 · 걸쇠)는 실행 전체가 공유. 앞 단계에서 창 확인이 호출 상한까지 쓰면 그 뒤 단계의 본 호출이 blocked() → call_cap 걸쇠 → supply 364 행에서 「stage not written」.
+  메우기 단계는 D 단계보다 앞이라 영향 없음. US 는 D 단계가 둘이라 체결 단계에서 걸으면 같은 실행의 신호 단계가 미기록이 될 수 있음
+  → 구현: 창 확인은 그 실행의 마지막 D 단계에서 걸음(KR 은 회차 단계, US 는 신호 단계 — window_check.go walksHere). 그 단계 안에서는 본 호출 · 걸쇠 검사 뒤에 걸으므로
+  창 확인이 상한을 다 써도 그 단계는 쓰임(시험 TestR1jWindowStopsAndResumes/call_cap: 상한 = 본 호출 + 3 → 창 끝 물음 + 2걸음 뒤 「호출 상한」, 단계 기록 · rc 0).
+
+## 설계와 코드가 어긋난 자리 — 멈출 만한 것 없음, 구현자가 정한 것으로 보고
+- 브리프 5번 「D 단계의 본 호출이 다 끝나고」: US 는 D 단계가 둘 → 마지막 D 단계(신호)에서만 걸음(위 ④). 체결 단계 입력의 X 는 저장된 값(P1 등) 그대로 — 체결 단계는 국면을 계산하지 않음
+  (FillPhase 는 RegimeAt 을 부르지 않고 전날 신호 국면 pr.Regime 을 씀 — account_day.go FillPhase AST).
+- 브리프 6번 「indexBarDefects 의 가운데 구멍이면 전부 판정 불가 는 이 규칙으로 바뀐다」: indexBarDefects 는 고치지 않음(결함 봉 · 구멍 날짜를 돌려주는 그대로) —
+  판정은 RegimeAt 이 그 결과로 k · m · 「마지막 봉 바로 앞」 을 셈. 영업일 합치기는 RegimeAt 이 거래일 목록 ∪ calendar_window_gaps 를 넘겨서(X 가 빈 값이면 목록만).

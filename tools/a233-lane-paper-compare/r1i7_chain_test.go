@@ -110,8 +110,9 @@ func r1i7ChainHoleFromLastStage(t *testing.T) {
 		w := r1i7World(t)
 		r1iRunKR(t, w, r1i7D, StageFills)
 		r1iRunKR(t, w, r1i7D, stageSignals)
-		if r := r1iStageAccounts(t, w.state, r1i7D, stageSignals).Ledger.Progress[MarketKR].Regime; r.Code != "index_bar_missing" || r.IndexBarMissing != "2025-10-22" || r.IndexBarMalformed != "" {
-			t.Errorf("D regime code %q missing %q malformed %q, want index_bar_missing on 2025-10-22", r.Code, r.IndexBarMissing, r.IndexBarMalformed)
+		// r1j: 10-22 는 D 의 마지막 봉 바로 앞이 아니라 k 로 셈. 10-18(첫 실행 날의 직전 영업일보다 앞 — 옛 사슬은 못 봄)은 창 확인이 찾음 → k = 2, 판정됨.
+		if r := r1iStageAccounts(t, w.state, r1i7D, stageSignals).Ledger.Progress[MarketKR].Regime; r.Code != "" || r.IndexBarMissing != "2025-10-18 2025-10-22" || r.IndexGapCount != 2 || r.IndexBarMalformed != "" {
+			t.Errorf("D regime code %q missing %q k %d malformed %q, want judged with k=2 on 2025-10-18 2025-10-22", r.Code, r.IndexBarMissing, r.IndexGapCount, r.IndexBarMalformed)
 		}
 	})
 }

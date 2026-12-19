@@ -252,6 +252,10 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 		}
 		fmt.Fprintf(stdout, "run: %s %s %s 씀\n", m, day, st)
 	}
+	// 창 확인 진행 줄(r1j — 몇 번째 봉까지 · 멈춘 이유). 쓴 실행에서만(버린 단계의 줄은 내지 않음).
+	if line := sup.windowLine(); line != "" {
+		fmt.Fprintln(stdout, line)
+	}
 	// 공시 한도로 갱신 못 한 종목(D10 72) · 메우기 원문 없는 종목(D12 추가 4) — 조용히 넘어가지 않게, 리포트에도 남음. 실행이 성공한 뒤에만 — 버린 단계의 줄은 내지 않음.
 	for _, line := range sup.deferred {
 		fmt.Fprintln(stdout, line)

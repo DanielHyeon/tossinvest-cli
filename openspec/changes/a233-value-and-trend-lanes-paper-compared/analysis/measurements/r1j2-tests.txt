@@ -1,0 +1,15 @@
+# a233 r1j2 시험 수 · 벽시계(패키지 tools/a233-lane-paper-compare 하나 — 저장소 전체 · make gate · make sdd-check 는 돌리지 않음)
+# 명령: systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue env GOCACHE=<전용 .a233-r1j2-gocache>
+#        rtk proxy go test -count=1 -json ./tools/a233-lane-paper-compare/   (-trimpath 없음 — 소스 경로를 읽는 시험이 있음)
+# 셈: JSON 에서 「/」 없는 Test 이름의 Action pass · fail · skip 만 셈.
+# 시작 20ba80eec: 최상위 901 통과 / 실패 0(브리프).
+# 1차(생산 수리 93c2aa19e 직후 작업 트리): rc 0 · 벽시계 107 s · {'pass': 901} · 실패 []
+# 2차(대조 행을 더한 2cc821b47): rc 0 · 벽시계 144 s(23:35:40 KST 시작, Manager 변이 판과 겹침) · {'pass': 901} · 실패 [] · stderr 0 바이트
+# 3차(Manager 생존 변이 Q02 · Q08 을 닫는 새 시험 둘을 더한 3d695c9f3): rc 0 · 벽시계 107 s(2026-12-19 23:49:54 KST 시작) · {'pass': 903} · 실패 [] · stderr 0 바이트.
+# 4차(Q17 을 닫는 새 시험을 더한 끝 b43adf3b0 — 아래가 이 로트의 판정): rc 0 · 벽시계 194 s(2026-12-20 00:05:55 KST 시작, Manager 변이 판과 겹침) ·
+#   {'pass': 904} · 실패 [] · stderr 0 바이트. 904 = 901 + 새 최상위 시험 셋(TestR1jWindowStopsOnBrokenSession · TestR1jDowngradeOtherBindingKeepsReason · TestR1jWindowChainSkipsW0).
+#   1 · 2차에서 최상위 수가 901 그대로인 것은 새 시험 함수를 만들지 않고 기존 두 시험(TestR1jGapCapExcessHeldBoundaries · TestR1jReportLines)에 묶음 · 행을 더했기 때문임.
+# go vet: rtk proxy go vet ./tools/a233-lane-paper-compare/ → rc 0(2cc821b47 · 3d695c9f3 · b43adf3b0 작업 트리)
+# gofmt: /usr/local/go/bin/gofmt -l tools/a233-lane-paper-compare/ → 빈 출력(b43adf3b0 작업 트리 · which gofmt → /usr/local/go/bin/gofmt — 도구 있음, 「검사 0」 아님)
+# RED: analysis/measurements/r1j2-red.txt(수리 전 생산 코드에서 예상한 실패만). 골든: analysis/measurements/r1j2-golden-diff.txt(변화 없음).
+# 리뷰: not-applicable: 리포트 · 기록 문구 두 자리의 작은 수리(사용자 지시 2026-12-19 「간단한 건 리뷰 할 필요 없음」), Manager 가 검증함

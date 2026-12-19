@@ -30,11 +30,14 @@ const stateDiffMax = 20
 const stateDiffValueMax = 120
 
 // verifiedMarket 은 시장 하나의 검증 결과임: 쓴 단계(순서대로) · 마지막 단계까지 다시 계산한 원장(단계가 없으면 NewLedger()) ·
-// 마지막 단계에 저장된 거래일 목록(day.trading_days — 공급자가 다음 실행의 목록에 합침, 단계가 없으면 nil).
+// 마지막 단계에 저장된 거래일 목록(day.trading_days — 공급자가 다음 실행의 목록에 합침, 단계가 없으면 nil) ·
+// 마지막 단계의 창 확인 X(day.calendar_checked_from — 빈 값 = 이 칸 전 기록) · 창 확인 구멍(day.calendar_window_gaps) — 공급자가 이어 걷고 다시 대조함(r1j).
 type verifiedMarket struct {
 	refs   []stageRef
 	ledger Ledger
 	days   []string
+	x      string
+	gaps   []string
 }
 
 // heldStage 는 단계 하나를 한 번 읽은 바이트(inputs · signals · accounts 순)임. err 는 그 단계 읽기(readStage) 실패 — 그때 files 는 쓰지 않음.
@@ -132,13 +135,15 @@ func judgeState(s heldState, cur *RulesStamp) (map[Market]verifiedMarket, int, e
 			var in struct {
 				Day struct {
 					TradingDays []string `json:"trading_days"`
+					X           string   `json:"calendar_checked_from"`
+					Gaps        []string `json:"calendar_window_gaps"`
 				} `json:"day"`
 			}
 			// 방어용 — 같은 바이트를 computeStage 가 이미 해석했음.
 			if err := json.Unmarshal(lastIn, &in); err != nil {
 				return nil, n, fmt.Errorf("%s: %s %s: %w", stateUnreadable, m, refs[len(refs)-1].name(), err)
 			}
-			vm.days = in.Day.TradingDays
+			vm.days, vm.x, vm.gaps = in.Day.TradingDays, in.Day.X, in.Day.Gaps
 		}
 		out[m] = vm
 	}

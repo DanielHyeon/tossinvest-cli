@@ -12,7 +12,7 @@ func r1i7FutureBarsIgnored(t *testing.T) {
 	t.Run("bars after as-of are not read (N36)", func(t *testing.T) {
 		days := tradingDays(t, "2025-01-01", 270)
 		asOf := days[259] // 뒤로 10 봉(days[260..269])
-		clean, err := RegimeAt(MarketKR, newR1iIndex(t, MarketKR, days).bars, asOf, days)
+		clean, err := RegimeAt(MarketKR, newR1iIndex(t, MarketKR, days).bars, asOf, days, "", nil)
 		if err != nil || clean.Code != "" || clean.IndexBarMissing != "" || clean.IndexBarMalformed != "" || clean.Regime != "offense" {
 			t.Fatalf("clean future = %+v, %v; want judged offense", clean, err)
 		}
@@ -23,13 +23,13 @@ func r1i7FutureBarsIgnored(t *testing.T) {
 			{"future bar high < low", newR1iIndex(t, MarketKR, days).set(days[265], "2139", "2141")},
 			{"future hole", newR1iIndex(t, MarketKR, days).drop(days[263])},
 		} {
-			got, err := RegimeAt(MarketKR, c.ix.bars, asOf, days)
+			got, err := RegimeAt(MarketKR, c.ix.bars, asOf, days, "", nil)
 			if err != nil || got != clean {
 				t.Errorf("%s: RegimeAt = %+v, %v\nwant the clean-future result %+v (the guard must not read bars after %s)", c.name, got, err, clean, asOf)
 			}
 		}
 		// 짝(픽스처가 눈멀지 않음): 같은 결함을 asOf 봉에 심으면 판정 불가.
-		got, err := RegimeAt(MarketKR, newR1iIndex(t, MarketKR, days).set(asOf, "2139", "2141").bars, asOf, days)
+		got, err := RegimeAt(MarketKR, newR1iIndex(t, MarketKR, days).set(asOf, "2139", "2141").bars, asOf, days, "", nil)
 		if err != nil || got.Code != "index_bar_malformed" || got.IndexBarMalformed != asOf {
 			t.Errorf("as-of bar high < low = %+v, %v; want index_bar_malformed on %s", got, err, asOf)
 		}

@@ -1,0 +1,22 @@
+# a233 r1j A/B — 시작 ea78820bb ↔ 끝 19e91ee17(git archive 두 쪽, 옛 시험 집합 — 새 r1j 시험 파일 넷은 새 쪽에서 뺌). 2026-12-18
+# 명령: A233_AB_KEEP=1 python3 -I $C/analysis/harness/r1j_ab/ab.py <워크트리> ea78820bb 19e91ee17 → rc 0
+# 읽는 법: verdict_changed 5 = 판정이 바뀐 첫 단계(아래 표 — 설명 규칙 ① 가운데 구멍 → k · ② 메우는 단계가 창 확인 전 X 로 미완료), downstream 55 = 같은 상태 루트에서 그 뒤 원장이 갈린 단계,
+#   record_only 39 = 판정 · 신호 같고 국면 기록 칸(k · m · 구멍 날짜)만 더해짐, inputs 236 단계 = 새 칸 셋 + 달력 출처 기록(9207건 — 전부 official/market-calendar)만 다름,
+#   거래일 목록은 모든 단계에서 같음(inputs 비교에 포함). 리포트 223 = 새 줄만, 1 = 판정이 바뀐 시험의 리포트. 맵 순회로 순번이 섞인 6 단계는 다중집합 동일. BAD 0 · unexplained 0.
+# 스텁 달력이 옛 날짜에 답하지 않아 판정이 바뀐 세계: 시험 세계 fixture 에 옛 날짜 달력(oldCalendar)을 더한 뒤 0(첫 판 — 이 수리 전 — 은 index_window_unverified 로 9개 시험이 깨짐: r1j-red 이후 1차 전건 기록).
+# 시험 하나 제외: TestR1iReportDrawReadsNoDisk(두 쪽 모두 — drawReport 계측이 그 구조 시험을 깸, 단계 · 리포트 순번과 무관).
+
+base ea78820bb · new 19e91ee17 · HEAD 27cdf7bce898786d581ddb607e1092a2b9f956b0 · 새 쪽에서 뺀 시험 파일 ['r1j_cap_test.go', 'r1j_regime_test.go', 'r1j_report_test.go', 'r1j_window_test.go']
+old: go test rc 0
+new: go test rc 0
+stages old 3175 new 3175 · reports old 224 new 224
+순서만 다름(맵 순회 — 시험별 다중집합 동일): {'TestW3cbBadRecordValuesFailReport': 6}
+{"BAD": 0, "downstream": 55, "extra_calendar_sources": 9207, "inputs_new_fields_and_calendar_sources_only": 236, "inputs_same": 2933, "permuted_same_multiset": 6, "record_only": 39, "reports": 224, "reports_new_lines_only": 223, "reports_with_verdict_change": 1, "signals_accounts_same": 3076, "stages": 3175, "unexplained": 0, "verdict_changed": 5}
+판정이 바뀐 단계(시험 · 단계 · 옛 사유 → 새 사유 · k · 새 구멍 날짜):
+   TestR1iMarketsNotMixed | days/KR/2025-10-24/signals | index_bar_missing | (판정됨) | 2 | 2025-10-18 2025-10-22
+   TestR1iChainListAndCalls | days/KR/2025-10-24/signals | index_bar_missing | (판정됨) | 2 | 2025-10-18 2025-10-22
+   TestR1iChainHoleIsIndexBarMissingOnRun | days/KR/2026-06-10/signals | index_bar_missing | (판정됨) | 1 | 2026-06-08
+   TestR1iChainHoleIsIndexBarMissingOnRun | days/KR/2025-10-24/signals | index_bar_missing | (판정됨) | 2 | 2025-10-18 2025-10-22
+   TestRunUSResumesNextDayAfterFillsOnlyDay | days/US/2025-10-27/signals | (판정됨) | index_window_unverified | 0 | 
+뒤따라 갈린 단계(시험별 수): {'TestR1iMarketsNotMixed': 21, 'TestR1iChainListAndCalls': 16, 'TestR1iChainHoleIsIndexBarMissingOnRun': 17, 'TestRunUSResumesNextDayAfterFillsOnlyDay': 1}
+HEAD 시작 = 끝: True

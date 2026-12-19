@@ -1,0 +1,29 @@
+{
+  "file": "tools/a233-lane-paper-compare/regime_index_guard.go",
+  "source_sha256": "4fbe3ada67a5f23c9d71b45f1af45f7d46d9b303e622cd7eab26a591916c0bf5",
+  "package": "main",
+  "function": "gapDowngrade",
+  "signature": "gapDowngrade(params=1, results=1)",
+  "start": {
+    "line": 42,
+    "column": 1
+  },
+  "end": {
+    "line": 42,
+    "column": 92
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 42,
+        "column": 33
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

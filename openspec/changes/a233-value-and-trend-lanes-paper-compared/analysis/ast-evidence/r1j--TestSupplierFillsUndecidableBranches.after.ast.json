@@ -1,0 +1,517 @@
+{
+  "file": "tools/a233-lane-paper-compare/run_cmd_test.go",
+  "source_sha256": "94d8f6a69fba36e0a524152f7dd5f8eeff6eff3118c122525d3cde22116fed1b",
+  "package": "main",
+  "function": "TestSupplierFillsUndecidableBranches",
+  "signature": "TestSupplierFillsUndecidableBranches(params=1, results=0)",
+  "start": {
+    "line": 1165,
+    "column": 1
+  },
+  "end": {
+    "line": 1217,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 1173,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 1181,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 1187,
+        "column": 3
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 1190,
+        "column": 3
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 1193,
+        "column": 3
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 1200,
+        "column": 2
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "if",
+      "at": {
+        "line": 1203,
+        "column": 2
+      }
+    },
+    {
+      "id": "B8",
+      "kind": "if",
+      "at": {
+        "line": 1208,
+        "column": 3
+      }
+    },
+    {
+      "id": "B9",
+      "kind": "if",
+      "at": {
+        "line": 1214,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 1179,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 1179,
+        "column": 45
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 1210,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 1212,
+        "column": 3
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 1167,
+        "column": 7
+      },
+      "text": "newRunWorld"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1169,
+        "column": 34
+      },
+      "text": "runCalendarJSON"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1171,
+        "column": 10
+      },
+      "text": "officialTestAdapter"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1172,
+        "column": 12
+      },
+      "text": "newOfficialSupplier"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1172,
+        "column": 32
+      },
+      "text": "context.Background"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1172,
+        "column": 57
+      },
+      "text": "lateRec"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1174,
+        "column": 3
+      },
+      "text": "t.Fatal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1176,
+        "column": 10
+      },
+      "text": "NewLedger"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1179,
+        "column": 10
+      },
+      "text": "w.hitCount"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1179,
+        "column": 52
+      },
+      "text": "Get"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1179,
+        "column": 52
+      },
+      "text": "u.Query"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1185,
+        "column": 13
+      },
+      "text": "minuteHits"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1186,
+        "column": 14
+      },
+      "text": "s.supply"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1188,
+        "column": 4
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1191,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1193,
+        "column": 11
+      },
+      "text": "minuteHits"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1193,
+        "column": 44
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1194,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1194,
+        "column": 111
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1198,
+        "column": 2
+      },
+      "text": "delete"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1198,
+        "column": 21
+      },
+      "text": "officialStockKey"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1199,
+        "column": 13
+      },
+      "text": "s.supply"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1200,
+        "column": 19
+      },
+      "text": "a.Transient"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1201,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1201,
+        "column": 46
+      },
+      "text": "a.Transient"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1204,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1208,
+        "column": 6
+      },
+      "text": "Get"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1208,
+        "column": 6
+      },
+      "text": "r.URL.Query"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1208,
+        "column": 49
+      },
+      "text": "Get"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1208,
+        "column": 49
+      },
+      "text": "r.URL.Query"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1209,
+        "column": 4
+      },
+      "text": "http.Error"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1214,
+        "column": 15
+      },
+      "text": "s.supply"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1214,
+        "column": 63
+      },
+      "text": "strings.Contains"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1214,
+        "column": 80
+      },
+      "text": "err.Error"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1215,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1166,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1167,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 1168,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 1169,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1171,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1172,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1176,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 1177,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1178,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1185,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1186,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1193,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1199,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1203,
+        "column": 5
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 1207,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1214,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

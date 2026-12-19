@@ -109,6 +109,16 @@ func (a *Account) regimeCapCheck(c *dayCtx, b book, sells map[string]*Order, log
 	}
 	m := c.in.Market
 	capRatio := accountCap(a.ID, m, c.regime)
+	// 보유 초과 · 매도 안 함(r1j — D10 138 (나)): k 3 ~ 9 라 체결 때 매수 상한이 한 칸 내려간 날, 노출이 그 하향된 상한 × 총자산을 넘으면 기록만(주문 0).
+	// 하향된 상한이 하향 전 상한보다 실제로 낮을 때만 적음(r1j2 — D10 141 (가)): 이미 사다리 맨 아래(방어 50% · 레인 A 의 US 50% 제한)면
+	// gapCapDown 이 같은 값을 돌려주므로 구멍이 내린 것이 없음 — 「사유: 자료 구멍」 으로 읽히는 줄을 남기지 않음.
+	// 정정 매도 회차여도 따로 한 줄(공격 → 중립처럼 실제 하락과 겹친 회차) — 아래 정정 매도 · 초과 알림은 하향 전 상한 그대로.
+	if k := c.regime.IndexGapCount; gapDowngrade(k) {
+		if low := gapCapDown(capRatio); low.Cmp(capRatio) < 0 && b.exposure.Cmp(mul(low, b.equity)) > 0 {
+			log.event(a, m, "", EventGapCapExcessHeld, c.regime.Regime,
+				fmt.Sprintf("k=%d cap=%s gap_cap=%s exposure=%s equity=%s", k, capRatio.FloatString(2), low.FloatString(2), fmtMoney(m, b.exposure), fmtMoney(m, b.equity)))
+		}
+	}
 	if a.capDropped(c) {
 		reasonSells, reduce := a.reduceTo(c, b, capRatio, sells)
 		log.event(a, m, "", EventRegimeReduce, c.prevRegime+"→"+c.regime.Regime,

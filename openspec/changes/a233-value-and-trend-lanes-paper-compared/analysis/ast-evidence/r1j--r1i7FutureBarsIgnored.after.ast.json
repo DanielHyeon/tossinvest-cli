@@ -1,0 +1,211 @@
+{
+  "file": "tools/a233-lane-paper-compare/r1i7_regime_test.go",
+  "source_sha256": "481fd7c08df1059dec84e017035ff370151e62469b3da2a9aa195feef30f8072",
+  "package": "main",
+  "function": "r1i7FutureBarsIgnored",
+  "signature": "r1i7FutureBarsIgnored(params=1, results=0)",
+  "start": {
+    "line": 11,
+    "column": 1
+  },
+  "end": {
+    "line": 37,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 16,
+        "column": 3
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 19,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 27,
+        "column": 4
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 33,
+        "column": 3
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 12,
+        "column": 2
+      },
+      "text": "t.Run"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 13,
+        "column": 11
+      },
+      "text": "tradingDays"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 15,
+        "column": 17
+      },
+      "text": "RegimeAt"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 15,
+        "column": 36
+      },
+      "text": "newR1iIndex"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 17,
+        "column": 4
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 23,
+        "column": 30
+      },
+      "text": "set"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 23,
+        "column": 30
+      },
+      "text": "newR1iIndex"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 24,
+        "column": 20
+      },
+      "text": "drop"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 24,
+        "column": 20
+      },
+      "text": "newR1iIndex"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 26,
+        "column": 16
+      },
+      "text": "RegimeAt"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 28,
+        "column": 5
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 32,
+        "column": 15
+      },
+      "text": "RegimeAt"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 32,
+        "column": 34
+      },
+      "text": "set"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 32,
+        "column": 34
+      },
+      "text": "newR1iIndex"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 34,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 13,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 14,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 15,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 26,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 32,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

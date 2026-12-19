@@ -20,6 +20,14 @@ type DayInput struct {
 	// omitempty 라 false 면 inputs.json 바이트가 이 필드 전과 같음. true 면 CandidateA.LogicStop nil 과 줄이 없는 계좌 A 보유 종목은 판정 불가(매도 없음 ·
 	// 신규 매수 · 역배열 추가 매수 멈춤, D10 114).
 	LaneALogicStop bool `json:"lane_a_logic_stop,omitempty"`
+	// 창 확인 칸(r1j — design D10 135 ~ 137, 전부 omitempty):
+	// CalendarCheckedFrom = X — 공식 달력의 직전 영업일 사슬을 끊김 없이 따라 확인한 가장 이른 날(X ~ D 의 영업일을 다 앎). 빈 값 = 이 칸 전 기록 ·
+	// 공급자 없는 시험 입력이라 창 확인 검사를 하지 않음(옛 단계를 다시 계산해도 바이트 · 판정 불변). 생산 공급자(officialSupplier.supply)는 늘 적음.
+	// CalendarWindowGaps = 창 확인이 걸으며 찾은 구멍(영업일인데 지수 봉이 없는 날, 날짜 오름차순) — 거래일 목록(TradingDays)에는 넣지 않음.
+	// CalendarWindowEnd = 그 실행의 창 끝 물음(창의 가장 오래된 봉 날짜의 달력을 걷기 전에 한 번 물음) 결과: answered · no_answer · unasked — 물은 실행의 D 단계에만.
+	CalendarCheckedFrom string   `json:"calendar_checked_from,omitempty"`
+	CalendarWindowGaps  []string `json:"calendar_window_gaps,omitempty"`
+	CalendarWindowEnd   string   `json:"calendar_window_end,omitempty"`
 }
 
 // CandidateA 는 레인 A 후보 하나의 공시 입력임(KR KOSPI 시총 상위 200, US 시총 상위 500).

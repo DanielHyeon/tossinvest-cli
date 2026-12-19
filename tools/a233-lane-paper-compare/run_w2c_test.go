@@ -209,6 +209,7 @@ func usSkipWorld(t *testing.T) (*runWorld, []string) {
 	for i := 0; i+1 < len(chain); i++ {
 		f.calendar["US|"+chain[i]] = usCalendarNextJSON(chain[i], chain[i+1])
 	}
+	f.oldCalendar = map[string]string{"US": chain[0]} // 옛 날짜는 평일 달력(r1j 창 확인 — 이 세계의 거래일은 평일)
 	f.series[officialStockKey("ONEQ", "1d")] = runSeries(t, "USD", dailyAsBars(dailyFor(t, MarketUS, all, risingIndex(262))))
 	var oneq []Bar
 	for _, d := range all[259:] {

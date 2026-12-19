@@ -114,7 +114,7 @@ func TestRegime199Versus200Bars(t *testing.T) {
 		{"199-bar fixture", only199, dates199, dates199[198], RegimeResult{AsOf: dates199[198], Regime: RegimeDefense, Reason: ReasonMA200Unavailable, Code: ReasonMA200Unavailable, Bars: 199, LastBarDate: dates199[198], CloseSource: dailyCloseSource[MarketKR]}},
 	}
 	for _, c := range cases {
-		got, err := RegimeAt(MarketKR, c.bars, c.asOf, c.days)
+		got, err := RegimeAt(MarketKR, c.bars, c.asOf, c.days, "", nil)
 		if err != nil {
 			t.Errorf("%s: RegimeAt error %q, want %+v", c.name, err, c.want)
 			continue
@@ -167,7 +167,7 @@ func TestRegimeRules(t *testing.T) {
 	}
 	for _, c := range cases {
 		bars, dates := dailySeries(t, MarketKR, "2025-01-02", c.closes)
-		got, err := RegimeAt(MarketKR, bars, dates[len(dates)-1], dates)
+		got, err := RegimeAt(MarketKR, bars, dates[len(dates)-1], dates, "", nil)
 		if err != nil {
 			t.Fatalf("%s: RegimeAt: %v", c.name, err)
 		}
@@ -198,7 +198,7 @@ func TestRegimeStaleLastBar(t *testing.T) {
 		{"2 trading days stale", days[251], RegimeResult{AsOf: days[251], Regime: RegimeDefense, Reason: ReasonRegimeBarStale, Code: ReasonRegimeBarStale, Bars: 250, LastBarDate: last, CloseSource: dailyCloseSource[MarketKR]}},
 	}
 	for _, c := range cases {
-		got, err := RegimeAt(MarketKR, bars, c.asOf, days)
+		got, err := RegimeAt(MarketKR, bars, c.asOf, days, "", nil)
 		if err != nil {
 			t.Errorf("%s: RegimeAt error %v", c.name, err)
 			continue
@@ -207,7 +207,7 @@ func TestRegimeStaleLastBar(t *testing.T) {
 			t.Errorf("%s: RegimeAt = %+v, want %+v", c.name, got, c.want)
 		}
 	}
-	if _, err := RegimeAt(MarketKR, bars, "2026-12-26", days); err == nil {
+	if _, err := RegimeAt(MarketKR, bars, "2026-12-26", days, "", nil); err == nil {
 		t.Errorf("RegimeAt accepted an as-of date missing from the trading-day list")
 	}
 }
@@ -223,7 +223,7 @@ func TestDailyRejectsBadInput(t *testing.T) {
 		if _, err := DailyHistory(MarketKR, bars); err == nil {
 			t.Errorf("%s: DailyHistory accepted bad input", name)
 		}
-		if _, err := RegimeAt(MarketKR, bars, "2026-12-04", []string{"2026-12-04"}); err == nil {
+		if _, err := RegimeAt(MarketKR, bars, "2026-12-04", []string{"2026-12-04"}, "", nil); err == nil {
 			t.Errorf("%s: RegimeAt accepted bad input", name)
 		}
 	}
@@ -233,7 +233,7 @@ func TestDailyRejectsBadInput(t *testing.T) {
 func TestRegimeRejectsBadAsOfAndEmpty(t *testing.T) {
 	bars, _ := dailySeries(t, MarketKR, "2025-01-02", seq(100, 1, 250))
 	for _, d := range []string{"2025-9-1", "garbage"} {
-		if _, err := RegimeAt(MarketKR, bars, d, []string{d}); err == nil {
+		if _, err := RegimeAt(MarketKR, bars, d, []string{d}, "", nil); err == nil {
 			t.Errorf("RegimeAt accepted as-of %q", d)
 		}
 	}

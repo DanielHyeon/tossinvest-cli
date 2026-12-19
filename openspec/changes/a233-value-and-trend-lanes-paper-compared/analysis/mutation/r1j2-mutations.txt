@@ -1,0 +1,97 @@
+# a233 r1j2 변이 — 하네스 $C/analysis/harness/r1j2_mutation/mutate.py(r1j 구현자 하네스를 그대로 읽음 → r1i 하네스 틀: 사본에서만 · 무변이 대조군 앞뒤 GREEN · 앵커 1회 ·
+# 원본 sha256 불변 · 메모리 상한 6G · 디스크 문턱(20개 이상 · 20 GB · 바닥 2 GB) · 판별 전용 go 캐시 — 빼거나 낮추지 않음). 실호출 0. 사본 접두 a233-r1j2-mut-.
+#
+# 판 3(이 기록의 판정) — 트리 b43adf3b0(생산 93c2aa19e + 시험 보강 2cc821b47 · 3d695c9f3 · b43adf3b0), 2026-12-20 00:09:26 ~ 00:52:08 KST,
+#        systemd-run --user --unit=a233-r1j2-mut(Manager 변이 판 a233-r1j-mgr-mut 과 같은 기계에서 함께 돎 — 캐시 폴더 따로).
+#        변이 23 = r1j 변이 가운데 regime_cap.go · report_r1j.go 를 건드리는 11(J13 J14p J15p J16 J25 J37 J38 J51b J54a J54b J54c — J14 · J15 는 수리로 앵커가
+#        옮겨져 같은 뜻으로 옮김) + 새 갈래 K 8(수리 1 · 2) + Manager 독립 변이 생존을 닫는 MQ02 · MQ08 · MQ17 + 확인용 MQ24.
+#        대조군 처음 · 끝 GREEN(SURVIVED []), 원본 sha256 7bb814a6… 불변, DISK 최솟값 gocache 330.0 · tmp 178.6 · root 330.0 GB.
+#        합계: CAUGHT 23 · SURVIVED 0 · NOT_APPLIED 0 · CAUGHT-OTHER 0 · CAUGHT-PANIC 0 · BUILD-FAIL 0.
+#   - Manager 독립 변이(20ba80eec)에서 생존한 셋을 닫은 시험(Manager 지시 2026-12-19 「생존한 변이도 시험 보강」):
+#       Manager Q02 — TestR1jWindowStopsOnBrokenSession(r1j_window_test.go) → MQ02 CAUGHT
+#       Manager Q08 — TestR1jDowngradeOtherBindingKeepsReason(r1j_cap_test.go) → MQ08 CAUGHT
+#       Manager Q17 — TestR1jWindowChainSkipsW0(r1j_window_test.go) → MQ17 CAUGHT
+#     MQ24(windowCall 사전 확인 「case s.a.capped()」 삭제 — Manager Q04 동등성이 기대는 자리)는 기존 TestR1jWindowStopsAndResumes/call cap 이 「멈춘 이유 호출 상한」 글자로 잡음.
+#   - K07(덮어쓰기를 「코드 유무」 로 가름)을 잡는 대조 행(판정된 20일선 아래 · 200일선 위 중립 k=3)은 변이 전에 더함(2cc821b47) — 그 행이 없으면 생존할 자리였음(돌려 보지는 않음).
+# 판 1(트리 2cc821b47, 2026-12-19 23:38 KST 시작) · 판 2(트리 3d695c9f3, 23:51 KST 시작 — 멈춘 시각은 기록하지 않음)는 시험 보강(Manager 추가 지시)이 들어와 구현자가 멈춤(SIGTERM — 하네스가 사본 · 캐시를 지움).
+#   멈추기 전 결과는 판 1 J13 · J14p · J15p, 판 2 J13 · J14p · J15p 모두 CAUGHT — 판정으로 쓰지 않고 판 3 으로 대신함.
+#
+# r1j 하네스 161 의 --dry(새 트리 2cc821b47 · 생산 93c2aa19e): 앵커 어긋남 2 = J14 · J15(regime_cap.go 의 수리 1 줄) — 위 목록에서 J14p · J15p 로 옮긴 것과 같음.
+#   ANCHOR J14 regime_cap.go matches 0: 'if low := gapCapDown(capRatio); b.exposure.Cmp(mul(low, b.eq'
+#   ANCHOR J15 regime_cap.go matches 0: 'if low := gapCapDown(capRatio); b.exposure.Cmp(mul(low, b.eq'
+#   dry: r1i 변이 161 · 앵커 어긋남 2
+# r1j2 하네스 --dry(b43adf3b0): 「dry: r1i 변이 23 · 앵커 어긋남 0」(「r1i 변이」 는 r1i 틀의 출력 글자 그대로).
+#
+# 돌리지 않은 r1j 변이 150: not-applicable — 그 변이가 건드리는 파일의 토큰 해시가 20ba80eec 와 같음(analysis/measurements/r1j2-token-hash.txt — 갈린 생산 파일은 regime_cap.go · report_r1j.go 둘뿐).
+#   G01 G02 G03 G04 G05 G06 G07 G08 G09 G10 G11 G12 G13 G14 G15 G16 G17 G18 G19 G20 R01p R02p R03p R04p R05 R06 R07 R08 R09 R10 R11 R12 R13 R12b R13b R14p R15p R16p R17p R18 R19 R20 R21 R22 R23 C01 C01b C02 C03 C04 C05 C05b C05c C06 C07 C08 C09 U01 U02 U03 V01 V02 V03 L01 K01 K02 K04 K05 P01 P01b P02 P03 P04 P05 P06 P07 P08 P09 P10 P11p P12 P13 P14 P15 P16 P17 P18 P19 P20 P21 P22 J01 J02 J03 J04 J05 J06 J07 J08 J09 J10 J11 J12 J17 J18 J19 J20 J21 J22 J23 J24 J26 J27 J28 J29 J30 J31 J32 J33 J34 J35 J36 J39 J40 J41 J42 J43 J44 J45 J46 J48 J49a J49b J49c J50a J50b J50c J51a J52a J52b J52c J52d J53 J55 J56 J57 J58 J59 J60 J61
+#
+# ---- 판 3 하네스 출력 원문
+start 2026-12-20 00:09:26 KST
+b43adf3b04428558c5fbef9c9c3889d484454765
+r1j2 목록: r1j 에서 고름 11 (J13 J14p J15p J16 J25 J37 J38 J51b J54a J54b J54c) · 새 갈래 K 12
+DISK start gocache=330.6 tmp=178.6 root=330.6
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/b43adf3b0442-20261220T000926-2384735 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/b43adf3b0442-20261220T000926-2384735)
+SOURCE sha256 7bb814a65d6f1d172b82bba41914742b9592cd292d87c480d17ccdfd6a51178a
+CONTROL (무변이) SURVIVED []
+J13 CAUGHT | 보유 초과를 주문(정정 매도)으로 | need TestR1jGapCapExcessHeldBoundaries, TestR1jDowngradeIsNotAWorsening | 잡은 시험: TestR1jDowngradeIsNotAWorsening, TestR1jGapCapExcessHeldBoundaries
+J14p CAUGHT | 보유 초과 비교를 하향 전 상한으로 | need TestR1jDowngradeIsNotAWorsening, TestR1jGapCapExcessHeldBoundaries | 잡은 시험: TestR1jDowngradeIsNotAWorsening, TestR1jGapCapExcessHeldBoundaries
+J15p CAUGHT | 보유 초과 > ↔ >=(같으면 적음) | need TestR1jGapCapExcessHeldBoundaries | 잡은 시험: TestR1jGapCapExcessHeldBoundaries
+J16 CAUGHT | 보유 초과를 k 0 ~ 2 에도 | need TestR1jGapCapExcessHeldBoundaries | 잡은 시험: TestR1jGapCapExcessHeldBoundaries
+J25 CAUGHT | 하향을 capDropped(정정 회차)에도 | need TestR1jDowngradeIsNotAWorsening | 잡은 시험: TestR1jDowngradeIsNotAWorsening, TestR1jGapCapExcessHeldBoundaries
+J37 CAUGHT | 「묻지 못함」 을 리포트 첫 줄에 | need TestR1jWindowEndQuestion | 잡은 시험: TestR1jWindowEndQuestion
+J38 CAUGHT | 리포트 첫 줄을 늘 냄 | need TestR1jWindowEndQuestion | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1jWindowEndQuestion, TestR1jWindowMarketsAreSeparate, TestReportGoldenAndDeterministic, TestRulesStampReportLine, TestV5dOldLedgerReportUnchanged
+J51b CAUGHT | 시장 섞음: 리포트 첫 줄이 KR 단계만 봄 | need TestR1jWindowMarketsAreSeparate | 잡은 시험: TestR1jWindowMarketsAreSeparate
+J54a CAUGHT | 리포트 일수 줄 코드 혼동(순서) | need TestR1jReportLines | 잡은 시험: TestR1jReportLines, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+J54b CAUGHT | 리포트 등급 경계 9/10 | need TestR1jReportLines | 잡은 시험: TestR1jReportLines
+DISK after-10 gocache=331.0 tmp=178.9 root=331.0
+J54c CAUGHT | 보유 초과 줄이 다른 사건(cap_excess)을 셈 | need TestR1jReportLines | 잡은 시험: TestR1jReportLines
+K01 CAUGHT | 수리 1 조건 삭제(옛 동작 — 바닥에서도 적음) | need TestR1jGapCapExcessHeldBoundaries | 잡은 시험: TestR1jGapCapExcessHeldBoundaries
+K02 CAUGHT | 수리 1 부등호 뒤집기(하향된 상한이 더 클 때만 — 늘 거짓) | need TestR1jGapCapExcessHeldBoundaries, TestR1jDowngradeIsNotAWorsening | 잡은 시험: TestR1jDowngradeIsNotAWorsening, TestR1jGapCapExcessHeldBoundaries
+K03 CAUGHT | 수리 1 「같음」 포함(바닥에서도 적음) | need TestR1jGapCapExcessHeldBoundaries | 잡은 시험: TestR1jGapCapExcessHeldBoundaries
+K04 CAUGHT | 수리 2 덮어쓰기 삭제(판정 불가여도 k 등급 문장) | need TestR1jReportLines | 잡은 시험: TestR1jReportLines
+K05 CAUGHT | 수리 2 를 판정된 단계에도 | need TestR1jReportLines, TestReportGoldenAndDeterministic | 잡은 시험: TestR1jReportLines, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+K06 CAUGHT | 사유 글자 대신 국면 이름 | need TestR1jReportLines | 잡은 시험: TestR1jReportLines
+K07 CAUGHT | 판정 불가 목록 대신 코드 유무(20일선 아래 · 200일선 위 중립도 덮어씀) | need TestR1jReportLines | 잡은 시험: TestR1jReportLines
+K08 CAUGHT | 사유 글자를 빼고 「새 매수 0」 만(r1j 의 k ≥ 10 문장) | need TestR1jReportLines | 잡은 시험: TestR1jReportLines
+MQ02 CAUGHT | 걷기가 정규장 창이 깨진 달력을 받아들임(Manager Q02) | need TestR1jWindowStopsOnBrokenSession | 잡은 시험: TestR1jWindowStopsOnBrokenSession
+DISK after-20 gocache=330.5 tmp=178.8 root=330.5
+MQ08 CAUGHT | 다른 제약이 묶어도 사유를 gap_regime_cap 으로(Manager Q08) | need TestR1jDowngradeOtherBindingKeepsReason | 잡은 시험: TestR1jDowngradeOtherBindingKeepsReason
+MQ24 CAUGHT | windowCall 사전 확인(호출 상한) 삭제 — Q04 동등성이 기대는 자리 | need TestR1jWindowStopsAndResumes | 잡은 시험: TestR1jWindowStopsAndResumes
+MQ17 CAUGHT | 걷기가 창 밖(W0 미만) 봉 없는 날까지 구멍으로 적음(Manager Q17) | need TestR1jWindowChainSkipsW0 | 잡은 시험: TestR1jWindowChainSkipsW0
+CONTROL-END (무변이) SURVIVED []
+DISK end gocache=330.0 tmp=178.7 root=330.0
+DISK min gocache=330.0 tmp=178.6 root=330.0
+SOURCE sha256 7bb814a65d6f1d172b82bba41914742b9592cd292d87c480d17ccdfd6a51178a unchanged
+합계 CAUGHT 23
+GOCACHE size=1.14
+harness rc=0
+end 2026-12-20 00:52:08 KST
+RUN-FINISHED
+
+# ---- 판 1 (멈춤) 원문
+r1j2 목록: r1j 에서 고름 11 (J13 J14p J15p J16 J25 J37 J38 J51b J54a J54b J54c) · 새 갈래 K 8
+DISK start gocache=331.2 tmp=178.6 root=331.2
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/2cc821b47f6e-20261219T233811-2244008 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/2cc821b47f6e-20261219T233811-2244008)
+SOURCE sha256 bfe225b9578c4e8563a1a3c23698862db91a86ae1308fd25552285940ba85ed0
+CONTROL (무변이) SURVIVED []
+J13 CAUGHT | 보유 초과를 주문(정정 매도)으로 | need TestR1jGapCapExcessHeldBoundaries, TestR1jDowngradeIsNotAWorsening | 잡은 시험: TestR1jDowngradeIsNotAWorsening, TestR1jGapCapExcessHeldBoundaries
+J14p CAUGHT | 보유 초과 비교를 하향 전 상한으로 | need TestR1jDowngradeIsNotAWorsening, TestR1jGapCapExcessHeldBoundaries | 잡은 시험: TestR1jDowngradeIsNotAWorsening, TestR1jGapCapExcessHeldBoundaries
+J15p CAUGHT | 보유 초과 > ↔ >=(같으면 적음) | need TestR1jGapCapExcessHeldBoundaries | 잡은 시험: TestR1jGapCapExcessHeldBoundaries
+GOCACHE size=0.35
+signal SIGTERM — 판 중단(정리 뒤 끝냄)
+RUN-FINISHED (판 1 — 시험 보강으로 사용자 쪽에서 멈춤)
+
+# ---- 판 2 (멈춤) 원문
+start 2026-12-19 23:51:47 KST
+3d695c9f3092268661e6b273c79651f263256bf4
+r1j2 목록: r1j 에서 고름 11 (J13 J14p J15p J16 J25 J37 J38 J51b J54a J54b J54c) · 새 갈래 K 11
+DISK start gocache=330.8 tmp=178.6 root=330.8
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/3d695c9f3092-20261219T235147-2305150 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/3d695c9f3092-20261219T235147-2305150)
+SOURCE sha256 989c2bb26b6edc49a8e218cad6c683b088933fba8886693805e95101924f72d8
+CONTROL (무변이) SURVIVED []
+J13 CAUGHT | 보유 초과를 주문(정정 매도)으로 | need TestR1jGapCapExcessHeldBoundaries, TestR1jDowngradeIsNotAWorsening | 잡은 시험: TestR1jDowngradeIsNotAWorsening, TestR1jGapCapExcessHeldBoundaries
+J14p CAUGHT | 보유 초과 비교를 하향 전 상한으로 | need TestR1jDowngradeIsNotAWorsening, TestR1jGapCapExcessHeldBoundaries | 잡은 시험: TestR1jDowngradeIsNotAWorsening, TestR1jGapCapExcessHeldBoundaries
+J15p CAUGHT | 보유 초과 > ↔ >=(같으면 적음) | need TestR1jGapCapExcessHeldBoundaries | 잡은 시험: TestR1jGapCapExcessHeldBoundaries
+GOCACHE size=0.35
+signal SIGTERM — 판 중단(정리 뒤 끝냄)
+RUN-FINISHED (판 2 — Q17 시험 보강으로 멈춤)

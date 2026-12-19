@@ -45,11 +45,12 @@ func TestR1iMarketsNotMixed(t *testing.T) {
 			t.Errorf("US %s trading days (%d) %v\nwant (%d) every day 2025-02-11 .. %s", st, len(got), got, len(want), r1i7D)
 		}
 	}
-	// ③ 리포트 줄 — KR 은 10-22 구멍(10-23 신호부터), US 는 10-18 구멍(10-19 신호부터) 일수 · 날짜가 다름.
+	// ③ 리포트 줄 — KR 은 10-22 구멍(10-23 신호), US 는 10-18 구멍(10-19 신호) 일수 · 날짜가 다름. r1j(D10 137 (바) ⓑ): 구멍이 마지막 봉 바로 앞인 하루만
+	// index_bar_missing — 다음 거래일부터는 k 로 셈(판정됨).
 	head, _ := w3cbReport(t, w.state, r1i7D)
 	const want = "- 지수 봉 결손으로 국면 판정 불가(매수 금지 — 신호 단계 일수): " +
-		"KR index_bar_missing 5일(2025-10-23, 2025-10-24, 2025-10-25, 2025-10-26, 2025-10-27) · index_bar_malformed 0일 · " +
-		"US index_bar_missing 9일(2025-10-19, 2025-10-20, 2025-10-21, 2025-10-22, 2025-10-23, 2025-10-24, 2025-10-25, 2025-10-26, 2025-10-27) · index_bar_malformed 0일 " +
+		"KR index_bar_missing 1일(2025-10-23) · index_bar_malformed 0일 · " +
+		"US index_bar_missing 1일(2025-10-19) · index_bar_malformed 0일 " +
 		"(휴장일은 거래일 목록에 없어 세지 않음 — 휴장과 다른 코드)\n"
 	if !strings.Contains(head, want) {
 		t.Errorf("report head\n%s\nwant line %q", head, want)

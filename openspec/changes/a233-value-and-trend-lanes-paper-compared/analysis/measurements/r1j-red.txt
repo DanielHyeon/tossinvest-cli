@@ -1,0 +1,165 @@
+# a233 r1j RED — 시작 커밋 ea78820bb 의 생산 코드 + r1j 작업 트리의 시험 파일 전부(새 r1j_*_test.go · 고친 r1i 시험)
+# 명령: (사본 tools/a233-r1j-red-<pid>, 끝에 지움) systemd-run … MemoryMax=6G … rtk proxy go test -c -o /dev/null -gcflags=-e .
+# 측정 2026-12-18 · 결과: 컴파일 실패(rc ≠ 0) — 새 칸(IndexGapCount · IndexRecentGapCount · IndexBarMissingLast · CalendarCheckedFrom · WindowOldest · DayInput 창 확인 칸) ·
+#   새 사유 글자 상수 · gapCapDown · EventGapCapExcessHeld · calendarUnlatched · RegimeAt 의 창 확인 인자 두 개가 시작 트리에 없음. 행동 RED 는 컴파일 뒤라 이 출력에 없음 —
+#   행동 쪽 증거는 변이 판(r1j-mutations.txt)과 r1i 시험의 기대값 변경(가운데 구멍 → k)으로 남김.
+
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-r1j-red-PID [github.com/JungHoonGhae/tossinvest-cli/tools/a233-r1j-red-PID.test]
+./r1i7_chain_test.go:114:161: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1i7_chain_test.go:115:138: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1i7_regime_test.go:15:85: too many arguments in call to RegimeAt
+	have (Market, []DailyBar, string, []string, string, nil)
+	want (Market, []DailyBar, string, []string)
+./r1i7_regime_test.go:26:58: too many arguments in call to RegimeAt
+	have (Market, []DailyBar, string, []string, string, nil)
+	want (Market, []DailyBar, string, []string)
+./r1i7_regime_test.go:32:109: too many arguments in call to RegimeAt
+	have (Market, []DailyBar, string, []string, string, nil)
+	want (Market, []DailyBar, string, []string)
+./r1i_chain_test.go:328:68: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1i_chain_test.go:328:92: r.IndexBarMissingLast undefined (type RegimeResult has no field or method IndexBarMissingLast)
+./r1i_defect_overlap_test.go:18:153: unknown field IndexBarMissingLast in struct literal of type RegimeResult
+./r1i_defect_overlap_test.go:18:188: unknown field IndexGapCount in struct literal of type RegimeResult
+./r1i_defect_overlap_test.go:19:107: unknown field IndexBarMissingLast in struct literal of type RegimeResult
+./r1i_defect_overlap_test.go:19:142: unknown field IndexGapCount in struct literal of type RegimeResult
+./r1i_regime_test.go:79:60: too many arguments in call to RegimeAt
+	have (Market, []DailyBar, string, []string, string, nil)
+	want (Market, []DailyBar, string, []string)
+./r1i_regime_test.go:96:119: too many arguments in call to RegimeAt
+	have (Market, []DailyBar, string, []string, string, nil)
+	want (Market, []DailyBar, string, []string)
+./r1i_regime_test.go:100:60: too many arguments in call to RegimeAt
+	have (Market, []DailyBar, string, []string, string, nil)
+	want (Market, []DailyBar, string, []string)
+./r1j_cap_test.go:45:65: unknown field IndexGapCount in struct literal of type RegimeResult
+./r1j_cap_test.go:46:64: unknown field IndexGapCount in struct literal of type RegimeResult
+./r1j_cap_test.go:47:64: unknown field IndexGapCount in struct literal of type RegimeResult
+./r1j_cap_test.go:48:65: unknown field IndexGapCount in struct literal of type RegimeResult
+./r1j_cap_test.go:49:84: unknown field IndexGapCount in struct literal of type RegimeResult
+./r1j_cap_test.go:50:76: unknown field IndexGapCount in struct literal of type RegimeResult
+./r1j_cap_test.go:51:73: unknown field IndexGapCount in struct literal of type RegimeResult
+./r1j_cap_test.go:53:88: unknown field IndexGapCount in struct literal of type RegimeResult
+./r1j_cap_test.go:74:12: undefined: gapCapDown
+./r1j_cap_test.go:92:122: unknown field IndexGapCount in struct literal of type RegimeResult
+./r1j_cap_test.go:134:73: c.regime.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_cap_test.go:135:154: c.regime.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_cap_test.go:149:32: undefined: EventGapCapExcessHeld
+./r1j_cap_test.go:174:32: cx.regime.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_cap_test.go:176:22: undefined: ReasonIndexWindowUnverified
+./r1j_cap_test.go:199:13: cx.regime.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_cap_test.go:223:44: unknown field IndexGapCount in struct literal of type RegimeResult
+./r1j_cap_test.go:225:50: undefined: ReasonIndexGapsOverLimit
+./r1j_cap_test.go:225:76: unknown field IndexGapCount in struct literal of type RegimeResult
+./r1j_regime_test.go:22:50: too many arguments in call to RegimeAt
+	have (Market, []DailyBar, string, []string, string, []string)
+	want (Market, []DailyBar, string, []string)
+./r1j_regime_test.go:63:51: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:63:77: r.IndexRecentGapCount undefined (type RegimeResult has no field or method IndexRecentGapCount)
+./r1j_regime_test.go:63:143: r.IndexBarMissingLast undefined (type RegimeResult has no field or method IndexBarMissingLast)
+./r1j_regime_test.go:65:26: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:65:43: r.IndexRecentGapCount undefined (type RegimeResult has no field or method IndexRecentGapCount)
+./r1j_regime_test.go:65:85: r.IndexBarMissingLast undefined (type RegimeResult has no field or method IndexBarMissingLast)
+./r1j_regime_test.go:102:73: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:103:75: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:105:73: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:106:94: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:110:75: r.IndexRecentGapCount undefined (type RegimeResult has no field or method IndexRecentGapCount)
+./r1j_regime_test.go:111:81: r.IndexRecentGapCount undefined (type RegimeResult has no field or method IndexRecentGapCount)
+./r1j_regime_test.go:113:75: r.IndexRecentGapCount undefined (type RegimeResult has no field or method IndexRecentGapCount)
+./r1j_regime_test.go:113:121: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:114:71: r.IndexRecentGapCount undefined (type RegimeResult has no field or method IndexRecentGapCount)
+./r1j_regime_test.go:114:102: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:117:86: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:118:38: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:121:74: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:122:61: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:137:95: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:138:124: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:150:85: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:151:78: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:161:100: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:162:68: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_regime_test.go:196:54: too many arguments in call to RegimeAt
+	have (Market, []DailyBar, string, []string, string, nil)
+	want (Market, []DailyBar, string, []string)
+./r1j_regime_test.go:203:49: r.CalendarCheckedFrom undefined (type RegimeResult has no field or method CalendarCheckedFrom)
+./r1j_regime_test.go:203:81: r.WindowOldest undefined (type RegimeResult has no field or method WindowOldest)
+./r1j_regime_test.go:204:63: r.CalendarCheckedFrom undefined (type RegimeResult has no field or method CalendarCheckedFrom)
+./r1j_regime_test.go:204:86: r.WindowOldest undefined (type RegimeResult has no field or method WindowOldest)
+./r1j_regime_test.go:206:49: r.CalendarCheckedFrom undefined (type RegimeResult has no field or method CalendarCheckedFrom)
+./r1j_regime_test.go:206:80: r.WindowOldest undefined (type RegimeResult has no field or method WindowOldest)
+./r1j_regime_test.go:213:91: too many arguments in call to RegimeAt
+	have (Market, []DailyBar, string, []string, string, nil)
+	want (Market, []DailyBar, string, []string)
+./r1j_report_test.go:16:45: unknown field IndexGapCount in struct literal of type RegimeResult
+./r1j_report_test.go:16:63: unknown field IndexRecentGapCount in struct literal of type RegimeResult
+./r1j_report_test.go:19:27: unknown field IndexGapCount in struct literal of type RegimeResult
+./r1j_report_test.go:19:45: unknown field IndexRecentGapCount in struct literal of type RegimeResult
+./r1j_report_test.go:21:91: unknown field IndexGapCount in struct literal of type RegimeResult
+./r1j_report_test.go:33:13: s.in.Day.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_report_test.go:63:16: undefined: gapGrade
+./r1j_report_test.go:69:106: unknown field CalendarCheckedFrom in struct literal of type DayInput
+./r1j_report_test.go:70:20: r.windowState undefined (type *reporter has no field or method windowState)
+./r1j_report_test.go:73:14: r.windowState undefined (type *reporter has no field or method windowState)
+./r1j_window_test.go:94:8: in.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:94:54: in.CalendarWindowGaps undefined (type DayInput has no field or method CalendarWindowGaps)
+./r1j_window_test.go:94:95: in.CalendarWindowEnd undefined (type DayInput has no field or method CalendarWindowEnd)
+./r1j_window_test.go:95:111: in.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:95:135: in.CalendarWindowGaps undefined (type DayInput has no field or method CalendarWindowGaps)
+./r1j_window_test.go:95:158: in.CalendarWindowEnd undefined (type DayInput has no field or method CalendarWindowEnd)
+./r1j_window_test.go:110:9: sin.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:110:56: sin.CalendarWindowGaps undefined (type DayInput has no field or method CalendarWindowGaps)
+./r1j_window_test.go:110:98: sin.CalendarWindowEnd undefined (type DayInput has no field or method CalendarWindowEnd)
+./r1j_window_test.go:111:53: sin.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:111:78: sin.CalendarWindowGaps undefined (type DayInput has no field or method CalendarWindowGaps)
+./r1j_window_test.go:111:102: sin.CalendarWindowEnd undefined (type DayInput has no field or method CalendarWindowEnd)
+./r1j_window_test.go:114:23: r.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_window_test.go:126:137: c.IndexGapCount undefined (type RegimeResult has no field or method IndexGapCount)
+./r1j_window_test.go:147:66: w.stageInput(t, MarketKR, "2025-10-28", StageFills).Day.CalendarWindowGaps undefined (type DayInput has no field or method CalendarWindowGaps)
+./r1j_window_test.go:156:60: w.stageInput(t, MarketKR, r1jD, StageFills).Day.CalendarWindowGaps undefined (type DayInput has no field or method CalendarWindowGaps)
+./r1j_window_test.go:161:68: w.stageInput(t, MarketKR, "2025-10-28", StageFills).Day.CalendarWindowGaps undefined (type DayInput has no field or method CalendarWindowGaps)
+./r1j_window_test.go:200:136: r.CalendarCheckedFrom undefined (type RegimeResult has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:200:177: r.WindowOldest undefined (type RegimeResult has no field or method WindowOldest)
+./r1j_window_test.go:222:68: w.stageInput(t, MarketKR, "2025-10-28", StageFills).Day.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:257:63: in.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:258:32: in.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:316:60: w.stageInput(t, MarketKR, r1jD, StageFills).Day.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:333:62: in.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:334:108: in.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:352:59: w.stageInput(t, MarketKR, r1jD, StageFills).Day.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:415:53: w.stageInput(t, m, r1jD, stageSignals).Day.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:437:7: f.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:437:48: f.CalendarWindowEnd undefined (type DayInput has no field or method CalendarWindowEnd)
+./r1j_window_test.go:437:77: s.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:437:117: s.CalendarWindowEnd undefined (type DayInput has no field or method CalendarWindowEnd)
+./r1j_window_test.go:438:104: f.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:438:127: f.CalendarWindowEnd undefined (type DayInput has no field or method CalendarWindowEnd)
+./r1j_window_test.go:438:148: s.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:438:171: s.CalendarWindowEnd undefined (type DayInput has no field or method CalendarWindowEnd)
+./r1j_window_test.go:465:10: in.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:465:52: in.CalendarWindowEnd undefined (type DayInput has no field or method CalendarWindowEnd)
+./r1j_window_test.go:466:104: in.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:466:128: in.CalendarWindowEnd undefined (type DayInput has no field or method CalendarWindowEnd)
+./r1j_window_test.go:477:70: w.stageInput(t, MarketKR, "2025-10-24", StageFills).Day.CalendarCheckedFrom undefined (type DayInput has no field or method CalendarCheckedFrom)
+./r1j_window_test.go:477:104: vs[MarketKR].x undefined (type verifiedMarket has no field or method x)
+./r1j_window_test.go:478:85: vs[MarketKR].x undefined (type verifiedMarket has no field or method x)
+./r1j_window_test.go:545:19: a.calendarUnlatched undefined (type *officialAdapter has no field or method calendarUnlatched)
+./r1j_window_test.go:553:17: b.calendarUnlatched undefined (type *officialAdapter has no field or method calendarUnlatched)
+./regime_test.go:117:58: too many arguments in call to RegimeAt
+	have (Market, []DailyBar, string, []string, string, nil)
+	want (Market, []DailyBar, string, []string)
+./regime_test.go:170:68: too many arguments in call to RegimeAt
+	have (Market, []DailyBar, string, []string, string, nil)
+	want (Market, []DailyBar, string, []string)
+./regime_test.go:201:54: too many arguments in call to RegimeAt
+	have (Market, []DailyBar, string, []string, string, nil)
+	want (Market, []DailyBar, string, []string)
+./regime_test.go:210:60: too many arguments in call to RegimeAt
+	have (Market, []DailyBar, string, []string, string, nil)
+	want (Market, []DailyBar, string, []string)
+./regime_test.go:226:79: too many arguments in call to RegimeAt
+	have (Market, []DailyBar, string, []string, string, nil)
+	want (Market, []DailyBar, string, []string)
+./regime_test.go:236:57: too many arguments in call to RegimeAt
+	have (Market, []DailyBar, string, []string, string, nil)
+	want (Market, []DailyBar, string, []string)
