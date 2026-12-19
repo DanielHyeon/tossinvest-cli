@@ -24,10 +24,11 @@
 11. **요구가 모호하면 코드 전에 `interview`(Ouroboros)로 숨은 가정을 질문으로 드러낸다.**
     범위·비목표·산출물·검증 방법이 구체 값으로 정해지기 전에는 설계·코드로 가지 않는다.
     결과는 OpenSpec proposal·design 에 옮긴다 — Ouroboros seed 를 두 번째 정본으로 두지 않는다.
-    Ouroboros MCP 는 Claude·Codex 어느 쪽에도 등록돼 있지 않다(실측 2026-12-19). 그래서 스킬의
-    Path B 로 진행하고 역할 파일은 스킬 폴더의 `socratic-interviewer.md` 를 읽는다
-    (MCP 를 다시 등록하면 모호함 점수 0.20 이하가 기준이다). 질문 도구가 안 보이면 번호 매긴
-    목록으로 묻고, Step 0 의 버전 확인·플러그인 업데이트는 하지 않는다.
+    Ouroboros MCP 가 떠 있으면 모호함 점수 0.20 이하가 기준이다. MCP 가 없으면 스킬의 Path B 로
+    진행하고 역할 파일은 스킬 폴더의 `socratic-interviewer.md` 를 읽는다. Codex 에는 MCP 가 등록돼
+    있지 않다(실측 2026-12-19). Claude 는 ouroboros 플러그인이 MCP 를 함께 들여오므로 세션의 도구
+    목록으로 확인한다. 질문 도구가 안 보이면 번호 매긴 목록으로 묻고, Step 0 의 버전 확인·플러그인
+    업데이트는 하지 않는다.
 12. **UI 를 만지면 `ui-skills-root` 로 디자인 규칙을 1~3 개만 고른다**
     (`baseline-ui` · `fixing-accessibility` · `fixing-motion-performance` · `fixing-metadata` ·
     `improve-ui` · `create-design-md`). 쓰는 범위는 아래 "UI 스킬 라우팅" 과 같다.
@@ -183,7 +184,12 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
 
 - **Claude 쪽 외부 도구 상태(실측 2026-12-19).** 버전은 codegraph 1.6.7(`codegraph upgrade --check` 가 최신이라고 답함) ·
   ai-memory 3.7.5 · headroom-ai 0.46.0(고정 설치) · gstack 1.113.1.0 · hindsight-api 1.3.3(고정 설치) ·
-  openspec 2.4.1(단독 실행 파일 `~/.local/lib/openspec-2.4.1/`) · caveman 5.1.0 이다. codegraph 를 뺀 여섯은 이날 올렸다.
+  openspec 2.4.1(단독 실행 파일 `~/.local/lib/openspec-2.4.1/`) · rtk 1.4.0 · caveman 5.1.0 · ouroboros 0.65.9 ·
+  humanize-korean 2.5.4 이다. codegraph 를 뺀 아홉은 이날 올렸다. 텔레메트리는 rtk · gstack · headroom 모두 꺼져 있다.
+  - ouroboros 플러그인은 0.54.5 의 캐시가 깨져 있었다. 0.65.9 는 MCP 서버(`uvx --from ouroboros-ai[mcp]` — 세션을 열 때
+    PyPI 에서 받는다)와 훅 셋(SessionStart 업데이트 확인 · UserPromptSubmit 낱말 감지 · PostToolUse 변경 감시)을 함께 들여온다.
+    새 세션부터 적용된다. 끄려면 `claude plugin disable ouroboros@ouroboros`.
+    꺼져 있는 `superpowers`(7.1.0) · `engineering-advanced-skills`(2.14.27)도 깨진 캐시를 새로 받았고 꺼진 채로 두었다.
   - openspec 2.x 는 npm 설치에 Node 22.20.0 이상을 요구한다(이 기계는 22.14.0). 그래서 단독 실행 파일을 쓰고
     `~/.local/bin/openspec` 링크만 바꿨다. 되돌리려면 링크를 `~/.npm-global/bin/openspec`(1.16.0)으로 돌린다.
     올리기 전후 대조: `validate --all` 52 통과 · 0 실패로 같고, `--json` 구조와 항목별 판정도 같다.

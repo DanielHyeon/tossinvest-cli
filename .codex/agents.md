@@ -23,10 +23,11 @@
 11. **요구가 모호하면 코드 전에 `interview`(Ouroboros)로 숨은 가정을 질문으로 드러낸다.**
     범위·비목표·산출물·검증 방법이 구체 값으로 정해지기 전에는 설계·코드로 가지 않는다.
     결과는 OpenSpec proposal·design 에 옮긴다 — Ouroboros seed 를 두 번째 정본으로 두지 않는다.
-    Ouroboros MCP 는 Claude·Codex 어느 쪽에도 등록돼 있지 않다(실측 2026-12-19). 그래서 스킬의
-    Path B 로 진행하고 역할 파일은 스킬 폴더의 `socratic-interviewer.md` 를 읽는다
-    (MCP 를 다시 등록하면 모호함 점수 0.20 이하가 기준이다). 질문 도구가 안 보이면 번호 매긴
-    목록으로 묻고, Step 0 의 버전 확인·플러그인 업데이트는 하지 않는다.
+    Ouroboros MCP 가 떠 있으면 모호함 점수 0.20 이하가 기준이다. MCP 가 없으면 스킬의 Path B 로
+    진행하고 역할 파일은 스킬 폴더의 `socratic-interviewer.md` 를 읽는다. Codex 에는 MCP 가 등록돼
+    있지 않다(실측 2026-12-19). Claude 는 ouroboros 플러그인이 MCP 를 함께 들여오므로 세션의 도구
+    목록으로 확인한다. 질문 도구가 안 보이면 번호 매긴 목록으로 묻고, Step 0 의 버전 확인·플러그인
+    업데이트는 하지 않는다.
 12. **UI 를 만지면 `ui-skills-root` 로 디자인 규칙을 1~3 개만 고른다**
     (`baseline-ui` · `fixing-accessibility` · `fixing-motion-performance` · `fixing-metadata` ·
     `improve-ui` · `create-design-md`). 쓰는 범위는 아래 "UI 스킬 라우팅" 과 같다.
