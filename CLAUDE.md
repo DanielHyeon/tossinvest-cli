@@ -40,10 +40,12 @@ gstack 서문이 GBrain 동기화(`/sync-gbrain`)를 권해도 TossOS 에서는 
 
 - 계획 전체 검토: `autoplan`
 - architecture: `plan-eng-review`
-- 버그/원인: `investigate`
+- 버그/원인: 전용 스킬 없음 — gstack 이 `investigate` 를 삭제했다. `.claude/CLAUDE.md` 규칙 3 대로 근본 원인을 직접 조사한다
 - 코드 리뷰: `review`
 - QA: `qa`/`qa-only`
-- 보안: `cso`
-- ship/deploy: `ship`/`land-and-deploy`
+- 보안: `security-review`(Claude Code 내장) — gstack 이 `cso` 를 삭제했다
+- ship/deploy: `gstack-ship`/`land-and-deploy`
+
+스킬 이름은 gstack 1.113.1.0 기준이다(2026-12-19). `qa-only` · `land-and-deploy` 는 선택 설치다(`.claude/CLAUDE.md` 「하네스 주석」).
 
 전체 계획: `docs/ROADMAP.md` · 베이스라인: `docs/baseline.md` · 진행 중 change: `openspec/changes/`.

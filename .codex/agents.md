@@ -21,12 +21,12 @@
 9. 구현 후 반드시 gstack 리뷰 검증
 10. 코드 구현 시 다하지도 않고 다했다고 거짓말 하지 않음
 11. **요구가 모호하면 코드 전에 `interview`(Ouroboros)로 숨은 가정을 질문으로 드러낸다.**
-    범위·비목표·산출물·검증 방법이 구체 값으로 정해지기 전에는 설계·코드로 가지 않는다
-    (Ouroboros MCP 가 있으면 모호함 점수 0.20 이하가 기준). 결과는 OpenSpec
-    proposal·design 에 옮긴다 — Ouroboros seed 를 두 번째 정본으로 두지 않는다.
-    MCP 가 없으면 스킬의 Path B 로 진행하고 역할 파일은 스킬 폴더의 `socratic-interviewer.md`
-    를 읽는다. 질문 도구가 안 보이면 번호 매긴 목록으로 묻고, Step 0 의 버전 확인·플러그인
-    업데이트는 하지 않는다.
+    범위·비목표·산출물·검증 방법이 구체 값으로 정해지기 전에는 설계·코드로 가지 않는다.
+    결과는 OpenSpec proposal·design 에 옮긴다 — Ouroboros seed 를 두 번째 정본으로 두지 않는다.
+    Ouroboros MCP 는 Claude·Codex 어느 쪽에도 등록돼 있지 않다(실측 2026-12-19). 그래서 스킬의
+    Path B 로 진행하고 역할 파일은 스킬 폴더의 `socratic-interviewer.md` 를 읽는다
+    (MCP 를 다시 등록하면 모호함 점수 0.20 이하가 기준이다). 질문 도구가 안 보이면 번호 매긴
+    목록으로 묻고, Step 0 의 버전 확인·플러그인 업데이트는 하지 않는다.
 12. **UI 를 만지면 `ui-skills-root` 로 디자인 규칙을 1~3 개만 고른다**
     (`baseline-ui` · `fixing-accessibility` · `fixing-motion-performance` · `fixing-metadata` ·
     `improve-ui` · `create-design-md`). 쓰는 범위는 아래 "UI 스킬 라우팅" 과 같다.
@@ -54,20 +54,22 @@
     「이미 있는가」 칸을 채우는 방법이다. 찾은 외부 패키지·MCP·스킬을 **들이는 것**(설치·`go.mod`·설정 추가)은
     사람 승인 뒤에만 하고, 들일 때는 `dependency-auditor` 로 라이선스·CVE·전이 의존성을 본다. 검색 채널이
     없었으면 「없음」이 아니라 「그 채널은 안 봤음」으로 보고한다.
-18. **기억은 로컬 `ai-memory` 와 `Hindsight` 둘 다 쓴다**(사용자 지시 2026-10-22 — ai-memory 재설치, 2026-10-20 의 제거 지시를 대체).
-    `ai-memory`(3.1.x, 서버 `http://127.0.0.1:49374` — 로컬)는 Claude·Codex 훅이 세션을 **자동 기록**하는 프로젝트 기억이다.
+18. **기억은 로컬 `ai-memory` 와 `Hindsight` 를 역할을 나눠 쓴다**(사용자 결정 2026-12-02 — 2026-10-22 의 「둘 다 쓴다」 에 역할을 정함).
+    `ai-memory`(3.7.x, 서버 `http://127.0.0.1:49374` — 로컬)는 **단기 기억**이다. Claude·Codex 훅이 세션을 **자동 기록**한다.
     이전 결정 · 시행착오 · 최근 작업을 찾을 때 먼저 `ai-memory-retrieval`(또는 memory 검색 도구)로 recall 하고,
-    세션 이어받기는 `ai-memory-handoff`, wiki 페이지 쓰기(`ai-memory-durable-pages`)는 사용자가 요청했거나 change 를 닫을 때
-    검증된 교훈만 남긴다. `Hindsight`(로컬 MCP `http://127.0.0.1:8888/mcp/`, bank `tossos-dev-episodes`, 자동 훅 없음)는
-    비자명한 설계 · 디버깅 · 리뷰 전 `recall` 과 change 종결 시 `retain` 에 계속 쓴다. 두 저장소 모두 외부 전송 0 이어야 한다.
+    세션 이어받기는 `ai-memory-handoff` 로 한다. wiki 페이지 쓰기(`ai-memory-durable-pages`)는 사용자가 요청했을 때만 한다.
+    `Hindsight`(로컬 MCP `http://127.0.0.1:8888/mcp/`, bank `tossos-dev-episodes`, 자동 훅 없음)는 **장기 기억**이다.
+    비자명한 설계 · 디버깅 · 리뷰 전에 `recall` 하고, change 를 닫을 때 검증된 교훈을 `retain` 한다.
+    파일 기억은 episodic 원문이다(`docs/WORKFLOW.md` 「Full SDD 도구 계층」). 두 저장소 모두 외부 전송 0 이어야 한다.
     시크릿 · 세션 · 계좌 · 포지션 · 금액 · 검증 안 된 수익 결론은 wiki 페이지 · retain 에 넣지 않는다(안전 부트스트랩 8).
     둘 다 검증 전 advisory 기억이다 — 현재 HEAD · OpenSpec · 시험 · 파일 기억을 대체하지 않는다.
-19. **큰 비증거 문맥은 `headroom` MCP 로 압축해 읽을 수 있다**(사용자 지시 2026-10-22, headroom-ai 0.41, Apache-2.0).
+19. **큰 비증거 문맥은 `headroom` MCP 로 압축해 읽을 수 있다**(사용자 지시 2026-10-22, headroom-ai 0.46 — 2026-12-19 에 0.41 에서 올림, Apache-2.0).
     쓰는 범위는 MCP 도구(`headroom_compress` · `headroom_retrieve` · `headroom_stats`)뿐이고, 압축은 로컬에서 하며 원문은
     `retrieve` 로 되찾는다. **증거는 압축하지 않는다** — 시험 · 게이트 · logic-map · 측정 · 실패 출력은 규칙 14 대로
     잘리지 않은 원문으로 읽는다. 모든 요청을 경유시키는 `headroom proxy` · `headroom wrap` · `ANTHROPIC_BASE_URL` 변경과
     규칙 파일을 고쳐 쓰는 `headroom learn` 은 사람 승인 뒤에만 쓴다. 익명 업로드 비콘은 기본 ON 이므로
-    `HEADROOM_BEACON=off` · `DO_NOT_TRACK=1` · `HEADROOM_UPDATE_CHECK=off` 를 유지한다(MCP 등록 env · `~/.profile`).
+    `HEADROOM_BEACON=off` · `DO_NOT_TRACK=1` · `HEADROOM_UPDATE_CHECK=off` · `HEADROOM_TELEMETRY=off` 를 유지한다
+    (Claude·Codex 의 MCP 등록 env 에 넷 다 있다 — 실측 2026-12-19).
 
 20. **콘솔 UI 를 디자인할 때 AI 티(AI slop)를 만들지 않는다**(사용자 지시 2026-10-25).
     보라색 그라디언트 · Inter 폰트 도배 · 기계적 대칭처럼 AI 가 만든 듯한 획일적 모양은 금지이고,
