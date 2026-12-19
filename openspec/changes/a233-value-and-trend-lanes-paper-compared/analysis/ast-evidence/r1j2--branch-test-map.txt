@@ -1,0 +1,47 @@
+# a233 r1j2 Branch Test Map 정렬 — r1d2_flm/btm.py 와 같은 정렬(편집 전 20ba80eec = r1j 끝 ↔ 편집 후: 생산 93c2aa19e · 시험 3d695c9f3, 수정된 기존 함수 4개 — 생산 2 · 시험 2)
+# 편집 전 AST 는 새로 뽑지 않음: r1j--Account.regimeCapCheck.after.ast.json · r1j--reporter.gapLine.after.ast.json 의 source_sha256 이 20ba80eec 의 파일 바이트와 같음
+#   (regime_cap.go 3052bb71… — sha256sum 으로 대조). 편집 후는 r1j2--<함수>.after.ast.json(go run ./tools/logic-map --file … --func …, 워크트리 = HEAD 93c2aa19e).
+# 실행: btm.py 의 AST 폴더만 임시 사본(접두 x — before = r1j after 사본, after = r1j2 after 사본)으로 바꿔 python3 -I <사본> <워크트리> 20ba80eec HEAD x Account.regimeCapCheck reporter.gapLine.
+# gapGrade 는 본문을 고치지 않음(gapLine 이 덮어씀) — AST 없음. 본문을 고친 기존 시험 함수 둘(TestR1jGapCapExcessHeldBoundaries · TestR1jReportLines)은
+#   r1j2--<시험>.before.ast.json(20ba80eec 의 파일 바이트를 임시 폴더에 같은 상대경로로 두고 같은 logic-map 실행 파일로 뽑음 — sha 대조함) · .after(작업 트리 = 3d695c9f3)를 뽑고
+#   btm.py 원본(접두 r1j2)으로 정렬함. 새 시험 함수(TestR1jDowngradeOtherBindingKeepsReason · TestR1jWindowStopsOnBrokenSession · TestR1jWindowChainSkipsW0 — Manager 생존 변이 Q08 · Q02 · Q17)는 새 함수라 FLM 대상 아님.
+# 시험 근거(분기 → 시험):
+#   regimeCapCheck B3(새 조건 low.Cmp(capRatio) < 0): TestR1jGapCapExcessHeldBoundaries(KR 방어 바닥 세 계좌 · US 레인 A 50% 제한 → 기록 0 /
+#     중립 → 방어 정정 회차 k=3 → 기록 0 / 공격 → 중립 정정 회차 k=3 → 기록 1 「k=3 cap=0.70 gap_cap=0.50 exposure=2000000 equity=2500000」) ·
+#     TestR1jDowngradeIsNotAWorsening(공격 k=3 → 「k=3 cap=0.90 gap_cap=0.70 …」 1).
+#   gapLine B3(새 분기 regimeUnjudged(g.Code)): TestR1jReportLines(k=4 index_recent_gaps_over_limit · k=10 index_gaps_over_limit · k=0 ma200_unavailable → 「새 매수 0 — 국면 판정 불가(<사유>)」
+#     줄 전체 글자 / 판정된 k=3 → 「매수 상한 한 칸 아래(0.70 → 0.50) — 정정 매도 없음」 그대로) · 골든 둘(판정된 k=0 — 「구멍 0 — 정상 계산(…)」 그대로).
+
+## Account.regimeCapCheck (tools/a233-lane-paper-compare/regime_cap.go) 분기 5 → 5 · 반환 2 → 2
+  같음 2개
+  - 사라짐 B3 if @115: if low := gapCapDown(capRatio); b.exposure.Cmp(mul(low, b.equity)) > 0 {
+  + 새로 B3 if @117: if low := gapCapDown(capRatio); low.Cmp(capRatio) < 0 && b.exposure.Cmp(mul(low, b.equity)) > 0 {
+  같음 2개
+
+## reporter.gapLine (tools/a233-lane-paper-compare/report_r1j.go) 분기 3 → 4 · 반환 2 → 2
+  같음 2개
+  + 새로 B3 if @74: if regimeUnjudged(g.Code) {
+  같음 1개 (번호만 바뀜: B3→B4)
+
+## TestR1jGapCapExcessHeldBoundaries (tools/a233-lane-paper-compare/r1j_cap_test.go) 분기 11 → 20 · 반환 0 → 0
+  같음 7개
+  + 새로 B8 range @198: for _, c := range []struct {
+  + 새로 B9 range @210: for _, i := range c.ids {
+  + 새로 B10 if @214: if got := accountCap(a.ID, c.m, cx.regime).FloatString(2); got != "0.50" {
+  + 새로 B11 if @221: if e := eventsOf([]DayLog{log}, EventGapCapExcessHeld); len(e) != 0 {
+  + 새로 B12 if @224: if len(v4Sells(a)) != 0 || len(eventsOf([]DayLog{log}, EventRegimeReduce)) != 0 {
+  + 새로 B13 range @233: for _, c := range []struct {
+  같음 2개 (번호만 바뀜: B8→B14, B9→B15)
+  - 사라짐 B10 if @209: if n := len(eventsOf([]DayLog{log}, "gap_cap_excess_held")); (k == 3) != (n == 1) || n > 1 {
+  + 새로 B16 switch @253: switch {
+  + 새로 B17 case @254: case k == 0 || c.held == "":
+  + 새로 B18 if @255: if len(e) != 0 {
+  + 새로 B19 case @258: case len(e) != 1 || e[0].Detail != c.held:
+  같음 1개 (번호만 바뀜: B11→B20)
+
+## TestR1jReportLines (tools/a233-lane-paper-compare/r1j_report_test.go) 분기 9 → 11 · 반환 0 → 0
+  같음 7개
+  + 새로 B8 range @71: for _, c := range []struct {
+  + 새로 B9 if @94: if want := "- 지수 봉 구멍(200봉 창 — 영업일인데 봉이 없는 날, 누가 찾았든 같은 규칙): " + c.want; !strings.Contains(head, want) {
+  같음 2개 (번호만 바뀜: B8→B10, B9→B11)
+

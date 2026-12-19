@@ -1,0 +1,21 @@
+# a233 r1j2 토큰 해시 — 시작 20ba80eec(r1j 끝) ↔ 생산 끝 93c2aa19e(시험 · 생산 커밋 뒤). 2026-12-19 23:33:08 KST
+# 읽는 법: 갈린 생산 파일이 regime_cap.go · report_r1j.go 둘뿐 — 판정 「다름 — 파일 2」 의 rc 1 은 「다름」 의 종료 코드(도구 관례)이고 실패가 아님.
+$ sha256sum <토큰 해시 도구>
+4163a0659ea4ee76f66514377fc2a81769466fe4e8bfc5b3bd38780b8888ed91  openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/token_hash/token_hash.py
+
+$ python3 -I <토큰 해시 도구> <워크트리> 20ba80eec 93c2aa19eb8c9cdb0eeb2ba7f57206f66c4f2862
+20ba80eec685e2bf5dcc58360df6eaed3b78ba0b 생산 .go 60 파일 · 토큰 118884 · 그 밖 비시험 파일 3 · 전체 해시 c73d6a87e1eb54ae016401b1cecf4f6b1a48c8eb64a7ab7dd2b0cc5aea2b145f
+93c2aa19eb8c9cdb0eeb2ba7f57206f66c4f2862 생산 .go 60 파일 · 토큰 118913 · 그 밖 비시험 파일 3 · 전체 해시 cf4642b297c5de1ca4e5918220d26928abe96f1ef8f8e1c8f669ddbdbbea52db
+갈림 regime_cap.go: 3f73c2d897ca47b2 → 0302b8609a756e1b
+갈림 report_r1j.go: 42c41355e7ea2ea4 → cf341f8fd2d0161f
+판정: 다름 — 파일 2
+rc=1
+
+# 시험 보강 뒤 최종 트리 재확인(Manager 생존 변이 Q02 · Q08 · Q17 을 닫는 시험 커밋 뒤 — 생산 파일은 그대로여야 함). 2026-12-20 00:09:36 KST
+$ python3 -I <토큰 해시 도구> <워크트리> 20ba80eec b43adf3b04428558c5fbef9c9c3889d484454765
+20ba80eec685e2bf5dcc58360df6eaed3b78ba0b 생산 .go 60 파일 · 토큰 118884 · 그 밖 비시험 파일 3 · 전체 해시 c73d6a87e1eb54ae016401b1cecf4f6b1a48c8eb64a7ab7dd2b0cc5aea2b145f
+b43adf3b04428558c5fbef9c9c3889d484454765 생산 .go 60 파일 · 토큰 118913 · 그 밖 비시험 파일 3 · 전체 해시 cf4642b297c5de1ca4e5918220d26928abe96f1ef8f8e1c8f669ddbdbbea52db
+갈림 regime_cap.go: 3f73c2d897ca47b2 → 0302b8609a756e1b
+갈림 report_r1j.go: 42c41355e7ea2ea4 → cf341f8fd2d0161f
+판정: 다름 — 파일 2
+rc=1
