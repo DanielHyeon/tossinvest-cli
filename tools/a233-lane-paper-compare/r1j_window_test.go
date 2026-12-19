@@ -642,3 +642,38 @@ func TestR1jWindowStopsOnBrokenSession(t *testing.T) {
 		t.Errorf("signals regime %+v, want index_window_unverified", r)
 	}
 }
+
+// TestR1jWindowChainSkipsW0 는 달력 사슬이 창 끝 W0 을 건너뛰어(W0 바로 다음 날의 직전 영업일이 W0 보다 이른 날) 걷기의 마지막 걸음이
+// 창 밖(W0 미만) · 봉 없는 날에 내려앉아도 그 날을 구멍으로 적지 않음을 고정함 — 그 실행의 calendar_window_gaps 에 W0 미만 날짜 없음 ·
+// 진행 줄 「구멍 0」(창 안 구멍 수) · 걷기는 완료(X ≤ W0). W0 앞 날 봉은 창 밖이라 W0 · 국면은 그대로.
+// r1j2 — Manager 독립 변이 Q17(walkWindow 의 「p > w0 &&」 삭제)이 생존한 자리.
+func TestR1jWindowChainSkipsW0(t *testing.T) {
+	before := calendarDayShift(r1jW0(r1jD), -1) // W0 바로 앞 날 — 이 날 봉을 뺌(창 밖)
+	w0 := r1jW0(r1jD, before)
+	if w0 != r1jW0(r1jD) {
+		t.Fatalf("dropping %s moved W0 %s → %s — the fixture must stay outside the window", before, r1jW0(r1jD), w0)
+	}
+	after := calendarDayShift(w0, 1)
+	w := r1jWorld(t, before)
+	w.f.fail = func(rw http.ResponseWriter, r *http.Request) bool {
+		if calendarAt(r, after) { // 사슬이 W0 을 건너뜀: W0 다음 날의 직전 영업일 = W0 앞 날(봉 없음)
+			_, _ = rw.Write([]byte(`{"result":` + calendarJSON(MarketKR, after, before, calendarDayShift(after, 1)) + `}`))
+			return true
+		}
+		return false
+	}
+	out := r1jRun(t, w, r1jD, StageFills)
+	in := w.stageInput(t, MarketKR, r1jD, StageFills).Day
+	for _, g := range in.CalendarWindowGaps {
+		if g < w0 {
+			t.Errorf("calendar_window_gaps %v holds %s before W0 %s", in.CalendarWindowGaps, g, w0)
+		}
+	}
+	if in.CalendarCheckedFrom != before || windowUnverified(in.CalendarCheckedFrom, w0) {
+		t.Errorf("calendar_checked_from %s, want %s (≤ W0 %s — walk done)", in.CalendarCheckedFrom, before, w0)
+	}
+	steps, _ := daysBetween(w0, "2025-10-26")
+	if l := r1jLine(steps, before, w0, 200, 0, "답함", "완료"); !strings.Contains(out, l) {
+		t.Errorf("stdout %q lacks %q", out, l)
+	}
+}
