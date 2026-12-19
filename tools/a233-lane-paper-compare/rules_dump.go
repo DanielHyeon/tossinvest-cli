@@ -26,6 +26,8 @@ import (
 // ③ 옛 파일은 지우지 않음(옛 기록의 sha256 이 가리키는 파일 — 사람이 sha256sum 으로 맞대 봄) · ④ 리포트 골든 둘(testdata/a233-lot1b-report-golden.txt ·
 // a233-v5d-old-ledger-report-golden.txt)의 판 줄도 다시 만듦(골든에 실제 sha 앞 12자가 들어감) · ⑤ 앞 판과 그 파일 sha256 전문을
 // r1f_editions_test.go 의 rulesPastEditions 에 더함(지난 판 파일 바이트 고정, r1f). 표류 시험은 지금 판의 파일만 견줌.
+// 판정을 바꾸는 코드가 들어가면 거울 키가 안 바뀌어도 판 글자를 올림(D10 132 (아)) — run 의 검증 진입 조건이 갈린 단계에 찍힌 판이
+// 지금 판과 같으면 손상(state_mismatch · state_unreadable), 다르면 다른 판(state_other_edition)으로 가르기 때문임(verify_gate.go otherEditionTail).
 const rulesMirrorEdition = "2026-12-20"
 
 // rulesUnity 는 단위원 1 임 — laneB.entry_discount = 1 − legDiscount(Go 는 할인 뒤 배율 0.98 로 저장) 한 곳에만 씀. 규칙 값이 아니라 산술 항등원이라 리터럴 예외 목록의 유일한 항목.
