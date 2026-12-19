@@ -56,6 +56,7 @@ func gapGrade(k int, regime string) (string, string) {
 
 // gapLine 은 구멍 줄임(시장마다): 마지막 신호 단계의 k · 구멍 날짜 · 그중 최근 20봉 구간 안 수 m · 등급 · 이유 문장 · 기간 안 등급별 날 수(0 이면 0) ·
 // 창 확인 완료 여부(X · W0 — 마지막 단계 입력에서). 신호 단계가 없는 시장은 「신호 단계 없음」.
+// 이유 문장은 마지막 신호 단계가 판정 불가(regimeUnjudged)면 「새 매수 0 — 국면 판정 불가(<사유>)」, 판정된 단계면 gapGrade 의 k 등급 문장임.
 func (r *reporter) gapLine(line func(string, ...any), perMarket func(func(Market) string) string) {
 	line("지수 봉 구멍(200봉 창 — 영업일인데 봉이 없는 날, 누가 찾았든 같은 규칙): %s", perMarket(func(m Market) string {
 		sig := r.stages(m, stageSignals)
@@ -70,6 +71,10 @@ func (r *reporter) gapLine(line func(string, ...any), perMarket func(func(Market
 		last := sig[len(sig)-1]
 		g := last.acc.Ledger.Progress[m].Regime
 		_, why := gapGrade(g.IndexGapCount, g.Regime)
+		if regimeUnjudged(g.Code) {
+			// 그 단계가 판정 불가면 실제는 새 매수 0 — k 등급 문장 대신 사유 글자를 적음(r1j2 — D10 141 (나), k ≥ 10 도 index_gaps_over_limit 로 이 꼴).
+			why = "새 매수 0 — 국면 판정 불가(" + g.Code + ")"
+		}
 		dates := "없음"
 		if g.IndexBarMissing != "" {
 			dates = strings.ReplaceAll(g.IndexBarMissing, " ", ", ")
