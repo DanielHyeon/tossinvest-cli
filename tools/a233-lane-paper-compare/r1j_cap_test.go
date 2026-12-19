@@ -290,3 +290,57 @@ func TestR1jStopsIgnoreTheGrade(t *testing.T) {
 		}
 	}
 }
+
+// TestR1jDowngradeOtherBindingKeepsReason 는 k 3 ~ 9 로 매수 상한이 한 칸 내려간 날이라도 매수를 실제로 묶은 제약이 국면 상한이 아니면
+// 사유가 원래 binding 글자 그대로이고 detail 에 구멍 표기(cap=…→… k=…)가 붙지 않음을 고정함(design D10 137 (차) — 이 사유가 5.2 계측의
+// 「하향된 매수 건수」 를 원장에서 세는 근거라, 다른 제약의 매수를 구멍 하향으로 세면 안 됨). 대조로 국면 상한이 묶는 경우는 gap_regime_cap · cap=0.70→0.50 k=3.
+// 세 기록 자리 모두 잼: 줄어든 매수(buy_reduced) · 수량 0(held qty_zero:…) · 물타기 보류(held averaging_…). 묶는 제약은 업종 40%(stock_cap — buyRoom 의 글자).
+// r1j2 — Manager 독립 변이 Q08(「gapNote != "" && binding == "regime_cap"」 → 「gapNote != ""」)이 생존한 자리.
+func TestR1jDowngradeOtherBindingKeepsReason(t *testing.T) {
+	// 진입: 계좌 A, X(업종 xs, qty 주 @1000) · 현금 cash 위에 P(업종 C26) 진입 예산 800,000 @1270. 국면 중립 · k=3(상한 0.70 → 0.50).
+	entry := func(xs, qty, cash string) DayLog {
+		b := newFillBench(t)
+		b.l.Progress[MarketKR] = MarketProgress{Date: b.days[0], Stage: StageDone, Regime: RegimeResult{Regime: RegimeNeutral, IndexGapCount: 3}, LastJudged: RegimeResult{Regime: RegimeNeutral}}
+		b.stock("P", "1270", "1270", nil)
+		b.stock("X", "1000", "1000", nil)
+		a := &b.l.Accounts[0]
+		a.Cash[MarketKR] = cash
+		a.Positions = []Position{withStopPct(Position{Market: MarketKR, Symbol: "X", Sector: xs, Qty: qty, AvgPrice: "1000.0000", Invested: qty + "000", LastBuyPrice: "1000", LastBuyQty: qty, Tranche: 1}, 12)}
+		a.Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, ATR: "50", High52: "1400", SignalDate: b.days[0]}}
+		_, log := b.run()
+		return log
+	}
+	gapMark := func(d string) bool { return strings.Contains(d, "cap=") || strings.Contains(d, "k=") }
+	// 줄어든 매수 — 업종 묶음: X 900주가 같은 업종(C26) · 현금 1,600,000 → 총자산 2,500,000. 업종 여유 100,000 < 국면(0.50) 여유 350,000 < 현금 여유.
+	if e := eventsOf([]DayLog{entry("C26", "900", "1600000")}, EventBuyReduced); len(e) != 1 || e[0].Reason != "stock_cap" || gapMark(e[0].Detail) {
+		t.Errorf("stock_cap binds: buy_reduced %+v, want one stock_cap without a gap mark", e)
+	}
+	// 대조 — 국면 묶음: X 1000주가 다른 업종(C27) · 현금 1,500,000 → 국면(0.50) 여유 250,000 이 가장 작음.
+	if e := eventsOf([]DayLog{entry("C27", "1000", "1500000")}, EventBuyReduced); len(e) != 1 || e[0].Reason != "gap_regime_cap" || !strings.HasSuffix(e[0].Detail, " cap=0.70→0.50 k=3") {
+		t.Errorf("regime cap binds: buy_reduced %+v, want one gap_regime_cap ending cap=0.70→0.50 k=3", e)
+	}
+	// 수량 0 — 업종 묶음: X 1000주가 같은 업종 → 업종 여유 0(국면 여유 250,000).
+	if e := eventsOf([]DayLog{entry("C26", "1000", "1500000")}, EventHeld); len(e) != 1 || e[0].Reason != "qty_zero:stock_cap" || e[0].Detail != "" {
+		t.Errorf("stock_cap zero: held %+v, want one qty_zero:stock_cap with an empty detail", e)
+	}
+	// 물타기 보류 — 업종 묶음: 계좌 B 에 S 400주 · T 350주(둘 다 C26) → 업종 여유 50,000 < 물타기 99,000(국면 0.50 여유 250,000 · 현금 여유 850,000).
+	b := newFillBench(t)
+	b.l.Progress[MarketKR] = MarketProgress{Date: b.days[0], Stage: StageDone, Regime: RegimeResult{Regime: RegimeNeutral, IndexGapCount: 3}, LastJudged: RegimeResult{Regime: RegimeNeutral}}
+	b.stock("S", "1000", "1000", map[string]Bar{"10:00": {Open: "1000", High: "1000", Low: "985", Close: "990", Volume: "100"}})
+	b.stock("T", "1000", "1000", nil)
+	acc := &b.l.Accounts[1]
+	acc.Cash[MarketKR] = "1250000"
+	tp := bPosition("T", "350", "1000.0000")
+	tp.Sector = "C26"
+	acc.Positions = []Position{bPosition("S", "400", "1000.0000"), tp}
+	acc.Orders = []Order{{Market: MarketKR, Symbol: "S", Sector: "C26", Side: SideBuy, Kind: OrderLimit, Qty: "100", Limit: "990", AveragingTranche: 1, SignalDate: b.days[0]}}
+	_, log := b.run()
+	if e := eventsOf([]DayLog{log}, EventHeld); len(e) != 1 || e[0].Reason != "averaging_stock_cap" || e[0].Detail != "" {
+		t.Errorf("averaging stock_cap: held %+v, want one averaging_stock_cap with an empty detail", e)
+	}
+	// 대조 — 물타기 국면 묶음(TestR1jDowngradeOnlyTheBuyCap 와 같은 장부): averaging_gap_regime_cap · cap=0.70→0.50 k=3.
+	_, ctl := r1jAvgBench(t, RegimeResult{Regime: RegimeNeutral, IndexGapCount: 3}, "600")
+	if e := eventsOf([]DayLog{ctl}, EventHeld); len(e) != 1 || e[0].Reason != "averaging_gap_regime_cap" || e[0].Detail != "cap=0.70→0.50 k=3" {
+		t.Errorf("averaging regime cap: held %+v, want averaging_gap_regime_cap cap=0.70→0.50 k=3", e)
+	}
+}

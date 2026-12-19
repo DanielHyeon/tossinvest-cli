@@ -609,3 +609,36 @@ func TestR1jStartWindowCheck(t *testing.T) {
 		}
 	}
 }
+
+// TestR1jWindowStopsOnBrokenSession 은 걷는 도중 한 날의 달력이 상태 OK 인데 정규장 시작 시각에 초가 붙어 깨져 있으면(officialToSession 이 nil)
+// 「달력 비정상」 으로 멈추고 X 가 그 날에서 더 내려가지 않으며, 단계는 쓰이고(실행 오류 아님) 신호 국면은 index_window_unverified 임을 고정함.
+// r1j2 — Manager 독립 변이 Q02(walkWindow 조건의 「officialToSession(s.m, res.Day) == nil ||」 삭제)가 생존한 자리.
+func TestR1jWindowStopsOnBrokenSession(t *testing.T) {
+	stopAt := "2025-09-01"
+	broken := strings.Replace(calendarJSON(MarketKR, stopAt, calendarDayShift(stopAt, -1), calendarDayShift(stopAt, 1)), "T09:00:00+09:00", "T09:00:30+09:00", 1)
+	if !strings.Contains(broken, stopAt+"T09:00:30+09:00") {
+		t.Fatalf("fixture did not break the session start: %s", broken)
+	}
+	w := r1jWorld(t)
+	w.f.fail = func(rw http.ResponseWriter, r *http.Request) bool {
+		if calendarAt(r, stopAt) {
+			_, _ = rw.Write([]byte(`{"result":` + broken + `}`))
+			return true
+		}
+		return false
+	}
+	out := r1jRun(t, w, r1jD, StageFills) // rc 0 이 아니면 r1jRun 이 시험을 실패시킴(단계가 쓰이고 실행 오류 아님)
+	if !strings.Contains(out, "· 멈춘 이유 달력 비정상\n") {
+		t.Errorf("stdout %q, want the window stopped with 달력 비정상", out)
+	}
+	if x := w.stageInput(t, MarketKR, r1jD, StageFills).Day.CalendarCheckedFrom; x != stopAt {
+		t.Errorf("calendar_checked_from %s, want %s (no step past the broken day)", x, stopAt)
+	}
+	r1jRun(t, w, r1jD, stageSignals)
+	if x := w.stageInput(t, MarketKR, r1jD, stageSignals).Day.CalendarCheckedFrom; x != stopAt {
+		t.Errorf("signals calendar_checked_from %s, want %s", x, stopAt)
+	}
+	if r := r1iStageAccounts(t, w.state, r1jD, stageSignals).Ledger.Progress[MarketKR].Regime; r.Code != ReasonIndexWindowUnverified {
+		t.Errorf("signals regime %+v, want index_window_unverified", r)
+	}
+}
