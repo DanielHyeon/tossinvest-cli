@@ -429,6 +429,9 @@ var rulesNewLeaves = []string{
 	"rule.laneB.reentry.bottom.recent_weeks", "report.signal_returns.first_weeks", "report.signal_returns.second_weeks",
 	// 로트 D ③(외부 리뷰 2번 · 사람 회신 2026-12-15 「가」): 눌림 · 회복이 같은 날 겹치면 회복.
 	"laneA.entry.pullback_and_recovery_same_day",
+	// r1l(D10 142 — 사람 회신 2026-12-20 「넣음」): 지수 봉 구멍 문턱 셋 · 상한 사다리 · 창 확인 시간 상한과 그 성격 글.
+	"rule.regime.index_bar_gaps.normal_max", "rule.regime.index_bar_gaps.downgrade_max", "rule.regime.index_bar_gaps.recent_limit",
+	"rule.regime.index_bar_gaps.cap_ladder", "rule.regime.window_check.time_limit_seconds", "rule.regime.window_check.kind",
 }
 
 // rulesDiffHead 는 머리 「12-09 사본과 다른 곳」 임 — 결정의 기록이라 키 비교에서는 통째로 잎 하나로 봄.
