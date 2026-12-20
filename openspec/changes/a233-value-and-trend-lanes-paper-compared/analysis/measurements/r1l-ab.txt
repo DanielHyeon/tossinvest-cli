@@ -1,0 +1,25 @@
+# a233 r1l A/B — 시작 8792244f4 ↔ 끝 59ccebef3(ⓑ 커밋, 둘 다 git archive). 2026-12-20 15:40:41 ~ 15:44:00 KST
+# 하네스: analysis/harness/r1l_ab/ab.py — r1i6_ab/ab.py(→ r1m_ab/ab.py) 를 읽어 모드 mirror · 사본 접두 r1l · 두 쪽 go test 에 -skip ^TestR1iReportDrawReadsNoDisk$ 만 바꿈(판정 코드 그대로)
+#   + 조건 ③ 셈(accounts.json 의 inputs_sha256 옛 · 새 — 판정 BAD 에는 안 넣고 기록만).
+# 실행: TMPDIR=<스크래치> timeout 3600 python3 -I r1l_ab/ab.py <워크트리> 8792244f4 59ccebef3dd9d7636c7ce4553cc48b8cf55b0ffb
+# -skip 처분의 까닭(r1k-ab.txt 「첫 판 — 무효」 원문): 옛 쪽 TestR1iReportDrawReadsNoDisk 가 「drawReport 폐포의 디스크 읽기 · 걷지 못하는 갈래: report.go:drawReport 함수형 변수 abReport」
+#   로 실패 — 계측 변수가 구조 시험에 잡힌 것. r1k · r1j 와 같은 처분으로 두 쪽 모두 그 시험 하나만 뺌(이번 판은 처음부터 뺐음 — 무효 판 없음).
+# 판정(r1m mirror): signals · accounts 전부 바이트 동일 · inputs 는 rules 멤버 값만(옛 판 도장 → 새 판 도장) · 리포트는 판 표시만. 그 밖이 다르면 BAD.
+# 결과: BAD 0. 단계 3,297 · 리포트 235. inputs 의 판 도장만 다름 673 + 지어낸 sha 로 지금 판 글자를 찍은 단계 25(r1k 때 1 — r1k2 시험이 더한 픽스처) · 리포트 판 표시만 다름 43.
+#   맵 순회 순번 섞임 10(다중집합 동일 — r1k 때와 같은 days/KR/2027-01-04/signals 묶음). 새 쪽에서 뺀 시험 파일 = 이 로트의 새 시험 r1l_mirror_gap_test.go 하나(r1m 관례 — 두 쪽 같은 시험 집합).
+# 조건 ③(「판을 한 번 더 올려도 판은 입력 해시 밖」): accounts.json 의 inputs_sha256 — 같음(값 있음) 939 · 같음(빈 값 — computeStage 를 안 거친 시험 픽스처) 2,352 ·
+#   둘 다 필드 없음 2(「{}」 픽스처) · **다름 0**. 셈은 REL 이 같은 3,293 단계에서 함 — REL 이 다른 4 단계(섞인 순번 10 가운데 — 하네스는 어느 넷인지 따로 찍지 않음)는 이 셈 밖이지만
+#   위 다중집합 대조(accounts 바이트 전체 — 해시 포함, mirror 모드는 accounts 를 가리지 않음)에서 옛 = 새. 판이 찍힌 단계 919 에서 판이 12-20 → 12-20b 로 바뀌었는데도 해시가 같음.
+
+끝 커밋 59ccebef3dd9d7636c7ce4553cc48b8cf55b0ffb
+old 리포트 계측 앵커 func drawReport(s heldState, asOf string) (string, error) {
+new 리포트 계측 앵커 func drawReport(s heldState, asOf string) (string, error) {
+mode mirror · base 8792244f4 · HEAD 59ccebef3dd9d7636c7ce4553cc48b8cf55b0ffb · 새 쪽에서 뺀 시험 파일 ['r1l_mirror_gap_test.go']
+판 옛 2026-12-20 f280bc9d4fb2 · 새 2026-12-20b 58b60f2a0219
+old: go test rc 0
+new: go test rc 0
+stages old 3297 new 3297 · reports old 235 new 235
+갈린 순번(맵 순회 순서 — 다중집합 동일): 000355 000356 000357 000358 003159 003161 003163 003165 003167 003169 · ['days/KR/2027-01-04/signals']
+{"stages": 3297, "rel_same": 3293, "signals_same": 3293, "inputs_same": 2589, "inputs_rules_only": 673, "inputs_rules_only_other_sha": 25, "accounts_same": 3293, "accounts_sha_only": 0, "stamped_stages": 919, "unstamped_stages": 2374, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 235, "reports_same": 192, "reports_stamp_only": 43, "BAD": 0, "acc_inputs_sha_same_empty": 2352, "acc_inputs_sha_same": 939, "acc_inputs_sha_no_field": 2, "permuted_same_bytes": 10, "acc_inputs_sha_diff": 0}
+HEAD 시작 = 끝: True
+rc 0

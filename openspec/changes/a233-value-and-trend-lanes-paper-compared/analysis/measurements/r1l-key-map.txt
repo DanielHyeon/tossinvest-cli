@@ -1,0 +1,19 @@
+# r1l-key-map — 거울에 새로 넣은 키 여섯 ↔ Go 선언 대조표(r1l, 사람 결정 D10 142 「넣음」 — 2026-12-20, 판 2026-12-20b)
+# 형식은 r1m-key-map.txt 와 같음: 한 줄 = 파일 키 하나 ↔ 선언 하나(사람이 눈으로 대조). 「성격」 칸 = 판정 문턱 / 상한 사다리 / 실행 시간 상한 / 글(사람 조건 ②).
+# 「선언이 원래 있었나」: 있음 = 시작 커밋 8792244f4 에 이름 있는 선언이 이미 있음(이 로트는 생산 선언을 고치지 않음 — 이름 · 자리 · 값 그대로).
+#   글 = 숫자 없는 성격 문장(글자 키 — 사유 글자 하나만 선언에서 읽음).
+# 파일:줄 은 ⓑ 커밋 59ccebef3 기준(선언 쪽 줄은 시작 커밋과 같음). 값은 거울에 찍히는 모양(rules/rules-2026-12-20b.json).
+# 거울 쪽 식: rules_dump.go:358 ~ 369(rule.regime 묶음 끝, stale_trading_days 바로 뒤). 사다리 표기는 rules_dump.go:100 rulesNumList(글자 목록 → json.Number 목록,
+#   regime.table 의 max_exposure 와 같은 표기 — ratio 는 덤프 금지 호출이라 쓰지 않음).
+#
+# 번호 | 이름표 | 파일 키 ↔ 상수 이름 | 파일:줄 | 값 | 선언이 원래 있었나 | 성격 | 표시
+1 | rule | rule.regime.index_bar_gaps.normal_max ↔ indexGapNormalMax | regime_index_guard.go:27 | 2 | 있음 | 판정 문턱(지수 봉 구멍 수 k 의 정상 계산 상한 — k 0 ~ 2 정상) |
+2 | rule | rule.regime.index_bar_gaps.downgrade_max ↔ indexGapDowngradeMax | regime_index_guard.go:28 | 9 | 있음 | 판정 문턱(k 3 ~ 9 는 체결 때 매수 상한 한 칸 아래, 10 이상 판정 불가 index_gaps_over_limit) |
+3 | rule | rule.regime.index_bar_gaps.recent_limit ↔ indexRecentGapLimit | regime_index_guard.go:29 | 3 | 있음 | 판정 문턱(최근 20봉 구멍 수 m ≥ 3 이면 판정 불가 index_recent_gaps_over_limit) | 「최근 20봉」 의 20 은 이 로트 범위 밖(사람이 정한 다섯에 없음 — 거울에 넣지 않음)
+4 | rule | rule.regime.index_bar_gaps.cap_ladder ↔ gapCapLadder | regime_index_guard.go:45 | [0.9, 0.7, 0.5](순서 그대로 — 공격 → 중립 → 방어) | 있음 | 상한 사다리(하향 등급에서 상한을 한 칸 아래로 읽는 사다리, gapCapDown) | 값이 같은 regimeCaps(regime.go:71, 거울 regime.table[].max_exposure)와 따로 선언 — 키는 gapCapLadder 를 읽음(r1MirrorRefs 가 고정 · 변이 L01)
+5 | rule | rule.regime.window_check.time_limit_seconds ↔ windowTimeLimit | window_check.go:23 | 60(초 단위 정수 — windowTimeLimit / time.Second) | 있음 | 실행 시간 상한(매수 비율 · 판정 문턱이 아님 — 시장마다 run 한 번의 창 확인에 쓰는 시간) | 초로 나누어떨어짐을 TestR1lWindowTimeLimitWholeSeconds 가 고정(60.5초면 거울이 60 으로 잘림 — 변이 L30)
+6 | rule | rule.regime.window_check.kind ↔ — (사유 글자만 ReasonIndexWindowUnverified, regime_index_guard.go:18) | rules_dump.go:367(글자) | 「실행 시간 상한 — 매수 비율 · 판정 문턱이 아니라 시장마다 run 한 번의 창 확인(창 끝 물음 + 걷기)에 쓰는 시간 상한이고, 넘으면 그 실행은 더 부르지 않고 멈추며 창 확인 미완료는 index_window_unverified 로 남음」 | 글 | 글(5번의 성격 — 사람 조건 ②) | 숫자 없음(가드 TestRulesDumpHasNoRuleLiterals · TestR1lMirrorGapNumbers)
+#
+# 넣지 않은 것(D10 142 (다)): maxFillDays 10 · stateDiffMax · stateDiffValueMax · 새 사유 글자(D10 130). 「최근 20봉」 창 길이 · 창 크기 200봉(ma200Days 로 이미 거울에 있음)도 새로 넣지 않음.
+# r1MirrorRefs(r1_pin_test.go) 의 새 잎 여섯은 이 표의 「상수 이름」 칸과 하나씩 대조함 — cap_ladder 는 {gapCapLadder, rulesNumList}(rulesClock · rulesDebtCap 선례처럼
+#   표기 함수 이름도 참조 집합에 듦 — rulesNum · rulesDec 만 뺌), kind 는 {ReasonIndexWindowUnverified}.

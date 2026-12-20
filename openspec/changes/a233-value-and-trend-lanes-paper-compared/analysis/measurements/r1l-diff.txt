@@ -1,0 +1,52 @@
+# a233 r1l — 판 올림 2026-12-20 → 2026-12-20b 의 파일 diff(원문, rtk proxy diff) · 거울 sha256
+# 새 거울 파일: rules-dump 출력(명령: cd tools/a233-lane-paper-compare && rtk proxy go run . rules-dump > rules/rules-2026-12-20b.json, rc 0 — 손으로 쓰지 않음)
+# 잰 트리: ⓑ 커밋 59ccebef3(작업 트리 = 커밋, 잰 날 2026-12-20).
+# 판정: 12-20 파일과 다른 곳 = 「판」 · 「version」 두 줄 + rule.regime 끝의 새 묶음 둘(index_bar_gaps · window_check) + 그 바로 앞 stale_trading_days 줄 끝 쉼표 하나
+#   (JSON 문법 — 뒤에 키가 붙어서 생긴 쉼표, 값 2 그대로). 그 밖 차이 0. 옛 파일 넷의 sha256 은 브리프 · rulesPastEditions 값 그대로.
+
+## sha256sum rules/*
+391b1e9ac53721ac238d28da26523d0a220a91a146b721558f81dcb430ef2d1e  rules/rules-2026-12-13.json
+cc5e15be82ce1d6fe21fcf9af132b68e6fc4ddcb2e2fc65a347640f9ddefac1d  rules/rules-2026-12-14.json
+d42dbbc5b5724afb5a90394e4cee3a0a1b5dcb19f203037b681fa8410bcb2b52  rules/rules-2026-12-15.json
+58b60f2a0219f93ea5d14e0727e60ea3773f21d069524be720f9274c4670fe62  rules/rules-2026-12-20b.json
+f280bc9d4fb2dc3e839e47df18219b421d3367f1a8818887f917777acc47e00d  rules/rules-2026-12-20.json
+
+## diff rules/rules-2026-12-20.json rules/rules-2026-12-20b.json
+2,3c2,3
+<   "판": "2026-12-20",
+<   "version": "2026-12-20",
+---
+>   "판": "2026-12-20b",
+>   "version": "2026-12-20b",
+335c335,349
+<       "stale_trading_days": 2
+---
+>       "stale_trading_days": 2,
+>       "index_bar_gaps": {
+>         "normal_max": 2,
+>         "downgrade_max": 9,
+>         "recent_limit": 3,
+>         "cap_ladder": [
+>           0.9,
+>           0.7,
+>           0.5
+>         ]
+>       },
+>       "window_check": {
+>         "time_limit_seconds": 60,
+>         "kind": "실행 시간 상한 — 매수 비율 · 판정 문턱이 아니라 시장마다 run 한 번의 창 확인(창 끝 물음 + 걷기)에 쓰는 시간 상한이고, 넘으면 그 실행은 더 부르지 않고 멈추며 창 확인 미완료는 index_window_unverified 로 남음"
+>       }
+(diff rc 1)
+
+## 코드 출력과 새 파일 바이트 비교: go run . rules-dump | cmp - rules/rules-2026-12-20b.json
+(cmp rc 0 — 0 이면 같음)
+
+## 골든 다시 만들기: A233_WRITE_REPORT_GOLDEN=1 A233_WRITE_V5D_OLD_GOLDEN=1 systemd-run … rtk proxy go test -count=1 -run 'TestReportGoldenAndDeterministic$|TestV5d' -v . (PASS 4 · ok)
+## diff 옛 testdata/a233-lot1b-report-golden.txt 새
+2c2
+< 규칙 판 — 기록: 2026-12-20 (sha256 f280bc9d4fb2) 단계 12
+---
+> 규칙 판 — 기록: 2026-12-20b (sha256 58b60f2a0219) 단계 12
+(diff rc 1)
+## diff 옛 testdata/a233-v5d-old-ledger-report-golden.txt 새
+(diff rc 0 — 같음: 이 골든의 판 줄은 「판 기록 없음」 이라 판 글자가 안 들어감)
