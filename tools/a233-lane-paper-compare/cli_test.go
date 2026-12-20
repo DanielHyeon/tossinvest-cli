@@ -25,14 +25,7 @@ func TestCLIVerifyAndReport(t *testing.T) {
 	if rc := cli([]string{"report", "--state", root, "--as-of", asOf}, &out, &errb); rc != 0 || out.String() != want {
 		t.Errorf("report rc %d err %q (output equal to Report: %v)", rc, errb.String(), out.String() == want)
 	}
-	// 아직 배선하지 않은 명령은 rc 1 과 그 문구로 거부(인자 오류 rc 2 로 통과하지 않게).
-	for _, args := range [][]string{{"self-test"}} {
-		out.Reset()
-		errb.Reset()
-		if rc := cli(args, &out, &errb); rc != 1 || !strings.Contains(errb.String(), "아직 배선되지 않음") {
-			t.Errorf("cli %v rc %d err %q, want rc 1 not wired", args, rc, errb.String())
-		}
-	}
+	// self-test 는 selftest_test.go 가 봄(배선됨 — tasks 3.12).
 	// 사용법 오류는 rc 2 — 빈 --state(실제 상태 루트로 떨어지지 않게) · 두 번 준 인자 · 그 명령에 없는 인자 · --as-of 없는 report.
 	for _, c := range []struct {
 		args []string

@@ -1,0 +1,38 @@
+{
+  "file": "tools/a233-lane-paper-compare/selftest.go",
+  "source_sha256": "4eb113cbc0976a9ce6a9d8557cb36657d17f8e6bb1ddc0c9b4745f918d167b15",
+  "package": "main",
+  "function": "selfTestCommand",
+  "signature": "selfTestCommand(params=1, results=1)",
+  "start": {
+    "line": 310,
+    "column": 1
+  },
+  "end": {
+    "line": 310,
+    "column": 101
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 310,
+        "column": 45
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 310,
+        "column": 52
+      },
+      "text": "selfTestIn"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

@@ -8,7 +8,7 @@ package main
 //
 // 범위: officialEntryPoints 표는 어댑터 진입점 전부임. 명령 중 공식 API 를 부르는 것은 run 하나이고 그 끝까지 실행은
 // run_cmd_test.go 가 같은 가짜(officialTrapReader)로 돌려 주문 메서드 호출 0 을 단언함. verify · report 는 공식 클라이언트에 닿지 않음
-// (offline_reach_test.go). self-test 는 아직 배선 전.
+// (offline_reach_test.go). self-test 도 닿지 않음(selftest_test.go 의 TestSelfTestReachNoNetworkOrClock — 합성 입력만 쓰고 어댑터를 만들지 않음).
 // 또한 official_test.go 의 모든 어댑터 시험도 officialTestAdapter 를 거치므로 끝날 때 같은 단언을 받음.
 
 import (
@@ -168,7 +168,7 @@ func TestOfficialTrapMirrorsEveryForbiddenMethod(t *testing.T) {
 }
 
 // officialEntryPoints 는 「도구의 전 명령」 표임. 지금은 어댑터 진입점이 전부임.
-// 명령이 생기면 여기에 추가: run(KR 청산·진입 회차, US) · report · self-test — 통합 로트가 채움.
+// 명령 쪽: run 은 run_cmd_test.go 가 끝까지 돌리고, report · verify · self-test 는 어댑터에 닿지 않으므로(도달 그래프 시험) 이 표에 넣을 진입점이 없음.
 var officialEntryPoints = []struct {
 	name string
 	run  func(ctx context.Context, a *officialAdapter)

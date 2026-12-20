@@ -1,0 +1,190 @@
+{
+  "file": "tools/a233-lane-paper-compare/selftest.go",
+  "source_sha256": "4eb113cbc0976a9ce6a9d8557cb36657d17f8e6bb1ddc0c9b4745f918d167b15",
+  "package": "main",
+  "function": "selfTestIn",
+  "signature": "selfTestIn(params=3, results=1)",
+  "start": {
+    "line": 314,
+    "column": 1
+  },
+  "end": {
+    "line": 334,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 316,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 320,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 326,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 329,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 317,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 327,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 330,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 333,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 315,
+        "column": 14
+      },
+      "text": "os.MkdirTemp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 319,
+        "column": 8
+      }
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 320,
+        "column": 14
+      },
+      "text": "os.RemoveAll"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 324,
+        "column": 10
+      },
+      "text": "filepath.Join"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 325,
+        "column": 15
+      },
+      "text": "selfTestBuild"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 329,
+        "column": 12
+      },
+      "text": "check"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 332,
+        "column": 2
+      },
+      "text": "fmt.Fprintln"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 315,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 320,
+        "column": 6
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 321,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 324,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 325,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 329,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": [
+    {
+      "kind": "defer",
+      "at": {
+        "line": 319,
+        "column": 2
+      }
+    }
+  ]
+}

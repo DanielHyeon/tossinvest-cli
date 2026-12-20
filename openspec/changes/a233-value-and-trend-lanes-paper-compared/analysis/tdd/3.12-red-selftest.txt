@@ -1,0 +1,14 @@
+tasks 3.12 self-test — RED 기록(2026-12-21, 구현 전: selftest.go 없음 · cli.go 의 self-test 는 「아직 배선되지 않음」 뒤에 상태 루트를 먼저 풂)
+명령: go test -count=1 -run TestSelfTestCommandRunsBothMarkets -v .   (HOME 빈 값 · TMPDIR = t.TempDir())
+예상한 까닭: self-test 가 인자 없이 기본 상태 루트를 풀려고 $HOME 을 읽다가 rc 1 — 「홈을 읽지 않고 임시 폴더만 씀」 이 아직 없음.
+
+--- FAIL: TestSelfTestCommandRunsBothMarkets (0.00s)
+    selftest_test.go:24: self-test rc 1 out "" err "a233-lane-paper-compare: $HOME is not defined\n"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.004s
+FAIL
+
+둘째 RED(2026-12-21, 구현 뒤 전건 시험): 기존 고정 시험 TestR1jDayInputBuiltInOnePlace 가 실패함 —
+    r1j_window_test.go:523: DayInput built at [selftest.go:supply supply_official.go:supply], want only supply_official.go:supply
+  그 시험은 「빈 창 확인 칸(X)이 생산 경로에서 생기지 않게」 를 지킴. self-test 의 합성 공급자가 X 없이 단계 입력을 만들고 있었음.
+  처분: self-test 공급자가 X 를 합성 이력의 첫날로 늘 적게 하고(TestSelfTestSupplyWritesWindowStart), 고정 시험은 두 자리를 이름으로 허용.
