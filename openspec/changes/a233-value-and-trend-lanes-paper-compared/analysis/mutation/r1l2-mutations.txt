@@ -1,0 +1,30 @@
+# a233 r1l2 — 판 글자 앞부분 관계 시험(TestR1l2EditionPrefixIsAnotherEdition) 변이 기록(구현자 한 판 · 변이 넷)
+# 무엇을: Manager 독립 변이 P8 생존(찍힌 판 글자가 지금 판 글자의 앞부분이면 같은 판)을 새 시험이 닫는지 + 반대 방향 · sha 만 · 길이만 다름.
+# 어느 트리: 30cd39c81d58a9a1fa21b6a4dccb98ea53ef6cb0(ⓐ 커밋). 시작 · 끝 HEAD 같음(30cd39c81 / 30cd39c81). 도는 동안 커밋 0.
+# 언제: 2026-12-20 19:49:18 ~ 19:59:16 KST(한 판).
+# 명령: timeout 5400 python3 -I $C/analysis/harness/r1k_mutation/run.py <워크트리> $C/analysis/harness/r1l2_mutation/mutate.py > <출력> 2>&1 ; echo "rc $?" >> <출력>
+#   앞서 --dry: 「dry: r1f 변이 4 · 앵커 어긋남 0」 rc 0.
+#   run.py = 판별 전용 go 캐시(끝나면 지움 — 「GOCACHE removed True」) · 디스크 기록(시작 여유 20 GB 미만이면 시작 안 함 · 2 GB 아래면 무효).
+#   하네스 = r1f_mutation 틀에 변이 목록만 바꿔 끼움(r1k_mgr_mutation 과 같은 방식, 사본 접두 a233-r1l2-mut-): 사본에서만 변이 · 무변이 대조군 앞뒤 ·
+#   앵커 정확히 한 번(아니면 NOT_APPLIED) · 원본 sha256 불변(rules/ · testdata/ 하위까지) · 시험은 MemoryMax=6G 로 감쌈.
+# 판정 규칙: need 를 다 잡고 panic 이 없어야 CAUGHT. 이 판은 유효(대조군 앞뒤 GREEN · 원본 불변 · rc 0 · 디스크 최저 176.8 GB).
+# 끝난 뒤: 사본 폴더 0(tools/a233-*-mut-* 없음) · 이 트리의 캐시 폴더 0 · 도는 하네스 프로세스 0(pgrep rc 1).
+# 원문(아래 그대로):
+
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1l2_mutation/mutate.py args -
+DISK start gocache=329.4 tmp=176.8 root=329.4
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/30cd39c81d58-20261220T194918-1907935 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/30cd39c81d58-20261220T194918-1907935)
+SOURCE sha256 a88f912eb1b67317ac024aafee355139101b31deb553a4cfa6099e35a054864c
+CONTROL (무변이) SURVIVED []
+X1 CAUGHT | 다른 판 판정: 찍힌 판 글자가 지금 판 글자의 앞부분이면 같은 판으로 봄(Manager P8 그대로 — 2026-12-20 ↔ 2026-12-20b) | need TestR1l2EditionPrefixIsAnotherEdition | 잡은 시험: TestR1l2EditionPrefixIsAnotherEdition, TestR1l2EditionPrefixIsAnotherEdition/bytes_differ/stamped_edition_is_a_prefix_of_cur/run, TestR1l2EditionPrefixIsAnotherEdition/recompute_fails/stamped_edition_is_a_prefix_of_cur/run
+X2 CAUGHT | 다른 판 판정: 지금 판 글자가 찍힌 판 글자의 앞부분이면 같은 판으로 봄(반대 방향) | need TestR1l2EditionPrefixIsAnotherEdition | 잡은 시험: TestR1l2EditionPrefixIsAnotherEdition, TestR1l2EditionPrefixIsAnotherEdition/bytes_differ/cur_is_a_prefix_of_stamped_edition/run, TestR1l2EditionPrefixIsAnotherEdition/recompute_fails/cur_is_a_prefix_of_stamped_edition/run
+X3 CAUGHT | 다른 판 판정이 sha256 만 견줌(r1k Manager Q7 과 같은 꼴) | need TestR1l2EditionPrefixIsAnotherEdition | 잡은 시험: TestR1k2EditionComparesBothParts, TestR1k2EditionComparesBothParts/bytes_differ/same_sha,_edition_differs/run, TestR1k2EditionComparesBothParts/recompute_fails/same_sha,_edition_differs/run, TestR1l2EditionPrefixIsAnotherEdition, TestR1l2EditionPrefixIsAnotherEdition/bytes_differ/cur_is_a_prefix_of_stamped_edition/run, TestR1l2EditionPrefixIsAnotherEdition/bytes_differ/stamped_edition_is_a_prefix_of_cur/run, TestR1l2EditionPrefixIsAnotherEdition/recompute_fails/cur_is_a_prefix_of_stamped_edition/run, TestR1l2EditionPrefixIsAnotherEdition/recompute_fails/stamped_edition_is_a_prefix_of_cur/run
+X4 CAUGHT | 다른 판 판정: sha256 이 같고 판 글자 길이만 다르면 같은 판으로 봄 | need TestR1l2EditionPrefixIsAnotherEdition | 잡은 시험: TestR1k2EditionComparesBothParts, TestR1k2EditionComparesBothParts/bytes_differ/same_sha,_edition_differs/run, TestR1k2EditionComparesBothParts/recompute_fails/same_sha,_edition_differs/run, TestR1l2EditionPrefixIsAnotherEdition, TestR1l2EditionPrefixIsAnotherEdition/bytes_differ/cur_is_a_prefix_of_stamped_edition/run, TestR1l2EditionPrefixIsAnotherEdition/bytes_differ/stamped_edition_is_a_prefix_of_cur/run, TestR1l2EditionPrefixIsAnotherEdition/recompute_fails/cur_is_a_prefix_of_stamped_edition/run, TestR1l2EditionPrefixIsAnotherEdition/recompute_fails/stamped_edition_is_a_prefix_of_cur/run
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 a88f912eb1b67317ac024aafee355139101b31deb553a4cfa6099e35a054864c unchanged
+합계 CAUGHT 4
+DISK end gocache=329.0 tmp=176.8 root=329.0
+DISK min gocache=329.0 tmp=176.8 root=329.0
+WRAP results 4 · harness rc 0
+GOCACHE removed True
+rc 0

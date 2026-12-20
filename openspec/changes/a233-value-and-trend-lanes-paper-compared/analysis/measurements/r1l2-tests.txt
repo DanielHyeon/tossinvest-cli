@@ -1,0 +1,37 @@
+# a233 r1l2 도구 시험 전건 · vet · gofmt · 토큰 해시 — 잰 트리: 작업 트리 = ⓐ 커밋 30cd39c81 의 도구 폴더(시험을 돌린 뒤 같은 바이트로 커밋 — 사이 편집 0)
+# 잰 시각: 2026-12-20 19:47:04 ~ 19:48:41 KST
+# 명령(도구 폴더에서): timeout 2400 systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -json . > test.json 2> test.err
+#   GOFLAGS: `go env GOFLAGS` = 빈 값 · 환경변수 GOFLAGS 없음 → -trimpath 없음.
+# 셈: test.json 의 Action pass/fail/skip 을 Test 이름에 「/」 가 있으면 하위로 셈(스크립트).
+
+rc 0 · 패키지 pass(Elapsed 96.751 s) · stderr 0 바이트
+최상위 PASS 908 · FAIL 0 · SKIP 0
+하위   PASS 743 · FAIL 0 · SKIP 0
+비교: r1l 끝(87f78eaa0) 907 / 0(하위 735 / 0) → 이 로트 908(새 시험 함수 1), 하위 743(새 하위 8).
+
+새 시험 TestR1l2EditionPrefixIsAnotherEdition PASS — 하위 8:
+  pass TestR1l2EditionPrefixIsAnotherEdition/recompute_fails/stamped_edition_is_a_prefix_of_cur/run
+  pass TestR1l2EditionPrefixIsAnotherEdition/recompute_fails/cur_is_a_prefix_of_stamped_edition/run
+  pass TestR1l2EditionPrefixIsAnotherEdition/recompute_fails/stamped_edition_is_a_prefix_of_cur/verify
+  pass TestR1l2EditionPrefixIsAnotherEdition/recompute_fails/cur_is_a_prefix_of_stamped_edition/verify
+  pass TestR1l2EditionPrefixIsAnotherEdition/bytes_differ/stamped_edition_is_a_prefix_of_cur/run
+  pass TestR1l2EditionPrefixIsAnotherEdition/bytes_differ/cur_is_a_prefix_of_stamped_edition/run
+  pass TestR1l2EditionPrefixIsAnotherEdition/bytes_differ/stamped_edition_is_a_prefix_of_cur/verify
+  pass TestR1l2EditionPrefixIsAnotherEdition/bytes_differ/cur_is_a_prefix_of_stamped_edition/verify
+
+$ rtk proxy go vet .
+(출력 없음) vet rc 0
+$ rtk proxy gofmt -l .
+(출력 없음) gofmt rc 0
+
+$ python3 -I analysis/harness/token_hash/token_hash.py <워크트리> 87f78eaa0 HEAD     (HEAD = 30cd39c81)
+87f78eaa0f4e3343367d9d770aa2f0b441636422 생산 .go 60 파일 · 토큰 119030 · 그 밖 비시험 파일 5 · 전체 해시 58cf5b8965bcc5d45e71062a0e2b57931c32a9f3b354c306a61db71b1dd4cc67
+30cd39c81d58a9a1fa21b6a4dccb98ea53ef6cb0 생산 .go 60 파일 · 토큰 119030 · 그 밖 비시험 파일 5 · 전체 해시 58cf5b8965bcc5d45e71062a0e2b57931c32a9f3b354c306a61db71b1dd4cc67
+판정: 같음 — 생산 코드 토큰 · 지시문 · 비시험 파일 바이트가 같다
+rc 0
+
+# RED: 생산 코드가 맞아 시험만으로는 RED 가 없음 — 변이 X1(Manager P8 그대로)을 사본에 적용해 새 시험이 실패하는 것으로 증명(r1l2-mutations.txt).
+# 회귀 시험 선정 근거(통합 리팩토링 가이드 2 · 3 · 9절): 바뀐 파일은 도구 패키지의 새 시험 파일 하나 — 생산 동작 0(토큰 해시 같음).
+#   그래서 도구 패키지 시험 전건 · vet · gofmt · 토큰 해시 · 변이만 돌림.
+# 실행하지 않음: 저장소 전체 시험(go test ./...) · make gate · make sdd-check · make sdd-sync · -race · 벤치마크 · 실 API 호출.
+# FLM: 새 파일의 새 함수뿐이고 기존 함수 본문 편집 0 → not-applicable. gstack 리뷰: 시험 전용 · 파일 하나(간단한 것) → not-applicable.
