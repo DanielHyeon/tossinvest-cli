@@ -7,6 +7,7 @@ package main
 
 import (
 	"fmt"
+	"math/big"
 	"strings"
 )
 
@@ -42,14 +43,14 @@ func (r *reporter) indexWindowLine(line func(string, ...any), perMarket func(fun
 	}))
 }
 
-// gapGrade 는 k 의 등급 이름과 이유 문장임(사람 회신 2026-12-17 16:05 등급 표 — 문장은 design D10 137 (자) 글자 그대로). regime 은 하향 전 상한을 읽는 국면.
-func gapGrade(k int, regime string) (string, string) {
+// gapGrade 는 k 의 등급 이름과 이유 문장임(사람 회신 2026-12-17 16:05 등급 표 — 문장은 design D10 137 (자) 글자 그대로). cap 은 하향 전 상한임 —
+// 국면 이름이 아니라 그 시장에서 매수하는 계좌의 상한(accountCap)을 받음: US 계좌 A 는 중립 · 200일선 아래면 이미 0.50 이라 「0.70 → 0.50」 이 아님(외부 리뷰 d2-3).
+func gapGrade(k int, cap *big.Rat) (string, string) {
 	switch {
 	case k > indexGapDowngradeMax:
 		return "새 매수 0", "새 매수 0"
 	case gapDowngrade(k):
-		from := ratio(RegimeCap(regime))
-		return "매수 상한 한 칸 아래", fmt.Sprintf("매수 상한 한 칸 아래(%s → %s) — 정정 매도 없음", from.FloatString(2), gapCapDown(from).FloatString(2))
+		return "매수 상한 한 칸 아래", fmt.Sprintf("매수 상한 한 칸 아래(%s → %s) — 정정 매도 없음", cap.FloatString(2), gapCapDown(cap).FloatString(2))
 	}
 	return "정상 계산", fmt.Sprintf("구멍 %d — 정상 계산(200봉 가운데 %d봉이 밀림)", k, k)
 }
@@ -65,12 +66,13 @@ func (r *reporter) gapLine(line func(string, ...any), perMarket func(func(Market
 		}
 		n := map[string]int{}
 		for _, l := range sig {
-			g, _ := gapGrade(l.acc.Ledger.Progress[m].Regime.IndexGapCount, "")
+			g, _ := gapGrade(l.acc.Ledger.Progress[m].Regime.IndexGapCount, new(big.Rat)) // 등급 이름만 씀 — 상한은 안 읽음
 			n[g]++
 		}
 		last := sig[len(sig)-1]
 		g := last.acc.Ledger.Progress[m].Regime
-		_, why := gapGrade(g.IndexGapCount, g.Regime)
+		// 상한은 계좌 A 것: KR 은 세 계좌 모두 국면 상한 그대로라 같고, US 는 계좌 A 만 매수함(체결 때 placeBuy 가 읽는 값과 같은 한 곳).
+		_, why := gapGrade(g.IndexGapCount, accountCap(AccountA, m, g))
 		if regimeUnjudged(g.Code) {
 			// 그 단계가 판정 불가면 실제는 새 매수 0 — k 등급 문장 대신 사유 글자를 적음(r1j2 — D10 141 (나), k ≥ 10 도 index_gaps_over_limit 로 이 꼴).
 			why = "새 매수 0 — 국면 판정 불가(" + g.Code + ")"

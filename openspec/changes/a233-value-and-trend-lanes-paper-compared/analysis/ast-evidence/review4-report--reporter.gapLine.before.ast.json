@@ -1,0 +1,230 @@
+{
+  "file": "tools/a233-lane-paper-compare/report_r1j.go",
+  "source_sha256": "61d67dc7f66a95916947156c61f9da3a0012b9eda3c4e05ac8d8180229afc790",
+  "package": "main",
+  "function": "gapLine",
+  "receiver": "reporter",
+  "signature": "reporter.gapLine(params=2, results=0)",
+  "start": {
+    "line": 60,
+    "column": 1
+  },
+  "end": {
+    "line": 85,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 63,
+        "column": 3
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 67,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 74,
+        "column": 3
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 79,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 64,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 82,
+        "column": 3
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 61,
+        "column": 2
+      },
+      "text": "line"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 61,
+        "column": 114
+      },
+      "text": "perMarket"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 62,
+        "column": 10
+      },
+      "text": "r.stages"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 63,
+        "column": 6
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 68,
+        "column": 12
+      },
+      "text": "gapGrade"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 71,
+        "column": 15
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 73,
+        "column": 13
+      },
+      "text": "gapGrade"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 74,
+        "column": 6
+      },
+      "text": "regimeUnjudged"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 80,
+        "column": 12
+      },
+      "text": "strings.ReplaceAll"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 82,
+        "column": 10
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 83,
+        "column": 130
+      },
+      "text": "r.windowState"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 62,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 66,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 68,
+        "column": 4
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 69,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 71,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 72,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 73,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 76,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 78,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 80,
+        "column": 4
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

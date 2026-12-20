@@ -18,7 +18,8 @@ const (
 	reportAuditCodePrefix   = "audit_"                  // 못 읽음 코드 = 이 접두로 시작하는 결측 글자 전부
 	reportAuditReportAbsent = "audit_report_absent"     // OpenDART 013 — 문서가 없음(우리가 못 읽은 것이 아님, D10 94 6)
 	reportAuditFiledAfter   = "audit_filed_after_stage" // 단계 날짜 뒤 접수 — 그 단계에선 아직 안 쓰는 문서(D10 95 4)
-	reportAuditNoCode       = "사유 기록 없음"                // 못 읽음인데 audit_ 코드가 하나도 없는 기록(0 이나 다른 코드로 안 채움 — 브리프 B1)
+	reportAuditNoCode       = "사유 기록 없음"                // 못 읽음인데 결측 사유가 하나도 없는 기록(0 이나 다른 코드로 안 채움 — 브리프 B1)
+	reportAuditOtherReason  = "감사 코드 없음"                // 못 읽음인데 audit_ 코드는 없고 다른 결측 사유가 있는 기록 — 「감사 코드 없음(<그 사유>)」(리뷰 C6)
 )
 
 // reportPct 는 100·a/b 를 소수 첫째 자리로 씀(b > 0 — 호출자가 문턱식으로 막음).
@@ -109,7 +110,14 @@ func (r *reporter) auditUnconfirmedLine(line func(string, ...any)) {
 						}
 					}
 					if !coded {
-						addCode(reportAuditNoCode, rec.Symbol)
+						// audit_ 코드가 없는 기록: 그 기록에 적힌 결측 사유를 그대로 보임(수집 미룸 · 정기보고서 없음 등 — 리뷰 C6). 감사 코드를 지어내지 않음.
+						// 결측 사유가 정말 빈 기록만 「사유 기록 없음」. 세는 수 k(unread)는 그대로 — 머리 줄 문턱을 좁히지 않음.
+						if len(rec.Missing) == 0 {
+							addCode(reportAuditNoCode, rec.Symbol)
+						}
+						for _, c := range rec.Missing {
+							addCode(reportAuditOtherReason+"("+c+")", rec.Symbol)
+						}
 					}
 				}
 				continue

@@ -1,0 +1,21 @@
+# review4-red-report — 리포트 수리 다섯(C4 · C5 · C6 · C9 · 외부 d2-3)의 RED(2026-12-21, 구현 전 · HEAD 6a80c96af + 새 시험 파일 review4_report_test.go 만)
+# 명령: go test -count=1 -run 'TestReview4Regime(Lines|Performance)|TestReview4DisclosureGaps|TestReview4AuditUnread|TestReview4GapLine' . → rc 1
+# 아래는 실패 줄만 추린 것이다(시험이 실패할 때 리포트 머리 전체를 같이 찍어 원문은 509줄 — 추린 명령: grep '^--- FAIL\|^FAIL\|review4_report_test.go:[0-9]*:').
+# 대조로 통과한 것: 국면별 성과의 「공격 1」 · 「첫날 1」 행, 구멍 줄의 KR 세 꼴과 US 「200일선 위 중립」 · 「공격」(수리 전에도 맞던 값).
+
+--- FAIL: TestReview4RegimeLinesKeepUnjudgedApart (0.11s)
+    review4_report_test.go:33: regime skew lacks "- 국면 쏠림(신호 단계 국면 일수): KR 공격 2일 · 중립 0일 · 방어 1일 · 판정 불가 1일 · US 이 기간 기록 없음\n"
+    review4_report_test.go:37: regime performance lacks "| KR | 방어 | 1 |"
+    review4_report_test.go:37: regime performance lacks "| KR | 판정 불가 | 1 |"
+--- FAIL: TestReview4RegimePerformanceUSLaneBCells (0.06s)
+    review4_report_test.go:64: US row "| US | 첫날(직전 신호 없음) | 1 | 0.00 | 0.00 | 0.00 |", want the B and B-noavg cells to say "— (레인 B 는 KR 전용)"
+--- FAIL: TestReview4DisclosureGapsCountOtherRecords (0.06s)
+    review4_report_test.go:101: other record gaps lacks "- 레인 B 공시 기록의 결측(위 세 줄은 레인 A 점수 기록만 셈 — 종목·일 건수): KR 형식 오류 문서 2 · 종목·일 1 / 원문 없음 1 / 갱신 못 함 2(2027-01-04: Y; 2027-01-05: Y) · US — (레인 B 는 KR 전용)\n"
+    review4_report_test.go:101: other record gaps lacks "- 레인 A 논리 손절 기록의 결측(위 세 줄은 레인 A 점수 기록만 셈 — 종목·일 건수): KR 형식 오류 문서 1 · 종목·일 1 / 원문 없음 0 / 갱신 못 함 1(2027-01-04: Z) · US 이 기간 기록 없음\n"
+--- FAIL: TestReview4AuditUnreadNamesTheRecordedReason (0.02s)
+    review4_report_test.go:118: unread reasons lacks "- 감사 판정 불가 — 4/7 (57.1%) · 확인 불가 0 · 못 읽음 4\n- 감사의견(레인 B — 고유 종목·접수번호): KR 확인 불가 0/3 (0.0%) · 못 읽음 4 (audit_schema 1 · 감사 코드 없음(logic_stop_undecided) 1 · 감사 코드 없음(no_periodic_report) 1 · 감사 코드 없음(refresh_deferred) 1 · 사유 기록 없음 1) · 보고서 없음 0 · 단계 뒤 접수 0 · US — (레인 B 는 KR 전용)\n"
+--- FAIL: TestReview4GapLineUsesTheAccountCap (0.16s)
+    review4_report_test.go:143: neutral below the 200-day line: gap line lacks "US 지금 k=3(없음 · 그중 최근 20봉 구간 안 0) — 매수 상한 한 칸 아래(0.50 → 0.50) — 정정 매도 없음"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.430s
+FAIL

@@ -41,7 +41,8 @@ func w3ca6Miss(sym string, miss ...string) LaneBRecord {
 
 // TestW3ca6AuditUnreadByCode 는 Audit 없는 기록의 넷 가름과 코드별 내역을 고정함(사람 D10 94 6 · D10 95 4 · 브리프 B1 · B2):
 //   - audit_report_absent → 보고서 없음(함께 붙은 audit_unread 는 안 셈), 아니고 audit_filed_after_stage → 단계 뒤 접수(보고서 없음과 안 합침)
-//   - 그 밖 → 못 읽음: 그 기록 Missing 의 audit_ 로 시작하는 글자 그대로(글자순), audit_ 코드가 없으면 「사유 기록 없음」(0 이나 다른 코드로 안 채움)
+//   - 그 밖 → 못 읽음: 그 기록 Missing 의 audit_ 로 시작하는 글자 그대로(글자순), audit_ 코드가 없으면 그 기록의 결측 사유를 「감사 코드 없음(<사유>)」 로
+//     (리뷰 C6 · design D10 145 — 옛 기대는 「사유 기록 없음」. 결측 사유가 빈 기록만 「사유 기록 없음」 — TestReview4AuditUnreadNamesTheRecordedReason)
 //   - 세는 단위 = 범주(코드)마다 하루라도 든 고유 종목. 한 종목이 날마다 다른 범주면 각각에 듦 · 코드별 합이 k 보다 클 수 있음(그대로 보임)
 func TestW3ca6AuditUnreadByCode(t *testing.T) {
 	d1, d2 := "2027-01-04", "2027-01-05"
@@ -60,7 +61,7 @@ func TestW3ca6AuditUnreadByCode(t *testing.T) {
 	// n = 9(통과 8 · 확인 불가 1), u = 1, k = 3(R1 · R2 · M), a = 3(A1 · A2 · M), f = 1(L1). 머리 줄 5×(1+3)=20 > 9+3=12 → 찍음.
 	w3cbWant(t, "by code", head,
 		"- 감사 판정 불가 — 4/12 (33.3%) · 확인 불가 1 · 못 읽음 3\n"+
-			w3ca6Pre+"KR 확인 불가 1/9 (11.1%) · 못 읽음 3 (audit_http_status 1 · audit_not_json 1 · audit_schema 1 · audit_unread 1 · 사유 기록 없음 1) · 보고서 없음 3 · 단계 뒤 접수 1"+w3ca6US+"\n")
+			w3ca6Pre+"KR 확인 불가 1/9 (11.1%) · 못 읽음 3 (audit_http_status 1 · audit_not_json 1 · audit_schema 1 · audit_unread 1 · 감사 코드 없음(logic_stop_invalid) 1) · 보고서 없음 3 · 단계 뒤 접수 1"+w3ca6US+"\n")
 	// 보고서 없음 줄: 5×3=15 > 9+3+3=15 아님(초과만) → 안 찍음
 	if strings.Contains(head, "- 보고서 없음 ") {
 		t.Errorf("absent line at exactly 20%%:\n%s", head)
@@ -100,7 +101,7 @@ func TestW3ca6AuditJudgeFailHead(t *testing.T) {
 	w3cbWant(t, "absent and late only", h, w3ca6Pre+"KR 확인 불가 0/4 (0.0%) · 못 읽음 0 · 보고서 없음 4 · 단계 뒤 접수 4"+w3ca6US+"\n- 보고서 없음 4/8 (50.0%)\n")
 	// 읽힌 문서 0(전부 못 읽음): 「판정 0」 내역 + 머리 줄 1/1
 	h = one(w3ca6Miss("R", "logic_stop_invalid"))
-	w3cbWant(t, "zero docs", h, "- 감사 판정 불가 — 1/1 (100.0%) · 확인 불가 0 · 못 읽음 1\n"+w3ca6Pre+"KR 판정 0 · 못 읽음 1 (사유 기록 없음 1) · 보고서 없음 0 · 단계 뒤 접수 0"+w3ca6US+"\n")
+	w3cbWant(t, "zero docs", h, "- 감사 판정 불가 — 1/1 (100.0%) · 확인 불가 0 · 못 읽음 1\n"+w3ca6Pre+"KR 판정 0 · 못 읽음 1 (감사 코드 없음(logic_stop_invalid) 1) · 보고서 없음 0 · 단계 뒤 접수 0"+w3ca6US+"\n")
 	// 읽힌 문서 0 · 못 읽음 0(보고서 없음뿐): 머리 줄 없음(0/0 을 만들지 않음) · 보고서 없음 줄 1/1
 	h = one(w3ca6Miss("A", "audit_report_absent"))
 	noHead("absent only", h)

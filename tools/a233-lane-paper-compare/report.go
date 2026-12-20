@@ -79,6 +79,9 @@ var reportAccounts = []string{AccountA, AccountB, AccountBNoAvg}
 
 var regimeLabel = map[string]string{RegimeOffense: "공격", RegimeNeutral: "중립", RegimeDefense: "방어"}
 
+// reportRegimeUnjudged 는 국면 판정 불가 날의 리포트 이름임(국면 쏠림 줄 · 국면별 성과 표 — 저장된 국면 값 「방어」 와 따로 셈, 리뷰 C4).
+const reportRegimeUnjudged = "판정 불가"
+
 // loaded 는 읽은 단계 하나임.
 type loaded struct {
 	ref  stageRef
@@ -542,11 +545,17 @@ func (r *reporter) head(b *strings.Builder) {
 		return fmt.Sprintf("%s ~ %s (관측 %d일)", ls[0].ref.day, ls[len(ls)-1].ref.day, len(sig))
 	}))
 	line("국면 쏠림(신호 단계 국면 일수): %s", perMarket(func(m Market) string {
+		// 판정 불가 날도 국면 값은 방어로 저장되지만(상한만 방어 — 감축 0 · 매수 0) 실제 방어와 효과가 달라 따로 셈(리뷰 C4).
 		n := map[string]int{}
 		for _, l := range r.stages(m, stageSignals) {
-			n[l.acc.Ledger.Progress[m].Regime.Regime]++
+			g := l.acc.Ledger.Progress[m].Regime
+			if regimeUnjudged(g.Code) {
+				n[reportRegimeUnjudged]++
+				continue
+			}
+			n[g.Regime]++
 		}
-		return fmt.Sprintf("공격 %d일 · 중립 %d일 · 방어 %d일", n[RegimeOffense], n[RegimeNeutral], n[RegimeDefense])
+		return fmt.Sprintf("공격 %d일 · 중립 %d일 · 방어 %d일 · %s %d일", n[RegimeOffense], n[RegimeNeutral], n[RegimeDefense], reportRegimeUnjudged, n[reportRegimeUnjudged])
 	}))
 	line("%s", reportLimitONEQ)
 	line("%s", reportLimitGapProxy)
@@ -768,6 +777,7 @@ func (r *reporter) head(b *strings.Builder) {
 	r.laneAScoreLine(line)
 	r.formatErrorLine(line)
 	r.disclosureGapLines(line)
+	r.otherRecordGapLines(line)
 	r.cvbdCountLine(line)
 	r.dpsBasisLine(line)
 	r.usEarningsReasonLine(line)
@@ -1264,14 +1274,25 @@ func (r *reporter) regimePerformance(b *strings.Builder) {
 				a.sum[k] = add(a.sum[k], sub(eq, prevEq[k]))
 				prevEq[k] = eq
 			}
-			prevRegime = regimeLabel[l.acc.Ledger.Progress[m].Regime.Regime]
-			if prevRegime == "" {
-				prevRegime = "모름(" + l.acc.Ledger.Progress[m].Regime.Regime + ")"
+			g := l.acc.Ledger.Progress[m].Regime
+			prevRegime = regimeLabel[g.Regime]
+			switch {
+			case regimeUnjudged(g.Code):
+				prevRegime = reportRegimeUnjudged // 저장된 국면 값은 방어지만 방어 행에 섞지 않음(국면 쏠림 줄과 같은 가름 — 리뷰 C4)
+			case prevRegime == "":
+				prevRegime = "모름(" + g.Regime + ")"
 			}
+		}
+		// US 의 B · B-noavg 칸은 금액이 아니라 해당 없음(원장은 B 계좌에도 US 현금을 두어 변화 0 이 관측값처럼 보임 — 리뷰 C9, 계좌 표와 같은 문구).
+		cell := func(a *acc, k int) string {
+			if m == MarketUS && reportAccounts[k] != AccountA {
+				return "— (레인 B 는 KR 전용)"
+			}
+			return money(m, a.sum[k])
 		}
 		for _, name := range sortedKeys(by) {
 			a := by[name]
-			fmt.Fprintf(b, "| %s | %s | %d | %s | %s | %s |\n", m, name, a.days, money(m, a.sum[0]), money(m, a.sum[1]), money(m, a.sum[2]))
+			fmt.Fprintf(b, "| %s | %s | %d | %s | %s | %s |\n", m, name, a.days, cell(a, 0), cell(a, 1), cell(a, 2))
 		}
 	}
 }
@@ -1731,6 +1752,89 @@ func (r *reporter) disclosureGapLines(line func(string, ...any)) {
 	}
 	line("공시 원문 없음(메우기 — 종목·일 건수): %s", strings.Join(bf, " · "))
 	line("공시 갱신 못 함(한도 — 종목·일 건수와 종목): %s", strings.Join(df, " · "))
+}
+
+// gapRec 는 공시 기록 하나의 종목과 결측 사유임(otherRecordGapLines 가 두 기록 종류를 같은 식으로 세려고 씀).
+type gapRec struct {
+	sym  string
+	miss []string
+}
+
+// otherRecordGapLines 는 레인 A 점수 기록 밖 두 기록 종류(레인 B 기록 · 레인 A 논리 손절 기록)의 공시 결측 건수임(리뷰 C5 — 위 세 줄
+// formatErrorLine · disclosureGapLines 는 레인 A 점수 기록만 세어 보유 종목의 「갱신 못 함」 이 빠졌음, D10 71 · 72). 기록 종류마다 한 줄:
+// 형식 오류(문서 건수 · 종목·일) / 원문 없음(종목·일) / 갱신 못 함(종목·일과 날짜별 종목). 판정은 위 세 줄과 같은 도우미. 한 종목이 두 기록 종류에
+// 다 있으면 줄마다 세므로 세 줄과 합치지 않음. 기록이 한 번도 없으면 「기록 없음」(0 으로 적지 않음), 레인 B 의 US 는 해당 없음.
+func (r *reporter) otherRecordGapLines(line func(string, ...any)) {
+	for _, f := range []struct {
+		name  string
+		laneB bool
+		of    func(in StageInput) ([]gapRec, bool)
+	}{
+		{"레인 B 공시 기록", true, func(in StageInput) ([]gapRec, bool) {
+			var out []gapRec
+			for _, x := range in.LaneBRecords {
+				out = append(out, gapRec{x.Symbol, x.Missing})
+			}
+			return out, in.LaneBRecords != nil
+		}},
+		{"레인 A 논리 손절 기록", false, func(in StageInput) ([]gapRec, bool) {
+			var out []gapRec
+			for _, x := range in.LaneALogic {
+				out = append(out, gapRec{x.Symbol, x.Missing})
+			}
+			return out, in.LaneALogic != nil
+		}},
+	} {
+		var parts []string
+		for _, m := range []Market{MarketKR, MarketUS} {
+			if f.laneB && m == MarketUS {
+				parts = append(parts, string(m)+" — (레인 B 는 KR 전용)")
+				continue
+			}
+			recorded, docs, rows, nb, nd := false, 0, 0, 0, 0
+			var days []string
+			for _, l := range r.stages(m, stageSignals) {
+				recs, ok := f.of(l.in)
+				if !ok {
+					continue
+				}
+				recorded = true
+				var syms []string
+				for _, x := range recs {
+					n := 0
+					for _, why := range x.miss {
+						if discFormatMiss(why) {
+							n++
+						}
+					}
+					docs += n
+					if n > 0 {
+						rows++
+					}
+					if slices.ContainsFunc(x.miss, discBackfillMiss) {
+						nb++
+					}
+					if slices.Contains(x.miss, disclosureGapDeferred) {
+						syms = append(syms, x.sym)
+					}
+				}
+				if len(syms) > 0 {
+					nd += len(syms)
+					days = append(days, l.ref.day+": "+strings.Join(syms, " "))
+				}
+			}
+			if !recorded {
+				parts = append(parts, string(m)+" "+reportNoRecord)
+				continue
+			}
+			d := fmt.Sprintf("%s 형식 오류 문서 %d · 종목·일 %d / 원문 없음 %d / 갱신 못 함 %d", m, docs, rows, nb, nd)
+			if len(days) > 0 {
+				d += "(" + strings.Join(days, "; ") + ")"
+			}
+			parts = append(parts, d)
+		}
+		line("%s의 결측(위 세 줄은 레인 A 점수 기록만 셈 — 종목·일 건수): %s", f.name, strings.Join(parts, " · "))
+	}
 }
 
 // dpsBasisLine 은 시장별 주당 배당 근거 건수임(종목 · 일) — 지급 기준(cash_paid)은 선언 값이 아님을 표시(D10 56).

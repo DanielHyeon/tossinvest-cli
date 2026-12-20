@@ -648,7 +648,7 @@ func TestReportHeadCountsAndNoStateMarket(t *testing.T) {
 		"1분봉 결측 일수(분봉 조회 실패 사유가 하나라도 있는 날): KR 1일 · " + nr,
 		"진입 보류(entry_minute_missing): KR A 0 · B 1 · B-noavg 0 · " + nr,
 		"달력 미수신으로 가격 판정 불가: KR 1일 · " + nr,
-		"국면 쏠림(신호 단계 국면 일수): KR 공격 2일 · 중립 0일 · 방어 0일 · " + nr,
+		"국면 쏠림(신호 단계 국면 일수): KR 공격 2일 · 중립 0일 · 방어 0일 · 판정 불가 0일 · " + nr,
 		ReasonBelow20Above200 + " 판정일: US " + reportNoRecord,
 		"지연 손절 0건 (KR 0 · " + nr + ")",
 	} {

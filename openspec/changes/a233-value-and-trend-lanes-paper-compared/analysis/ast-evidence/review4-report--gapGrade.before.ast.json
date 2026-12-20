@@ -1,0 +1,141 @@
+{
+  "file": "tools/a233-lane-paper-compare/report_r1j.go",
+  "source_sha256": "61d67dc7f66a95916947156c61f9da3a0012b9eda3c4e05ac8d8180229afc790",
+  "package": "main",
+  "function": "gapGrade",
+  "signature": "gapGrade(params=2, results=2)",
+  "start": {
+    "line": 46,
+    "column": 1
+  },
+  "end": {
+    "line": 55,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "switch",
+      "at": {
+        "line": 47,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "case",
+      "at": {
+        "line": 48,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "case",
+      "at": {
+        "line": 50,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 49,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 52,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 54,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 50,
+        "column": 7
+      },
+      "text": "gapDowngrade"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 51,
+        "column": 11
+      },
+      "text": "ratio"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 51,
+        "column": 17
+      },
+      "text": "RegimeCap"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 52,
+        "column": 42
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 52,
+        "column": 122
+      },
+      "text": "from.FloatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 52,
+        "column": 143
+      },
+      "text": "FloatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 52,
+        "column": 143
+      },
+      "text": "gapCapDown"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 54,
+        "column": 26
+      },
+      "text": "fmt.Sprintf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 51,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

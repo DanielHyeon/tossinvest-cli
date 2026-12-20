@@ -60,7 +60,7 @@ func TestR1jReportLines(t *testing.T) {
 		{9, RegimeDefense, "매수 상한 한 칸 아래(0.50 → 0.50) — 정정 매도 없음"},
 		{10, RegimeDefense, "새 매수 0"},
 	} {
-		if _, got := gapGrade(c.k, c.regime); got != c.want {
+		if _, got := gapGrade(c.k, ratio(RegimeCap(c.regime))); got != c.want {
 			t.Errorf("gapGrade(%d, %s) = %q, want %q", c.k, c.regime, got, c.want)
 		}
 	}

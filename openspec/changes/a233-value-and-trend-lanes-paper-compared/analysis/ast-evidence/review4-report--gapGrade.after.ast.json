@@ -1,0 +1,117 @@
+{
+  "file": "tools/a233-lane-paper-compare/report_r1j.go",
+  "source_sha256": "bb3c7b3d0e868fd185ee1d2a67750fd1c77b99f88b16b3b8c1890a43161c2b28",
+  "package": "main",
+  "function": "gapGrade",
+  "signature": "gapGrade(params=2, results=2)",
+  "start": {
+    "line": 48,
+    "column": 1
+  },
+  "end": {
+    "line": 56,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "switch",
+      "at": {
+        "line": 49,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "case",
+      "at": {
+        "line": 50,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "case",
+      "at": {
+        "line": 52,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 51,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 53,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 55,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 52,
+        "column": 7
+      },
+      "text": "gapDowngrade"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 53,
+        "column": 42
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 53,
+        "column": 122
+      },
+      "text": "cap.FloatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 53,
+        "column": 142
+      },
+      "text": "FloatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 53,
+        "column": 142
+      },
+      "text": "gapCapDown"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 55,
+        "column": 26
+      },
+      "text": "fmt.Sprintf"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}
