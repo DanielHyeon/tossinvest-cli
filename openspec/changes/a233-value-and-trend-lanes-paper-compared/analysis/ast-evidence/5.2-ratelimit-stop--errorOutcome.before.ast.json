@@ -1,0 +1,132 @@
+{
+  "file": "tools/a233-lane-paper-compare/official.go",
+  "source_sha256": "ebc507d3983f36bf9d7ca4827b8ba0fe642d3bcca671bcd1c3afe87ddc51798c",
+  "package": "main",
+  "function": "errorOutcome",
+  "receiver": "officialAdapter",
+  "signature": "officialAdapter.errorOutcome(params=1, results=2)",
+  "start": {
+    "line": 140,
+    "column": 1
+  },
+  "end": {
+    "line": 156,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 142,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 145,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 149,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 152,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 155,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 141,
+        "column": 16
+      },
+      "text": "officialErrorOutcome"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 142,
+        "column": 28
+      },
+      "text": "a.tokenEnded"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 152,
+        "column": 5
+      },
+      "text": "officialTransient"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 153,
+        "column": 3
+      },
+      "text": "a.latchTransient"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 141,
+        "column": 2
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 143,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 144,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 146,
+        "column": 4
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 150,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

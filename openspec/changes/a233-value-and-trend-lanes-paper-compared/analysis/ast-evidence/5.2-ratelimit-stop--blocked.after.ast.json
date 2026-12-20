@@ -1,0 +1,93 @@
+{
+  "file": "tools/a233-lane-paper-compare/official.go",
+  "source_sha256": "93577680e7d93e82eed6121feff36f3cd1a34124b120afd7e36a01cb37e2b360",
+  "package": "main",
+  "function": "blocked",
+  "receiver": "officialAdapter",
+  "signature": "officialAdapter.blocked(params=0, results=2)",
+  "start": {
+    "line": 129,
+    "column": 1
+  },
+  "end": {
+    "line": 142,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 130,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 133,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 138,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 131,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 135,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 139,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 141,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 133,
+        "column": 5
+      },
+      "text": "a.capped"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 134,
+        "column": 3
+      },
+      "text": "a.latchTransient"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

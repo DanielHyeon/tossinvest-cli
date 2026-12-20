@@ -1,0 +1,13 @@
+429 뒤 멈춤 — 변이 목록(시험을 쓰기 전에 정함, 2026-12-21 08시대 KST)
+대상: tools/a233-lane-paper-compare/official.go (officialAdapter.blocked · errorOutcome · calendarUnlatched)
+Q01 blocked: 새 가드(429 깃발) 삭제 — 429 뒤에도 다음 호출을 보냄
+Q02 errorOutcome: 깃발을 세우지 않음
+Q03 errorOutcome: 5xx(official_server)에도 깃발을 세움 — 5xx 뒤에도 멈춤
+Q04 errorOutcome: 일시 실패 전체(officialTransient)로 넓힘
+Q05 errorOutcome: 「첫 일시 실패일 때만」 깃발(5xx 뒤 429 는 안 멈춤)
+Q06 blocked: 막힌 호출의 사유를 call_cap 으로 돌려줌
+Q07 blocked: 새 가드를 인증 걸쇠 앞으로(둘 다면 사유가 429 로 가려짐)
+Q08 blocked: 새 가드를 상한 검사 앞으로(둘 다면 사유가 429 — 상한 걸쇠를 안 검)
+Q09 calendarUnlatched: 깃발을 되돌리지 않음(창 확인의 429 가 본 호출을 멈춤 — D10 135 (바) 위반)
+Q10 calendarUnlatched: 깃발을 부르기 전 값이 아니라 늘 거짓으로 되돌림
+목록에 넣지 않은 것: 토큰 발급 POST 의 429(인증 걸쇠가 먼저 멈춤 — 깃발과 무관하게 관측 결과가 같음).

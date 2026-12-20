@@ -190,12 +190,13 @@ func TestOfficialAuthFailureLatches(t *testing.T) {
 	}
 }
 
-// 429·5xx 는 인증 실패가 아님 — 걸쇠 없이 다음 호출이 다시 서버에 감.
-func TestOfficialRateLimitAndServerErrorDoNotLatch(t *testing.T) {
+// 5xx 는 인증 실패가 아님 — 걸쇠 없이 다음 호출이 다시 서버에 감.
+// 429 행은 여기서 뺌(design D10 153 — 429 뒤에는 더 보내지 않음, official_ratelimit_stop_test.go 가 고정). 429 도 인증 걸쇠는 걸지 않음(거기서 봄).
+func TestOfficialServerErrorDoesNotLatch(t *testing.T) {
 	for _, tc := range []struct {
 		code   int
 		reason string
-	}{{http.StatusTooManyRequests, "official_rate_limited"}, {http.StatusInternalServerError, "official_server"}, {http.StatusBadGateway, "official_server"}} {
+	}{{http.StatusInternalServerError, "official_server"}, {http.StatusBadGateway, "official_server"}} {
 		t.Run(http.StatusText(tc.code), func(t *testing.T) {
 			srv := &officialAuthServer{getCode: tc.code}
 			a := officialAuthAdapter(t, srv, true)

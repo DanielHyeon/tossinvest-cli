@@ -63,6 +63,7 @@ const (
 	officialReasonRegularOffDate    = "regular_market_off_date"
 	officialReasonNoSessionBars     = "no_session_bars"
 	officialReasonNoBarsAsOf        = "no_bars_as_of"
+	officialReasonRateLimited       = "official_rate_limited" // 공식 API 의 429 — 일시 실패 걸쇠 + 그 실행의 남은 호출을 보내지 않음(blocked)
 	officialReasonAuth              = "official_auth"
 	officialReasonAuthStopped       = "official_auth_stopped"
 	officialReasonTokenFailed       = "official_token_failed" // 토큰 발급 POST 가 401 · 403 밖의 이유로 실패(5xx · 4xx · 3xx · 전송 오류 · 토큰 없는 200) — 인증 걸쇠
@@ -90,6 +91,10 @@ type officialAdapter struct {
 	// 실패라, 한 번만 쓰는 단계 디렉터리에 「확인 불가」로 굳히지 않고 run 이 그 단계를 쓰지 않게 함(supply_official.go supply).
 	// 4xx(401 밖) · 계약 거절은 다시 돌려도 같은 답이라 걸쇠를 걸지 않고 확인 불가 · 판정 불가로 기록함. 3xx 는 일시 실패(officialTransient).
 	transient string
+	// rateLimited 는 429 깃발임: 본 호출이 공식 API 의 429 를 한 번 받으면 서고, 그 뒤 논리 호출은 서버 요청 없이 끝남(blocked — design D10 153).
+	// 그 단계는 일시 실패 걸쇠로 어차피 쓰지 않으므로 남은 호출은 한도에 걸린 서버를 더 두드릴 뿐임. 일시 실패 걸쇠(transient)와 따로 둔 까닭:
+	// transient 는 「첫 사유」 만 담아서, 5xx 뒤에 온 429 를 가리지 못함. 창 확인 호출(calendarUnlatched)은 이 깃발도 되돌림.
+	rateLimited bool
 	// tokenEnded 는 「가장 최근에 보낸 HTTP 요청이 토큰 발급 POST 였는가」 임(run 이 기록 전송 sourceRecorder.tokenEnded 를 이음, nil 이면 모름 = 거짓).
 	// 논리 호출이 오류로 끝났는데 마지막 요청이 토큰 POST 면 그 호출은 토큰 발급에서 끝난 것 — 발급이 됐다면 뒤에 GET 이 따라옴(client.go send).
 	tokenEnded func() bool
@@ -97,7 +102,7 @@ type officialAdapter struct {
 
 // officialTransientReasons 는 일시 실패 걸쇠를 거는 사유임(officialErrorOutcome 의 사유 문자열).
 var officialTransientReasons = map[string]bool{
-	"official_rate_limited": true, "official_server": true, "official_transport": true,
+	officialReasonRateLimited: true, "official_server": true, "official_transport": true,
 	"official_ip_not_allowed": true, "official_canceled": true, "official_other": true,
 }
 
@@ -120,7 +125,7 @@ func (a *officialAdapter) Attempts() int { return a.attempts }
 // AuthStopped 는 인증 실패 걸쇠가 걸렸는지임(통합 로트가 실행을 멈추고 기록함).
 func (a *officialAdapter) AuthStopped() bool { return a.authStopped }
 
-// blocked 는 다음 논리 호출을 하지 말아야 하면 그 상태·사유를 돌려줌. 인증 걸쇠가 상한보다 먼저임.
+// blocked 는 다음 논리 호출을 하지 말아야 하면 그 상태·사유를 돌려줌. 인증 걸쇠가 상한보다 먼저이고, 429 멈춤이 맨 뒤임.
 func (a *officialAdapter) blocked() (string, string) {
 	if a.authStopped {
 		return officialStatusUnconfirmed, officialReasonAuthStopped
@@ -128,6 +133,10 @@ func (a *officialAdapter) blocked() (string, string) {
 	if a.capped() {
 		a.latchTransient(officialReasonCallCap)
 		return officialStatusUnconfirmed, officialReasonCallCap
+	}
+	// 429 를 받은 실행은 더 보내지 않음(맨 뒤 — 앞의 두 사유를 가리지 않게). 사유는 그대로 일시 실패라 그 단계는 쓰지 않음.
+	if a.rateLimited {
+		return officialStatusUnconfirmed, officialReasonRateLimited
 	}
 	return "", ""
 }
@@ -151,6 +160,10 @@ func (a *officialAdapter) errorOutcome(err error) (string, string) {
 	}
 	if officialTransient(reason) {
 		a.latchTransient(reason)
+	}
+	// 429 깃발 — 걸쇠의 「첫 사유」 와 무관하게 섬(5xx 뒤의 429 도). 토큰 발급에서 끝난 429 는 위에서 인증 걸쇠가 멈춤.
+	if reason == officialReasonRateLimited {
+		a.rateLimited = true
 	}
 	return st, reason
 }
@@ -689,11 +702,11 @@ func (a *officialAdapter) Calendar(ctx context.Context, country, date string) (o
 
 // calendarUnlatched 는 일시 실패 걸쇠를 남기지 않는 달력 호출임(r1j 창 확인 전용 — design D10 135 (바)): 창 확인 구간의 일시 실패 · 상한이 걸쇠를 걸면
 // 그 실행이 쓰는 단계가 통째로 버려져 「200회를 한 번에 성공해야 하는 구조」 가 되므로, 부르기 전 걸쇠 값으로 되돌림. 인증 걸쇠 · 시도 수 · 결과는 Calendar 그대로.
-// Calendar 자신(본 호출)의 걸쇠 동작은 바꾸지 않음.
+// Calendar 자신(본 호출)의 걸쇠 동작은 바꾸지 않음. 429 깃발(rateLimited)도 같이 되돌림 — 창 확인의 429 는 windowCall 이 스스로 멈춤.
 func (a *officialAdapter) calendarUnlatched(ctx context.Context, country, date string) (officialCalendarResult, error) {
-	before := a.transient
+	before, limited := a.transient, a.rateLimited
 	res, err := a.Calendar(ctx, country, date)
-	a.transient = before
+	a.transient, a.rateLimited = before, limited
 	return res, err
 }
 

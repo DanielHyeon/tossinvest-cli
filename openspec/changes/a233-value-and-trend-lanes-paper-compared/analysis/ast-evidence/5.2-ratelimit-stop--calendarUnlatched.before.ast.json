@@ -1,0 +1,61 @@
+{
+  "file": "tools/a233-lane-paper-compare/official.go",
+  "source_sha256": "ebc507d3983f36bf9d7ca4827b8ba0fe642d3bcca671bcd1c3afe87ddc51798c",
+  "package": "main",
+  "function": "calendarUnlatched",
+  "receiver": "officialAdapter",
+  "signature": "officialAdapter.calendarUnlatched(params=3, results=2)",
+  "start": {
+    "line": 693,
+    "column": 1
+  },
+  "end": {
+    "line": 698,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 697,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 695,
+        "column": 14
+      },
+      "text": "a.Calendar"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 694,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 695,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 696,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

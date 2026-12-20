@@ -1,0 +1,24 @@
+RED — 429 뒤 멈춤(구현 전). 2026-12-21 08:05:39 KST HEAD f0e1d9b8b + 작업 트리(시험 파일만 더함)
+$ go vet .
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare
+# [github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare]
+vet: ./official_ratelimit_stop_test.go:29:76: undefined: officialReasonRateLimited
+rc=1
+
+---- 행동 RED: 상수 · 깃발 칸만 더하고(판정 코드 없음) 새 시험 다섯을 돌림. 08:05:53
+$ go test -count=1 -run 'TestOfficialRateLimitStopsFurtherCalls|TestOfficialServerErrorThenRateLimitStops|TestOfficialRateLimitGuardOrder|TestOfficialUnlatchedCalendarRestoresRateLimit|TestRunStopsAfterFirstRateLimit' .
+--- FAIL: TestOfficialRateLimitStopsFurtherCalls (0.00s)
+    official_ratelimit_stop_test.go:40: 429 뒤 달력 0 = ok/ <nil>, want unconfirmed/official_rate_limited
+--- FAIL: TestOfficialServerErrorThenRateLimitStops (0.00s)
+    official_ratelimit_stop_test.go:87: GET 4, want 3
+--- FAIL: TestOfficialRateLimitGuardOrder (0.00s)
+    official_ratelimit_stop_test.go:109: rate limited: blocked = ""/"" 일시 실패 "", want "unconfirmed"/"official_rate_limited" · ""
+--- FAIL: TestOfficialUnlatchedCalendarRestoresRateLimit (0.00s)
+    official_ratelimit_stop_test.go:128: 본 호출 뒤 GET 2 깃발 false, want 2 · 참(창 확인의 429 는 본 호출을 막지 않고, 본 호출의 429 는 깃발을 세움)
+    official_ratelimit_stop_test.go:136: 깃발 선 어댑터의 창 확인 호출 =  <nil> GET 1 깃발 true, want official_rate_limited · 0 · 참
+--- FAIL: TestRunStopsAfterFirstRateLimit (0.06s)
+    official_ratelimit_stop_test.go:160: err "a233-lane-paper-compare: a233: KR 2025-10-27 signals input: a233: official API transient failure (official_rate_limited) — stage not written, rerun later (HTTP attempts 8) (전송 계측 — GET 응답 200×6 429×2 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 0 / 8) (disclosure HTTP attempts 0)\n", want exactly one 429 response in the meter(429×1) — no request after the first 429
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.084s
+FAIL
+rc=1
