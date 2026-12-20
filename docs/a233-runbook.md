@@ -1,7 +1,102 @@
 # a233 종이 비교 도구 runbook
 
-종이 비교 도구 `tools/a233-lane-paper-compare` 를 돌리는 사람이 읽는 문서다. 실행 절차 · 설정 파일 · 타이머 초안은 tasks 5.1 에서 채운다.
-지금은 「운영」 · 「알려진 한계」(design D10 125 — 사람 결정 2026-12-15, D10 144 — 사람 결정 2026-12-21) · 「멈춤 · 판정 불가 사유 글자」(r1i — 사람 회신 2026-12-17) · 「백테스트 일봉 받기」(design D10 148) 절이 있다.
+종이 비교 도구 `tools/a233-lane-paper-compare` 를 돌리는 사람이 읽는 문서다. 이 도구는 실제 주문을 내지 않는다 — 공식 API · OpenDART · EDGAR 를 **읽기만** 하고 장부를 파일로 쓴다.
+절 순서: 「설정 파일」 · 「하루 실행 절차」 · 「타이머 단위 초안」 · 「사전 등록 되돌림(LS1)」 · 「배당 달력(아직 없음)」 · 「운영」 · 「알려진 한계」(design D10 125 — 사람 결정 2026-12-15, D10 144 — 사람 결정 2026-12-21) · 「백테스트 일봉 받기」(design D10 148) · 「멈춤 · 판정 불가 사유 글자」(r1i — 사람 회신 2026-12-17). 상태 폴더의 파일 모양은 `docs/a233-state-format.md` 에 있다.
+
+## 설정 파일
+
+도구가 읽는 비밀 파일은 셋이다. 도구는 이 파일들의 내용을 출력 · 오류 문구 · 상태 폴더에 싣지 않는다.
+
+| 파일 | 내용 | 조건 |
+|---|---|---|
+| `<--config-dir>/openapi-credentials.json` · `openapi-token.json` | 공식 API 의 둘째 키와 그 토큰 캐시(design D2 — 엔진과 다른 키) | `--config-dir` 는 꼭 준다(기본 경로 없음). 엔진 기본 설정 폴더를 주면 거절한다. 토큰 캐시 파일이 없으면 거절한다(새 캐시를 만들지 않는다). 환경변수의 키는 읽지 않는다. |
+| `~/.config/tossos-a233/opendart.key` | OpenDART 키 한 줄 | 권한이 정확히 `600`, 한 줄, 모양은 「영숫자 40자」 또는 「`이름=영숫자 40자`」. KR 신호 회차만 읽는다. `.env` 는 읽지 않는다. |
+| `~/.config/tossos-a233/edgar-contact` | EDGAR 에 보내는 연락처 한 줄(영문 이름 + 이메일) | 권한이 정확히 `600`, 한 줄, 인쇄 가능한 ASCII. US 회차만 읽고 `User-Agent` 로만 보낸다. |
+
+조건이 어긋나면 그 실행은 요청을 보내기 전에 멈춘다. 오류 문구에는 경로와 글자 수 요약만 나온다.
+
+도구가 쓰는 폴더는 둘이다.
+
+- 상태 폴더: 기본 `~/.local/share/tossos-a233/state`(`--state` 로 바꿀 수 있다). 날짜별 장부가 쌓인다.
+- 공시 캐시: `--disclosure-cache <폴더>`. 상태 폴더 **밖**이어야 한다(안이면 거절).
+
+## 하루 실행 절차
+
+`run` 은 평일 KST 08:30 ~ 15:40 과 ET 09:00 ~ 16:30 에는 거절한다(정규장 차단 창). 아래 시각은 그 창 밖이다.
+
+1. **KR 체결 회차(평일 15:45 KST)**: `run --market KR --date <오늘, KST> --stage fills --config-dir <둘째 키 폴더> --max-calls N`. 그날 분봉으로 어제 낸 주문의 체결 · 손절 · 익절을 계산한다. 공시는 부르지 않는다(`--max-dart-calls` 를 주면 사용법 오류).
+2. **KR 신호 회차(평일 20:30 KST)**: `run --market KR --date <오늘, KST> --stage signals --config-dir <둘째 키 폴더> --max-calls N --max-dart-calls N --disclosure-cache <폴더>`. 국면 · 후보 · 내일 주문을 만든다. 같은 날 체결 회차가 먼저 쓰여 있어야 한다.
+3. **US 회차(화 ~ 토 07:00 KST)**: `run --market US --date <방금 끝난 미국 거래일, 미국 동부 날짜> --config-dir <둘째 키 폴더> --max-calls N --max-edgar-calls N --disclosure-cache <폴더>`. `--stage` 는 주지 않는다 — 한 번에 체결 → 신호를 차례로 쓴다.
+4. 실행이 끝나면 종료 코드와 마지막 줄을 본다. 0 이 아니면 「멈춤 · 판정 불가 사유 글자」 절에서 그 사유의 다음 행동을 찾는다.
+5. 필요할 때 `verify`(상태 전체를 다시 계산해 바이트가 같은지 확인)와 `report --as-of <날짜>`(리포트)를 돌린다. 둘은 상태 폴더만 읽고 외부 호출이 없어서 언제 돌려도 된다.
+
+- `--max-calls` · `--max-dart-calls` · `--max-edgar-calls` 는 그 실행의 HTTP 시도 상한이고 **기본값이 없다**. [확인 필요: 값은 첫 실호출(tasks 5.2)의 실측 호출 수를 보고 정한다. `--max-dart-calls` 는 OpenDART 하루 한도 이하여야 한다.] 상태가 없는 시장의 첫 실행은 창 확인 때문에 달력 호출이 약 200회 더 든다(「첫 실행 창 확인」).
+- 한 번 쓴 단계는 다시 쓰지 않는다. 같은 날짜 · 단계를 또 돌리면 `a233: state stage already written` 으로 거절한다.
+- 빠진 거래일은 다음 체결 회차가 순서대로 메운다(한 번에 최대 10 거래일). 더 많이 빠졌으면 메우지 않고 오류로 멈춘다.
+- 빠진 날을 메우게 될 KR 체결 회차에는 `--disclosure-cache <폴더>` 도 같이 준다(체결 회차에서는 선택 인자다). 지난 신호 단계는 그날 공시 원문을 **캐시에서만** 읽는다(키를 읽지 않고 요청 0). 캐시 인자가 없으면 원문을 못 읽어 가격을 통과한 후보가 모두 결측으로 남는다.
+- 명령은 저장소 루트에서 `go run ./tools/a233-lane-paper-compare <명령> …` 으로 돌린다.
+
+## 타이머 단위 초안
+
+**초안이다 — 등록하지 않았다.** 등록은 tasks 5.3 의 사람 승인 뒤에 한다. a184 타이머(평일 09:40 · 16:30, 같은 둘째 키를 쓴다)는 건드리지 않는다. 아래 세 시각은 a184 의 두 시각과 겹치지 않는다. 15:45 가 a184 창과 겹치게 되면 15:50 으로 미루고 그렇게 적는다(사람 지시). a184 타이머를 끄게 되면 사용자 확인 뒤에만 하고 확인한 사실 · 끈 시각(KST) · 명령을 이 문서와 `analysis/` 에 남긴다.
+
+타이머 셋(systemd 사용자 단위, 시각은 모두 `Asia/Seoul`):
+
+```ini
+# a233-kr-fills.timer
+[Unit]
+Description=a233 paper compare — KR fills stage (weekdays 15:45 KST)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 15:45:00 Asia/Seoul
+Persistent=false
+Unit=a233-kr-fills.service
+
+[Install]
+WantedBy=timers.target
+```
+
+```ini
+# a233-kr-signals.timer — 위와 같고 두 줄만 다름
+OnCalendar=Mon..Fri *-*-* 20:30:00 Asia/Seoul
+Unit=a233-kr-signals.service
+```
+
+```ini
+# a233-us.timer — 위와 같고 두 줄만 다름(화 ~ 토 = 미국 월 ~ 금 장이 끝난 뒤)
+OnCalendar=Tue..Sat *-*-* 07:00:00 Asia/Seoul
+Unit=a233-us.service
+```
+
+서비스 하나의 모양(KR 체결 회차). 나머지 둘은 `ExecStart` 의 인자만 「하루 실행 절차」 의 2 · 3번대로 바꾼다. US 의 날짜는 `TZ=America/New_York date +%%F` 로 만든다.
+
+```ini
+# a233-kr-fills.service
+[Unit]
+Description=a233 paper compare — KR fills stage
+
+[Service]
+Type=oneshot
+WorkingDirectory=<저장소 경로>
+ExecStart=/bin/sh -c 'exec go run ./tools/a233-lane-paper-compare run --market KR --date "$(TZ=Asia/Seoul date +%%F)" --stage fills --config-dir <둘째 키 폴더> --max-calls <N>'
+```
+
+- `Persistent=false` 로 둔다. 컴퓨터가 꺼져 있어 놓친 회차를 켜진 뒤 한꺼번에 돌리면 정규장 차단 창이나 a184 시각과 겹칠 수 있다. 놓친 날은 다음 체결 회차가 메운다.
+- [확인 필요: `<저장소 경로>` · `<둘째 키 폴더>` · `<N>`(호출 상한)은 tasks 5.2 뒤에 정한다. `go run` 대신 빌드한 실행 파일을 쓸지도 그때 정한다.]
+- 휴장일에도 타이머는 돈다. 도구가 공식 달력으로 휴장을 판정하므로 따로 막지 않는다.
+
+## 사전 등록 되돌림(LS1)
+
+보유 종목의 당기 감사의견이 비적정이면 논리 손절(LS1)로 다음 거래일에 판다(사람 결정 2026-12-08, design D10 83). 이 규칙에는 미리 정해 둔 되돌림이 있다. 원문:
+
+> **사전 등록 되돌림**: LS1 때문에 파는 종목에서 오탐이 1건이라도 확인되면, LS1을 매도에서 경고로 내리는 change를 그 자리에서 올린다. 그전에 표본을 더 모으자는 말로 미루지 않는다.
+
+LS1 매도 사유에는 접수번호와 원문 문장이 그대로 남는다. 리포트에서 LS1 매도를 보면 그 원문을 읽고 오탐인지 확인한다.
+
+## 배당 달력(아직 없음)
+
+관측 시작 전에 후보군 전체의 배당 달력을 한 번 만들기로 되어 있다(design D4 — KR 은 OpenDART, US 는 EDGAR). **아직 만들지 않았다.** 출처의 응답 모양을 첫 실호출(tasks 5.2)에서 재고, 출처를 확정한 뒤, 사람 승인을 받아 조회한다.
+그때까지 배당 정보를 얻지 못한 종목은 `배당 미반영` 으로 표시되고 적립되지 않는다. 리포트는 「배당 미반영은 고배당 레인 B 에 불리한 편향」 이라고 적는다.
 
 ## 운영
 
