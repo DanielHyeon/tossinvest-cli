@@ -1,0 +1,11 @@
+# a233 r1k 생산 코드 토큰 해시 — 시작 2f9927e29 ↔ 끝 a92f4b010(③ 커밋, 생산 · 시험 · 골든 · 문서 마지막 커밋)
+# 명령: python3 -I $C/analysis/harness/token_hash/token_hash.py <워크트리> 2f9927e29 HEAD   (HEAD = a92f4b010 — 잰 순간)
+# 판정: 갈린 파일 둘 — rules_dump.go(const rulesMirrorEdition 값 한 토큰) · rules/rules-2026-12-20.json(새 거울 파일, 비 .go 라 바이트 해시 — 옛 쪽에 없음 「-」). 그 밖 생산 .go 59 파일 토큰 같음(60 파일 · 토큰 수 118913 같음).
+# 브리프 기대 「rules_dump.go 하나」 와 다른 점: 새 거울 파일도 이 자가 「그 밖 비시험 파일」 로 셈 — 브리프 할 일 2 가 만들라는 파일임.
+
+2f9927e293ea37b736036367b5811ace61c8ea1d 생산 .go 60 파일 · 토큰 118913 · 그 밖 비시험 파일 3 · 전체 해시 cf4642b297c5de1ca4e5918220d26928abe96f1ef8f8e1c8f669ddbdbbea52db
+a92f4b0103b062faf55990bd98c11d629a39ca86 생산 .go 60 파일 · 토큰 118913 · 그 밖 비시험 파일 4 · 전체 해시 6b118d529c5c3a85978e5762f60c3ad76efb3f557fd62d8f3b260f6d92a459e5
+갈림 rules/rules-2026-12-20.json: - → f280bc9d4fb2dc3e
+갈림 rules_dump.go: c3356005ab308c06 → ec7b2b1e297c5e8b
+판정: 다름 — 파일 2
+(rc 1 — 갈리면 1)

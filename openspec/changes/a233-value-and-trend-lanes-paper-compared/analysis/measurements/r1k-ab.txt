@@ -1,0 +1,39 @@
+# a233 r1k A/B — 시작 2f9927e29 ↔ 끝 a92f4b010(둘 다 git archive)
+# 하네스: analysis/harness/r1k_ab/ab.py — r1i6_ab/ab.py(→ r1m_ab/ab.py) 를 읽어 모드 mirror · 사본 접두 r1k · 두 쪽 go test 에 -skip ^TestR1iReportDrawReadsNoDisk$ 만 바꿈(판정 코드 그대로).
+# 실행: TMPDIR=<스크래치> python3 -I r1k_ab/ab.py <워크트리> 2f9927e29 a92f4b010
+# 판정(r1m mirror): signals · accounts 전부 바이트 동일 · inputs 는 rules 멤버 값만(옛 판 도장 → 새 판 도장) · 리포트는 판 표시만. 그 밖이 다르면 BAD.
+# 결과: BAD 0. 맵 순회 순번 섞임 14(다중집합 동일 — r1f 때와 같은 시험 묶음 + 새 순번).
+
+## 첫 판 — 무효(옛 쪽 시험 실패, 판정 전 멈춤)
+# 먼저 r1m_ab/ab.py 를 그대로 돌림 → report.go 앵커(func Report) 없음 AssertionError(r1i6 부터 생산 Report 없음). 그 판이 남긴 사본 tools/a233-r1m-ab-old-3648254 는 지움(내가 만든 것, 추적 안 됨).
+# 다음 r1i6_ab 앵커를 쓰는 r1k_ab(skip 없음) → 옛 쪽 TestR1iReportDrawReadsNoDisk 실패(계측 abReport 가 drawReport 폐포의 함수형 변수로 잡힘) — 아래 원문. r1j_ab 와 같은 처분으로 그 시험 하나를 두 쪽 모두 뺌.
+
+끝 커밋 a92f4b010
+old 리포트 계측 앵커 func drawReport(s heldState, asOf string) (string, error) {
+new 리포트 계측 앵커 func drawReport(s heldState, asOf string) (string, error) {
+mode mirror · base 2f9927e29 · HEAD a92f4b0103b062faf55990bd98c11d629a39ca86 · 새 쪽에서 뺀 시험 파일 []
+판 옛 2026-12-15 d42dbbc5b572 · 새 2026-12-20 f280bc9d4fb2
+old: go test rc 1
+--- FAIL: TestR1iReportDrawReadsNoDisk (0.39s)
+    r1i_report_gate_test.go:836: drawReport 폐포의 디스크 읽기 · 걷지 못하는 갈래:
+        report.go:drawReport 함수형 변수 abReport
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-r1k-ab-old-3649809	92.231s
+FAIL
+
+old go test failed — results invalid
+rc 1
+
+## 채택 판
+끝 커밋 a92f4b010
+old 리포트 계측 앵커 func drawReport(s heldState, asOf string) (string, error) {
+new 리포트 계측 앵커 func drawReport(s heldState, asOf string) (string, error) {
+mode mirror · base 2f9927e29 · HEAD a92f4b0103b062faf55990bd98c11d629a39ca86 · 새 쪽에서 뺀 시험 파일 []
+판 옛 2026-12-15 d42dbbc5b572 · 새 2026-12-20 f280bc9d4fb2
+old: go test rc 0
+new: go test rc 0
+stages old 3261 new 3261 · reports old 235 new 235
+갈린 순번(맵 순회 순서 — 다중집합 동일): 000351 000352 000353 000354 000359 000360 000361 000362 003123 003125 003127 003129 003131 003133 · ['days/KR/2027-01-04/signals']
+{"stages": 3261, "rel_same": 3253, "signals_same": 3253, "inputs_same": 2585, "inputs_rules_only": 661, "inputs_rules_only_other_sha": 1, "accounts_same": 3253, "accounts_sha_only": 0, "stamped_stages": 883, "unstamped_stages": 2370, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 235, "reports_same": 192, "reports_stamp_only": 43, "BAD": 0, "permuted_same_bytes": 14}
+HEAD 시작 = 끝: True
+rc 0

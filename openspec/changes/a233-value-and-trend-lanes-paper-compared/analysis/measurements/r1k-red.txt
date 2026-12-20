@@ -1,0 +1,10 @@
+# a233 r1k RED — 판 올리기 전(시작 2f9927e29 트리 + rulesPastEditions 에 12-15 한 줄만) TestRulesPastEditionFilesKept
+# 명령: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -run 'TestRulesPastEditionFilesKept$' -v .
+# rc 1
+
+=== RUN   TestRulesPastEditionFilesKept
+    r1f_editions_test.go:28: 지금 판 2026-12-15 이 지난 판 표에 있음 — 판을 올리지 않았거나 옛 판으로 되돌림
+--- FAIL: TestRulesPastEditionFilesKept (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.004s
+FAIL

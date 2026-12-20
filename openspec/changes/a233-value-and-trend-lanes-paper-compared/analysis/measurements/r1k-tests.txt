@@ -1,0 +1,17 @@
+# a233 r1k — 도구 패키지 시험 · go vet · gofmt 다시 잰 값(마무리 로트)
+# 트리: a92f4b0103b062faf55990bd98c11d629a39ca86(git rev-parse HEAD — 잰 순간, 워크트리에는 추적 안 된 analysis/ 기록 파일만 있음 · 도구 폴더 변경 0).
+# 시각: 2026-12-20 14:10:54 ~ 14:12:27 KST(변이 판이 모두 끝난 뒤 — 겹친 변이 판 0).
+# 자리: tools/a233-lane-paper-compare 에서(저장소 전체 시험 아님). -trimpath 없음. GOCACHE 기본값.
+
+## 명령과 rc
+timeout 2400 systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -json . > test.json 2> test.err
+  → rc 0 · stderr 0 바이트 · 패키지 「pass」(Elapsed 91.909 초)
+timeout 900 systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go vet .
+  → rc 0 · 출력 0 바이트
+rtk proxy gofmt -l .
+  → rc 0 · 출력 0 줄
+
+## 시험 수(test.json 을 셈 — Action 이 pass · fail · skip 이고 Test 가 있는 줄, 이름에 「/」 가 있으면 하위)
+최상위: pass 904 · fail 0 · skip 0
+하위:   pass 725 · fail 0 · skip 0
+- 브리프 r1k-brief-2 의 Manager 값(최상위 904 통과 · 실패 0, 하위 725)과 같음. 시작 커밋 2f9927e29 의 904 와도 같음(이 로트의 새 시험 함수 0 — 표 한 줄).

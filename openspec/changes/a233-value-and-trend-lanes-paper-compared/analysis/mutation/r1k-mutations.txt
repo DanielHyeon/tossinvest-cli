@@ -1,0 +1,472 @@
+# a233 r1k — 규칙 거울 판 2026-12-15 → 2026-12-20 변이 기록(구현자 열두 묶음 + 마무리 로트 두 판)
+# 무엇을: 판 올림(D10 111 (ㅂ) · D10 132 (아))이 닿는 거울 · 판 · 해시 · 「다른 판」 변이 묶음을 판 올린 트리에서 다시 잼(브리프 r1k 「확인 — 변이」 · r1k-brief-2 할 일 1 · 2).
+# 어느 트리: a92f4b0103b062faf55990bd98c11d629a39ca86(로트 ③ 커밋 — 생산 · 시험 · 골든 · 문서 마지막 커밋). 모든 판의 원본 패키지 sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1(앞뒤 같음).
+# 언제: 묶음 01 ~ 12 — 2026-12-20 08:10 ~ 13:13 KST(앞 구현자, 원문 /tmp/claude-1000/s/652208183664/scratchpad/r1k/mut/*.txt 를 바이트 그대로 옮김 · 실행 스크립트 mut.sh 의 run 함수와 같은 명령).
+#       묶음 13 — 2026-12-20 13:26:07 ~ 13:30:54 KST, 묶음 14 — 13:31:03 ~ 14:10:37 KST(마무리 로트).
+# 명령(판마다 한 번에 한 판, 앞 판이 끝난 뒤 다음 판):
+#   timeout <s> python3 -I $C/analysis/harness/r1k_mutation/run.py <워크트리> <하네스 mutate.py> [인자 ...] > <출력> 2>&1 ; echo "rc $?" >> <출력>
+#   run.py = 판별 전용 go 캐시(<워크트리 부모>/.a233-mut-gocache/<트리 12자>-<시각>-<pid>, 끝나면 지움) · 디스크 기록(시작 · 결과 10개마다 · 끝 · 최솟값, 시작 여유 20 GB 미만이면 시작 안 함).
+#   하네스는 공용 틀(w2c_mutation — 시험을 systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 로 감쌈): 사본(tools/a233-*-mut-<pid>)에서만 변이 · 무변이 대조군 앞뒤 ·
+#   앵커 정확히 한 번(아니면 NOT_APPLIED) · 원본 sha256 불변(rules/ · testdata/ 하위까지).
+#   묶음 13: run.py <워크트리> r1k_mutation/mutate.py O01n    묶음 14: run.py <워크트리> r1_mutation/mutate.py F01 … F07 W01 W02 G01 … G15
+# 판정 규칙(이 기록의 셈):
+#   - CAUGHT = 시험이 단언으로 실패. need 칸이 있는 하네스(r1k · r1f · r1f_mgr · r1g · r1i · r1i6_mgr)는 need 시험을 다 잡아야 CAUGHT, 아니면 CAUGHT-OTHER.
+#     need 칸이 없는 하네스(r1m · r1m2b · r1p2 · r1p3 · r1)는 어느 시험이든 실패하면 CAUGHT 로 찍힘 — 그 줄에 PANIC 이 있으면 이 기록은 잡힌 것으로 세지 않음(panic 만).
+#   - panic 으로 죽은 것 · BUILD-FAIL · NOT_APPLIED 는 잡힌 것이 아님. 판이 무효(대조군 실패 · 원본 바뀜 · 디스크 2 GB 아래 · rc ≠ 0)면 일부도 채택하지 않음 — 열네 판 모두 유효.
+# 셈(아래 표)은 원문의 결과 줄을 스크립트로 셈: 정규식 ^(\S+) (CAUGHT|CAUGHT-OTHER|CAUGHT-PANIC|SURVIVED|NOT_APPLIED|BUILD-FAIL|KILLED) \| 와 줄 안의 「PANIC」.
+
+## 합계(묶음별)
+| # | 묶음(하네스 · 인자) | 수 | CAUGHT(단언) | CAUGHT-OTHER | NOT_APPLIED | BUILD-FAIL | panic 만 | SURVIVED | 대조군 앞 / 뒤 | 원본 sha256 | rc |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 01 | r1k_mutation(N1 ~ N13 · S06n · V01n · V02n) | 16 | 15 | 1(N1) | 0 | 0 | 0 | 0 | GREEN / GREEN | unchanged | 0 |
+| 02 | r1f_mutation(E1 ~ E8) | 8 | 5 | 1(E8) | 2(E1 · E7) | 0 | 0 | 0 | GREEN / GREEN | unchanged | 0 |
+| 03 | r1f_mgr_mutation(M1 ~ M14, M5 없음) | 13 | 10 | 1(M10) | 2(M3 · M4) | 0 | 0 | 0 | GREEN / GREEN | unchanged | 0 |
+| 04 | r1g_mutation(g1 ~ g4) | 4 | 4 | 0 | 0 | 0 | 0 | 0 | GREEN / GREEN | unchanged | 0 |
+| 05 | r1m_mutation hash(H1 ~ H6) | 6 | 6 | 0 | 0 | 0 | 0 | 0 | GREEN / GREEN | unchanged | 0 |
+| 06 | r1m_mutation mirror(R1 ~ R10) | 10 | 9 | 0 | 1(R6) | 0 | 0 | 0 | GREEN / GREEN | unchanged | 0 |
+| 07 | r1m_mutation post(Q18a ~ Q45) | 18 | 18 | 0 | 0 | 0 | 0 | 0 | GREEN / GREEN | unchanged | 0 |
+| 08 | r1m2b_mutation mirror(R1 ~ R6) | 6 | 6 | 0 | 0 | 0 | 0 | 0 | GREEN / GREEN | unchanged | 0 |
+| 09 | r1i_mutation G14 ~ G18 · K01 · K02 · K04 · K05 | 9 | 9 | 0 | 0 | 0 | 0 | 0 | GREEN / GREEN | unchanged | 0 |
+| 10 | r1i6_mgr_mutation Q5 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | GREEN / GREEN | unchanged | 0 |
+| 11 | r1p3_mutation(R01 ~ R11 · S08 · O01 · K01 ~ K05 · G01 ~ G07) | 25 | 24 | 0 | 0 | 1(O01) | 0 | 0 | GREEN / GREEN | unchanged | 0 |
+| 12 | r1p2_mutation(S01 ~ S08 · C01 ~ C08 · P01 ~ P09 · V01 ~ V03 · O01 ~ O04 · R01 ~ R03 · L01) | 36 | 32 | 0 | 3(S06 · V01 · V02) | 0 | 1(C01) | 0 | GREEN / GREEN | unchanged | 0 |
+| | 열두 묶음 합(앞 구현자) | 152 | 139 | 3 | 8 | 1 | 1 | 0 | | | |
+| 13 | r1k_mutation O01n(마무리 로트에서 더함) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | GREEN / GREEN | unchanged | 0 |
+| 14 | r1_mutation F01 ~ F07 · W01 · W02 · G01 ~ G15(원 브리프의 「판 도장 것」, 선례 review §66) | 24 | 23 | 0 | 0 | 0 | 1(G15) | 0 | GREEN / GREEN | unchanged | 0 |
+| | 열네 묶음 합 | 177 | 163 | 3 | 8 | 1 | 2 | 0 | | | |
+- 브리프 r1k-brief-2 의 「열두 묶음 148개: CAUGHT 136 · …」 와 다름 — 원문을 스크립트로 세면 152개 · 결과 줄 CAUGHT 140(그중 C01 은 panic → 단언 139). 원문이 옳음(묶음별 「합계」 줄 · 「WRAP results」 줄과도 같음: 16 · 8 · 13 · 4 · 6 · 10 · 18 · 6 · 9 · 1 · 25 · 36).
+
+## 잡힘이 아닌 것 — 전부의 처분
+| 묶음 | id | 판정 | 까닭(원문 · 코드로 확인) | 처분 — 짝 · 그 판정 |
+|---|---|---|---|---|
+| 02 r1f | E1 | NOT_APPLIED | 앵커 'const rulesMirrorEdition = "2026-12-15"' 0회(판을 12-20 으로 올림) | 새 꼴 N1(01) CAUGHT-OTHER — 아래 N1 줄 |
+| 06 r1m mirror | R6 | NOT_APPLIED | 앵커 'const rulesMirrorEdition = "2026-12-14"' 0회(옛 판 글자) | 새 꼴 N1(01) CAUGHT-OTHER(r1f 때 새 꼴 E1 도 같은 앵커라 이번엔 미적용) |
+| 02 r1f | E7 | NOT_APPLIED | 같은 앵커 0회 | 새 꼴 N3(01) CAUGHT — TestRulesPastEditionFilesKept |
+| 03 r1f_mgr | M3 | NOT_APPLIED | 같은 앵커 0회 | 새 꼴 N5(01) CAUGHT — need 둘 다(KEPT · DRIFT) |
+| 03 r1f_mgr | M4 | NOT_APPLIED | 같은 앵커 0회 | 새 꼴 N6(01) CAUGHT — need 둘 다 |
+| 12 r1p2 | S06 | NOT_APPLIED | state.go 앵커 0회 — 판 만들기 뒤 줄이 r1i 진입 조건으로 바뀜(판 글자와 무관, 시작 커밋 2f9927e29 에서 이미 안 맞음) | 새 꼴 S06n(01) CAUGHT — TestRulesStampErrorWritesNothing |
+| 12 r1p2 | V01 | NOT_APPLIED | verify.go 앵커 0회 — 검증 덧붙임이 verify_gate.go 로 옮겨짐(r1i) | 새 꼴 V01n(01) CAUGHT — TestRulesStampVerifyNote(bytes differ 갈래 둘) |
+| 12 r1p2 | V02 | NOT_APPLIED | 같은 까닭 | 새 꼴 V02n(01) CAUGHT — TestRulesStampVerifyNote(recompute fails 갈래) |
+| 01 r1k | N1 | CAUGHT-OTHER(need KEPT · DRIFT, 잡은 것 Golden · KEPT) | 판 글자를 12-15 로 되돌리면 rulesFilePath 가 rules-2026-12-15.json 을 읽는데 그 파일이 코드 출력과 같은 바이트(판 줄까지 12-15)라 표류 시험 TestRulesFileMatchesCode 는 통과함. 대신 TestRulesPastEditionFilesKept 가 「지금 판 2026-12-15 이 지난 판 표에 있음」(r1f_editions_test.go:27 · 28)으로 잡고, 리포트 골든 판 줄도 갈림 | 잡힘(KEPT 가 단언으로 잡음). need 의 DRIFT 는 이 변이에서 원리상 설 수 없음 — 놓친 것 아님 |
+| 02 r1f | E8 | CAUGHT-OTHER(need KEPT · DRIFT · STAMPF, 잡은 것 KEPT) | 옛 꼴은 R15(rules-2026-12-15.json)를 지움 — 판을 올려 그 파일은 이제 지난 판이라 표류 · 도장 시험(지금 판 파일만 읽음)과 무관 | 「지금 판 파일 지움」 의 새 꼴 N4(01) CAUGHT — need 셋 다 |
+| 03 r1f_mgr | M10 | CAUGHT-OTHER(need DRIFT, 잡은 것 KEPT) | 옛 꼴은 R15 의 추격 60일선 값을 61 로 — 이제 지난 판 파일이라 KEPT 만 잡음 | 새 꼴 N9(01) CAUGHT — 지금 판 파일에서 같은 값 → TestRulesFileMatchesCode · TestRulesStampMatchesMirrorFile |
+| 11 r1p3 | O01 | BUILD-FAIL | `./run_cmd.go:201:36: invalid operation: cannot take address of stamp (value of type func(t *testing.T, …) string)` — 옛 꼴은 판 만들기 넉 줄을 지우고 공식 클라이언트 연 뒤에 넣는데, r1i 뒤로 그 사이의 `vs, _, err := verifyState(state, &stamp)`(run_cmd.go:205)가 stamp 를 먼저 읽어 이름이 시험 파일의 함수 stamp 로 풀림 | 새 꼴 O01n(13) CAUGHT — 판 자리에 `var stamp RulesStamp` 만 두고 판 만들기 · 오류 검사를 `a := newOfficialAdapter(r, maxCalls)` 뒤로. need TestR1PinRunStampErrorStopsBeforeClients(KR fills · US 둘 다) 잡음, panic 없음. 함께 잡힌 TestR1iRunRefusesBeforeOpening 은 verifyState 가 빈 판(cur)을 받아 갈린 단계의 사유 분류가 바뀐 것 |
+| 12 r1p2 | C01 | 결과 줄 CAUGHT, PANIC(nil pointer dereference) — 잡힌 것으로 세지 않음 | checkRulesStamp 의 nil 통과 가드를 지우면 결과 자체가 nil 역참조 | panic 없는 같은 뜻 꼴 M11(03) CAUGHT — 시험 다수가 단언으로 잡음(review §66 과 같은 처분) |
+| 14 r1 | G15 | 결과 줄 CAUGHT, PANIC(a233: rules-dump: no field EntryAtr) — 잡힌 것으로 세지 않음 | rulesJSONTag 에 없는 필드 → 코드가 일부러 panic 으로 멈추는 자리 | panic 없는 꼴 M12 · M13(03) CAUGHT — TestRulesFileMatchesCode(M13 은 TestRulesJSONTagNoFieldStops 도), 가드 자체는 M14(03) · r1g g1 ~ g4(04) CAUGHT — TestRulesJSONTagNoFieldStops |
+- SURVIVED 0 · KILLED 0 — 열네 판 모두.
+
+## 판 올림으로 뜻이 바뀐 옛 변이(적용되어 잡혔지만 재는 것이 달라짐 — 숨기지 않고 적음)
+- 14 r1 의 F01 ~ F07 은 RULES = rules/rules-2026-12-13.json(첫 판)을 고침 — 이제 지난 판이라 TestRulesPastEditionFilesKept 하나가 잡는 것뿐(표류 시험은 지금 판 파일만 읽음). review §66 과 같은 상태.
+- 14 r1 의 W01 · W02(표류 시험 비교를 약하게 + F01 같은 12-13 파일 값)는 약하게 한 비교가 이제 12-13 파일을 안 보므로 「약한 비교를 다른 단언이 잡는가」 를 재지 못함 — 잡은 것은 KEPT. 지금 판 파일 쪽의 같은 뜻 꼴은 이 로트에서 만들지 않음(안 한 것).
+- 02 r1f 의 E2 ~ E6 · 03 r1f_mgr 의 M1 · M2 는 지난 판 12-13 · 12-14 파일을 고침 — 뜻 그대로(지난 판 보존).
+
+## 원문
+# 아래는 판마다 원문 전체(묶음 01 ~ 12 는 앞 구현자 파일 바이트 그대로, 13 · 14 는 마무리 로트 출력 그대로). 각 판 앞에 「===== 묶음 NN — 파일 이름」 한 줄.
+
+===== 묶음 01 — 01-r1k.txt
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1k_mutation/mutate.py args -
+DISK start gocache=331.4 tmp=178.2 root=331.4
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T081019-3669312 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T081019-3669312)
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1
+CONTROL (무변이) SURVIVED []
+N1 CAUGHT-OTHER | 판 글자를 바로 앞 판으로 되돌림(r1f E1 · r1m R6 의 새 꼴) | need TestRulesPastEditionFilesKept, TestRulesFileMatchesCode | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesPastEditionFilesKept
+N3 CAUGHT | 판을 다시 올리고(12-21 · 새 파일은 코드와 같은 바이트) 앞 판 12-20 을 rulesPastEditions 에 안 더함(r1f E7 의 새 꼴) | need TestRulesPastEditionFilesKept | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesPastEditionFilesKept
+N5 CAUGHT | 판 글자를 다른 지난 판(12-13)으로(r1f_mgr M3 의 새 꼴) | need TestRulesPastEditionFilesKept, TestRulesFileMatchesCode | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesDebtCapSectionsMatchFilter, TestRulesFileKeysMatch1209, TestRulesFileMatchesCode, TestRulesPastEditionFilesKept, TestRulesSplitKeysShareOneConstant, TestRulesStampMatchesMirrorFile
+N6 CAUGHT | 판 글자만 올리고 새 파일을 안 만듦(r1f_mgr M4 의 새 꼴) | need TestRulesPastEditionFilesKept, TestRulesFileMatchesCode | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesDebtCapSectionsMatchFilter, TestRulesFileKeysMatch1209, TestRulesFileMatchesCode, TestRulesPastEditionFilesKept, TestRulesSplitKeysShareOneConstant, TestRulesStampMatchesMirrorFile
+N2 CAUGHT | rules/ 에 판 표에 없는 파일 하나 더함(지금 판 사본 — r1f E6 의 새 꼴) | need TestRulesPastEditionFilesKept | 잡은 시험: TestRulesPastEditionFilesKept
+N4 CAUGHT | 지금 판 파일 지움(r1f E8 의 새 꼴 — 옛 꼴은 이제 지난 판 12-15 를 지움) | need TestRulesPastEditionFilesKept, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestRulesDebtCapSectionsMatchFilter, TestRulesFileKeysMatch1209, TestRulesFileMatchesCode, TestRulesPastEditionFilesKept, TestRulesSplitKeysShareOneConstant, TestRulesStampMatchesMirrorFile
+N7 CAUGHT | 거울 「판」 을 손으로 적음(값 같음 — r1f_mgr M7 의 새 꼴) | need TestR1PinMirrorKeysReadNamedDeclarations | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+N8 CAUGHT | 판 도장의 판 글자를 손으로 적음(값 같음 — r1f_mgr M9 의 새 꼴) | need TestRulesFileReadByTestsOnly | 잡은 시험: TestRulesFileReadByTestsOnly
+N9 CAUGHT | 지금 판 파일에서 추격 60일선 값만 61 로(r1f_mgr M10 의 새 꼴) | need TestRulesFileMatchesCode | 잡은 시험: TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+N10 CAUGHT | rulesPastEditions 에서 12-15 줄을 뺌(판을 올리고 앞 판을 안 더한 것) | need TestRulesPastEditionFilesKept | 잡은 시험: TestRulesPastEditionFilesKept
+DISK after-10 gocache=331.0 tmp=178.2 root=331.0
+N11 CAUGHT | 12-15 파일: 값은 같고 바이트만 다름(빈칸 하나) | need TestRulesPastEditionFilesKept | 잡은 시험: TestRulesPastEditionFilesKept
+N12 CAUGHT | 12-15(지난 판) 파일 지움 | need TestRulesPastEditionFilesKept | 잡은 시험: TestRulesPastEditionFilesKept
+N13 CAUGHT | 12-15 파일을 지금 판 바이트로 덮어씀(제자리 고침 — 판 줄 둘) | need TestRulesPastEditionFilesKept | 잡은 시험: TestRulesPastEditionFilesKept
+S06n CAUGHT | Run 이 판 오류를 삼킴(r1p2 S06 의 새 꼴 — state.go 의 앵커 뒤 줄이 r1i 진입 조건으로 바뀜) | need TestRulesStampErrorWritesNothing | 잡은 시험: TestRulesStampErrorWritesNothing
+V01n CAUGHT | 검증 덧붙임 삭제 — 바이트 다름(r1p2 V01 의 새 꼴 — verify.go → verify_gate.go) | need TestRulesStampVerifyNote | 잡은 시험: TestRulesStampVerifyNote, TestRulesStampVerifyNote/bytes_differ_·_current_stamp, TestRulesStampVerifyNote/bytes_differ_·_old_stamp
+V02n CAUGHT | 검증 덧붙임 삭제 — 다시 계산 실패(r1p2 V02 의 새 꼴 — verify.go → verify_gate.go) | need TestRulesStampVerifyNote | 잡은 시험: TestRulesStampVerifyNote, TestRulesStampVerifyNote/recompute_fails_·_old_stamp
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1 unchanged
+합계 CAUGHT 15 · CAUGHT-OTHER 1
+DISK end gocache=330.9 tmp=178.2 root=330.9
+DISK min gocache=330.9 tmp=178.2 root=330.9
+WRAP results 16 · harness rc 0
+GOCACHE removed True
+rc 0
+
+===== 묶음 02 — 02-r1f.txt
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1f_mutation/mutate.py args -
+DISK start gocache=331.4 tmp=178.2 root=331.4
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T083843-3754608 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T083843-3754608)
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1
+CONTROL (무변이) SURVIVED []
+E1 NOT_APPLIED | 판 글자를 옛 판으로 되돌림(R1m R6 의 새 꼴 — 옛 앵커 2026-12-14 → 2026-12-13 은 판을 올려 안 맞음) | need TestRulesPastEditionFilesKept, TestRulesFileMatchesCode | 잡은 시험: E1 sub rules_dump.go matches 0: 'const rulesMirrorEdition = "2026-12-15"'
+E2 CAUGHT | 12-14(지난 판) 파일 지움 | need TestRulesPastEditionFilesKept | 잡은 시험: TestRulesPastEditionFilesKept
+E3 CAUGHT | 12-14 파일을 로트 D 처럼 제자리에서 고침(키 한 줄 — 바이트가 ca6691153ef7 꼴) | need TestRulesPastEditionFilesKept | 잡은 시험: TestRulesPastEditionFilesKept
+E4 CAUGHT | 12-13(지난 판) 파일 지움 | need TestRulesPastEditionFilesKept | 잡은 시험: TestRulesPastEditionFilesKept
+E5 CAUGHT | 12-13 파일 값 한 글자 | need TestRulesPastEditionFilesKept | 잡은 시험: TestRulesPastEditionFilesKept
+E6 CAUGHT | rules/ 에 판 표에 없는 파일 하나 더함(지금 판 사본) | need TestRulesPastEditionFilesKept | 잡은 시험: TestRulesPastEditionFilesKept
+E7 NOT_APPLIED | 판을 다시 올리고(12-16 · 새 파일은 코드와 같은 바이트) 앞 판 12-15 를 rulesPastEditions 에 안 더함 | need TestRulesPastEditionFilesKept | 잡은 시험: E7 sub rules_dump.go matches 0: 'const rulesMirrorEdition = "2026-12-15"'
+E8 CAUGHT-OTHER | 지금 판 파일 지움 | need TestRulesPastEditionFilesKept, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile | 잡은 시험: TestRulesPastEditionFilesKept
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1 unchanged
+합계 CAUGHT 5 · CAUGHT-OTHER 1 · NOT_APPLIED 2
+DISK end gocache=331.2 tmp=178.2 root=331.2
+DISK min gocache=331.2 tmp=178.2 root=331.2
+WRAP results 8 · harness rc 0
+GOCACHE removed True
+rc 0
+
+===== 묶음 03 — 03-r1f_mgr.txt
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1f_mgr_mutation/mutate.py args -
+DISK start gocache=331.4 tmp=178.2 root=331.4
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T085116-3792150 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T085116-3792150)
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1
+CONTROL (무변이) SURVIVED []
+M1 CAUGHT | 12-14 파일: 값은 같고 바이트만 다름(빈칸 하나) | need TestRulesPastEditionFilesKept | 잡은 시험: TestRulesPastEditionFilesKept
+M2 CAUGHT | 12-14 파일 이름을 바꿈(.bak) | need TestRulesPastEditionFilesKept | 잡은 시험: TestRulesPastEditionFilesKept
+M3 NOT_APPLIED | 판 글자를 다른 지난 판(12-13)으로 | need TestRulesPastEditionFilesKept, TestRulesFileMatchesCode | 잡은 시험: M3 sub rules_dump.go matches 0: 'const rulesMirrorEdition = "2026-12-15"'
+M4 NOT_APPLIED | 판 글자만 올리고 새 파일을 안 만듦 | need TestRulesPastEditionFilesKept, TestRulesFileMatchesCode | 잡은 시험: M4 sub rules_dump.go matches 0: 'const rulesMirrorEdition = "2026-12-15"'
+M6 CAUGHT | 판 도장의 판 글자를 옛 판으로 손으로 적음(판을 올리기 전에는 값이 같아 안 보이던 것) | need TestRulesStampMatchesMirrorFile | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileReadByTestsOnly, TestRulesStampMatchesMirrorFile
+M7 CAUGHT | 거울 「판」 을 손으로 적음(값 같음) | need TestR1PinMirrorKeysReadNamedDeclarations | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+M8 CAUGHT | 거울 version 을 옛 판으로 손으로 적음 | need TestRulesFileMatchesCode | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+M9 CAUGHT | 판 도장의 판 글자를 손으로 적음(값 같음 — r1m_mgr G13 의 새 꼴) | need TestRulesFileReadByTestsOnly | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileReadByTestsOnly, TestRulesStampMatchesMirrorFile
+M10 CAUGHT-OTHER | 지금 판 파일에서 추격 60일선 값만 61 로(r1m2b_mgr K1 의 새 꼴) | need TestRulesFileMatchesCode | 잡은 시험: TestRulesPastEditionFilesKept
+M11 CAUGHT | 판 없는 옛 기록(nil)을 통과 대신 거절(r1p2 C01 의 panic 없는 꼴) | need  | 잡은 시험: TestAssembleLaneABackfillKR, TestAssembleLaneAHeldFirstOnLimit, TestAssembleLaneBKR, TestAssembleLaneBLimitDefersCandidatesNotHeld, TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen, TestL1rLongestNotFirst, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide, TestL1rTieSortsNotInsertion, TestLaneBDisclosureGapInputCheck, TestR1cNeutralWarnDenominator, TestR1cNeutralWarnDenominator/10_of_30, TestR1cNeutralWarnDenominator/9_of_30, TestR1d2ReportDefectLine, TestR1d3NoValidBarCountIgnoresOtherReasons, TestR1d3NoValidBarReasonLiteral, TestR1dReportOpenDelayedLine, TestR1dReportOverlapLine, TestR1e5ReportCounts, TestR1e6ReportCountsPerLane, TestR1h2FilterContributionAfterClose, TestR1h2FilterContributionFees, TestR1h2FilterContributionSignalStageBuy, TestR1hFilterContributionNoFinZero, TestR1hFilterContributionPerTrade, TestR1hReportDailyInvalidFromSignalPhase, TestR1hReportDailyInvalidLine, TestR1hReportDailyInvalidLine/다른_사유만_·_US_0, TestR1hReportDailyInvalidLine/섞음_·_US_0, TestR1hReportDailyInvalidLine/섞음_·_US_기록_없음, TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine, TestR1jReportLines, TestR1m2b2SignalReturnsMonotonic, TestR1m2bSignalReturnsEightWeeks, TestR1mInputsHashIgnoresStamp, TestR1mInputsHashOldRecordUnchanged, TestR1mReportNoRecordWarning, TestR1mTakeProfitDeepHigh52, TestReportAccountArithmetic, TestReportAccountArithmetic/B_ahead_of_B-noavg, TestReportAccountArithmetic/B_behind_B-noavg, TestReportAsOfCutsLaterStages, TestReportAsOfPastLastStateNoVerdict, TestReportBelow20Above200Boundary, TestReportDelayedStopsAndUnconfirmedDays, TestReportDivergenceUsesReasonAtBuy, TestReportForwardReturnNeedsCurrentBar, TestReportHeadCountsAndNoStateMarket, TestReportJudgmentCountsCloses, TestReportMissingIsNotZero, TestReportNoSuperiorityWordsAnyTime, TestReportNotApplicableListAndContribution, TestReportPerMarketCountsAndFlags, TestReportPreliminaryLabel, TestReportSeriesDefectsDoNotBreakReport, TestReportVerdictWaitsForLaggingMarket, TestRulesStampReportLine, TestRulesStampReportLine/mixed, TestRulesStampReportLine/no_stamp, TestRulesStampReportLine/one_stamp_and_no_stamp, TestRulesStampShapeRefused, TestRulesStampVerifyNote, TestRulesStampVerifyNote/bytes_differ_·_no_stamp, TestRulesStampVerifyNote/recompute_fails_·_no_stamp, TestSourceRecorderHashesReceivedBodyOnAllowListOnly, TestStageInputAcceptsW2CGaps, TestStageInputRejectsUnknownDisclosureGap, TestT1RegimeUnjudgedStreakPerMarket, TestV2ReportPhrases, TestV4CapExcessReportLine, TestV4RegimeUnjudgedStreakLine, TestV4bCarriedReportLine, TestV5dOldLedgerReportUnchanged, TestV5dReportCountsATRZeroWithMissing, TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine, TestW3ca6ReportAbsentSymbolNotDay, TestW3ca6StreakLabel, TestW3ca8ReportCountsNewCodes, TestW3cbBadRecordValuesFailReport, TestW3cbBadRecordValuesFailReport/bad_cb_ratio, TestW3cbBadRecordValuesFailReport/bad_upside_value, TestW3cbBadRecordValuesFailReport/cb_ratio_below_30%, TestW3cbBadRecordValuesFailReport/hex_upside, TestW3cbBadRecordValuesFailReport/positive_upside_flag, TestW3cbBadRecordValuesFailReport/unreduced_upside, TestW3cbEntryLadderAveragingReasons, TestW3cbExitsOneLinePerFill, TestW3cbHalfUnavailableShown, TestW3cbHeadWarningFirst, TestW3cbLogicStopRatio, TestW3cbUpsideNonPositiveHeld, TestW3ccAuditUnconfirmedRatio, TestW3ccAuditUnknownOutcomeFails, TestW3ccHeldNoncleanList, TestW3ccHeldNoncleanOneLine, TestW3ccLadderExhaustedHeldOnly, TestW3ccLaneAOtherTakeProfit, TestW3ccLaneAOtherTakeProfitMarkets, TestW3ccRevertLineSecond, TestW3ccUnjudgedStreak, TestW3ccUnjudgedStreakClosedRun, TestW3ccUnjudgedStreakOneSymbol, TestW3ccUnknownExitReasons
+DISK after-10 gocache=331.0 tmp=178.2 root=331.0
+M12 CAUGHT | store_field 가 다른 있는 필드를 읽음(r1 G15 의 panic 없는 꼴) | need TestRulesFileMatchesCode | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+M13 CAUGHT | 없는 필드 + 멈춤 가드 지움 → 빈 store_field(r1 G15 를 가드 없이) | need TestRulesFileMatchesCode | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesJSONTagNoFieldStops, TestRulesStampMatchesMirrorFile
+M14 CAUGHT | 멈춤 가드만 지움(없는 필드가 없으면 결과 같음 — 가드를 단언하는 시험이 있는지 측정) | need  | 잡은 시험: TestRulesJSONTagNoFieldStops
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1 unchanged
+합계 CAUGHT 10 · CAUGHT-OTHER 1 · NOT_APPLIED 2
+DISK end gocache=330.9 tmp=178.2 root=330.9
+DISK min gocache=330.9 tmp=178.2 root=330.9
+WRAP results 13 · harness rc 0
+GOCACHE removed True
+rc 0
+
+===== 묶음 04 — 04-r1g.txt
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1g_mutation/mutate.py args -
+DISK start gocache=331.4 tmp=178.2 root=331.4
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T091147-3850919 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T091147-3850919)
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1
+CONTROL (무변이) SURVIVED []
+g1 CAUGHT | 가드를 return "" 로(= Manager M14) | need TestRulesJSONTagNoFieldStops | 잡은 시험: TestRulesJSONTagNoFieldStops
+g2 CAUGHT | 가드를 return field 로(빈 글자가 아닌 틀린 값) | need TestRulesJSONTagNoFieldStops | 잡은 시험: TestRulesJSONTagNoFieldStops
+g3 CAUGHT | 가드 문구 글자를 바꿈(no field → no such field) | need TestRulesJSONTagNoFieldStops | 잡은 시험: TestRulesJSONTagNoFieldStops
+g4 CAUGHT | 가드 조건을 끔(if false && !ok — 빈 태그를 돌려줌) | need TestRulesJSONTagNoFieldStops | 잡은 시험: TestRulesJSONTagNoFieldStops
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1 unchanged
+합계 CAUGHT 4
+DISK end gocache=331.1 tmp=178.2 root=331.1
+DISK min gocache=331.1 tmp=178.2 root=331.1
+WRAP results 4 · harness rc 0
+GOCACHE removed True
+rc 0
+
+===== 묶음 05 — 05-r1m_hash.txt
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1m_mutation/mutate.py args hash
+DISK start gocache=331.4 tmp=178.2 root=331.4
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T092124-3881291 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T092124-3881291)
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1
+CONTROL (무변이) SURVIVED []
+H1 CAUGHT | 판을 빼지 않고 전체 해시 | state.go | 잡은 시험: TestR1mInputsHashIgnoresStamp, TestR1mInputsHashStampShapeRefused, TestR1mVerifyPassesStampOnlyEdit
+H2 CAUGHT | 판 없는 기록도 다시 인코딩해 해시 | state.go | 잡은 시험: TestR1mInputsHashOldRecordUnchanged
+H3 CAUGHT | 모양 가드(마지막 멤버) 제거 | state.go | 잡은 시험: TestR1mInputsHashStampShapeRefused
+H4 CAUGHT | 두 번 적힘 가드 제거 | state.go | 잡은 시험: TestR1mInputsHashStampShapeRefused
+H5 CAUGHT | 뺀 뒤 줄바꿈을 붙이지 않음 | state.go | 잡은 시험: TestR1mInputsHashIgnoresStamp
+H6 CAUGHT | 판 멤버 앞의 다른 마지막 멤버까지 뺌 | state.go | 잡은 시험: TestR1PinRunStampErrorStopsBeforeClients, TestR1PinRunStampErrorStopsBeforeClients/US, TestR1iChainBackfillsDayWithoutIndexBar, TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iChainHoleIsIndexBarMissingOnRun/control:_bar_present, TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no, TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes, TestR1iChainHoleIsIndexBarMissingOnRun/hole_only_in_the_last_stage's_list, TestR1iChainListAndCalls, TestR1iChainListAndCalls/multi-day_state, TestR1iChainRegimeBarStaleNowFires, TestR1iMarketsNotMixed, TestR1jWindowEndQuestion, TestR1jWindowEndQuestion/no_answer, TestR1jWindowEndQuestion/unasked, TestR1jWindowFillInStagesKeepStoredX, TestR1jWindowFirstRunWalksToTheWindowEnd, TestR1jWindowGapsCloseWithoutCalls, TestR1jWindowMarketsAreSeparate, TestR1jWindowMarketsAreSeparate/silent_KR, TestR1jWindowMarketsAreSeparate/silent_US, TestR1jWindowStopsAndResumes, TestR1jWindowStopsOnBrokenSession, TestR1jWindowTimeLimit, TestR1jWindowUSWalksInTheSignalsStage, TestR1mInputsHashIgnoresStamp, TestReportCarriesUniverseBasisAndLateFetchCount, TestReportRefusesUnreadableUniverseFetchTime, TestRulesStampRunStdout, TestRulesStampRunStdout/US, TestRunCommandEndToEnd, TestRunDisclosureArgs, TestRunDisclosureCapAndTransientResume, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRLaneAEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunKRLateSignalsIsBackfill, TestRunKRLimitWritesDeferredStage, TestRunKRSignalsFloorIs2000KST, TestRunRefusesRewriteBeforeOpening, TestRunRefusesStageOnTransientFailure, TestRunRefusesWithoutDisclosureAssembler, TestRunSkipsDisclosureWhenOfficialAlreadyFailed, TestRunStdoutListsEverySymbolPerStage, TestRunStdoutListsEverySymbolPerStage/backfill, TestRunStdoutListsEverySymbolPerStage/limit, TestRunUSForm4OnOffIdentical, TestRunUSLaneAReachesGapRule, TestRunUSReportHeadHasEarningsReasonLine, TestRunUSResumesNextDayAfterFillsOnlyDay, TestRunUSResumesSignalsAfterFillsOnly, TestRunUSSkippedDayIsBackfillPerStage, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseRecordsFetchTime
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1 unchanged
+합계 CAUGHT 6
+DISK end gocache=331.0 tmp=178.2 root=331.0
+DISK min gocache=331.0 tmp=178.2 root=331.0
+WRAP results 6 · harness rc 0
+GOCACHE removed True
+rc 0
+
+===== 묶음 06 — 06-r1m_mirror.txt
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1m_mutation/mutate.py args mirror
+DISK start gocache=331.4 tmp=178.2 root=331.4
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T093400-3919398 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T093400-3919398)
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1
+CONTROL (무변이) SURVIVED []
+R1 CAUGHT | 키가 다른 선언(값 다름)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R2 CAUGHT | 키가 다른 선언(값 같음 · 역할 다름 — 국면 20일선)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R3 CAUGHT | 쪼갠 두 키 값을 맞바꿈 | rules_dump.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R4 CAUGHT | price.rounding 이 다른 표(moneyUnit — 값 같음)를 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R5 CAUGHT | price.rounding 이 다른 표(qtyUnit — US 값 다름)를 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R6 NOT_APPLIED | 새 판 글자를 파일 이름에만 반영(상수는 옛 판) | rules_dump.go | 잡은 시험: R6 matches 0 places in rules_dump.go (want 1): 'const rulesMirrorEdition = "2026-12-14"'
+R7 CAUGHT | 레인 A 논리 손절 KR 사유 코드 하나를 뺌 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R8 CAUGHT | 키 자리 예외를 값 자리로 넓힘 | rules_dump_test.go | 잡은 시험: TestRulesKeyLitsOnlyKeyPosition
+R9 CAUGHT | 식 글자의 숫자를 바꿈(예외는 그 글자 그대로 한 곳뿐) | rules_dump.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesDumpHasNoRuleLiterals, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R10 CAUGHT | 키 자리 예외를 통째로 끔(키 이름 숫자가 걸리는지) | rules_dump_test.go | 잡은 시험: TestRulesDumpHasNoRuleLiterals, TestRulesKeyLitsOnlyKeyPosition
+DISK after-10 gocache=330.9 tmp=178.2 root=330.9
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1 unchanged
+합계 CAUGHT 9 · NOT_APPLIED 1
+DISK end gocache=330.9 tmp=178.2 root=330.9
+DISK min gocache=330.9 tmp=178.2 root=330.9
+WRAP results 10 · harness rc 0
+GOCACHE removed True
+rc 0
+
+===== 묶음 07 — 07-r1m_post.txt
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1m_mutation/mutate.py args post
+DISK start gocache=331.4 tmp=178.2 root=331.4
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T095125-3976138 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T095125-3976138)
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1
+CONTROL (무변이) SURVIVED []
+Q18a CAUGHT | 행 18 laneAItem7MA5Days 5 → 6 | lanea.go | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/item7_ma5_inverse, TestR1mItem7DayWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q18b CAUGHT | 행 18 laneAItem7MA20Days 20 → 21 | lanea.go | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/item7_ma20_inverse, TestR1mItem7DayWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q18c CAUGHT | 행 18 laneAItem7MA60Days 60 → 61 | lanea.go | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/item7_ma60_inverse, TestR1mItem7DayWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q18d CAUGHT | 행 18 laneAItem7MA120Days 120 → 121 | lanea.go | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/item7_ma120_inverse, TestR1mItem7DayWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q18e CAUGHT | 행 18 laneAItem7MA20Weeks 20 → 21 | lanea.go | 잡은 시험: TestR1mItem7WeekMonthWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q18f CAUGHT | 행 18 laneAItem7MA10Months 10 → 11 | lanea.go | 잡은 시험: TestR1mItem7WeekMonthWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q19 CAUGHT | 행 19 laneATargetBreakMA20Days 20 → 21 | lanea.go | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/target_break_ma20, TestR1mTargetBreakMA20, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q20a CAUGHT | 행 20 laneAInverseTranche2MADays 20 → 21 | lanea.go | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/inverse_tranche2_ma20, TestR1mInverseTrancheWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q20b CAUGHT | 행 20 laneAInverseTranche3MADays 60 → 61 | lanea.go | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/inverse_tranche3_ma60, TestR1mInverseTrancheWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q26 CAUGHT | 행 26 laneBReentryBottomWeeks 6 → 7 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/6주_창_밖(뒤에서_일곱째)_의_최저는_기준_밖, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_넷째가_최저_·_최근_위, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_다섯째(루프_첫_주)_가_최저_·_최근_위, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_여섯째(prior)_가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창, TestR1m2aWeeklyBottomWindowEdges/ⓑ_최근_창_—_기준과_같으면_깨지_않음, TestR1mWeeklyBottomOldestWeekSetsFloor, TestR1mWeeklyBottomSixWeeks, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+DISK after-10 gocache=330.7 tmp=177.5 root=330.7
+Q28 CAUGHT | 행 28 recordValuationQuickEPSMult 10 → 11 | valuation.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile, TestValFairValueGoldenAndFloor, TestValFairValueGoldenAndFloor/quick_golden, TestValTTMQuarterReversal
+Q36a CAUGHT | 행 36 laneBUpsideFloorUnit 0.000001 → 0.000002 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q36b CAUGHT | 행 36 laneBUpsideFloorDigits 6 → 7 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR, TestR1cUpsideFloorUnit, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q40a CAUGHT | 행 40 reportNeutralWarnOverDen 10 → 11 | report.go | 잡은 시험: TestR1cNeutralWarnDenominator, TestR1cNeutralWarnDenominator/9_of_30, TestReportBelow20Above200Boundary, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q40b CAUGHT | 행 40 reportNeutralWarnOverNum 3 → 4 | report.go | 잡은 시험: TestR1cNeutralWarnDenominator, TestR1cNeutralWarnDenominator/10_of_30, TestReportBelow20Above200Boundary, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q41 CAUGHT | 행 41 dividendUSNoDividendFiscalYears 3 → 4 | edgar.go | 잡은 시험: TestEdgarDPSDividendEvidenceConcepts, TestEdgarDPSThreeYearRule, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q42 CAUGHT | 행 42 reportTargetDeepHigh52Ratio 0.6 → 0.7 | report.go | 잡은 시험: TestR1mTakeProfitDeepHigh52, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q45 CAUGHT | 행 45 laneAEntryGapHalveFactor 0.5 → 0.6 | account_day.go | 잡은 시험: TestEntryGapRules, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile, TestRunUSLaneAReachesGapRule
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1 unchanged
+합계 CAUGHT 18
+DISK end gocache=328.8 tmp=177.4 root=328.8
+DISK min gocache=328.8 tmp=177.2 root=328.8
+WRAP results 18 · harness rc 0
+GOCACHE removed True
+rc 0
+
+===== 묶음 08 — 08-r1m2b_mirror.txt
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1m2b_mutation/mutate.py args mirror
+DISK start gocache=329.8 tmp=177.4 root=329.8
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T102520-4140891 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T102520-4140891)
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1
+CONTROL (무변이) SURVIVED []
+R1 CAUGHT | 추격 60 키가 이탈 60 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R2 CAUGHT | 이탈 60 키가 추격 60 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R3 CAUGHT | 진입 20 키가 항목 7 의 20일선 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R4 CAUGHT | 최근 2주 키가 재진입 대기 2 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R5 CAUGHT | 사후 수익률 두 키 맞바꿈 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R6 CAUGHT | 항목 점수 최대 키가 재진입 대기 2 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1 unchanged
+합계 CAUGHT 6
+DISK end gocache=328.7 tmp=177.3 root=328.7
+DISK min gocache=328.7 tmp=177.2 root=328.7
+WRAP results 6 · harness rc 0
+GOCACHE removed True
+rc 0
+
+===== 묶음 09 — 09-r1i_edition.txt
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py args G14 G15 G16 G17 G18 K01 K02 K04 K05
+DISK start gocache=329.1 tmp=177.3 root=329.1
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T104249-54435 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T104249-54435)
+DISK start gocache=329.1 tmp=177.3 root=329.1
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T104250-54445 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T104250-54445)
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1
+CONTROL (무변이) SURVIVED []
+G14 CAUGHT | 사유 글자 state_other_edition 바꿈 | need TestR1iRunRefusesBeforeOpening | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRunRefusesBeforeOpening
+G15 CAUGHT | 판 없는 옛 기록을 다른 판으로 안 봄 | need TestR1iRunRefusesBeforeOpening, TestR1iRecomputeFailureEdition | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRunRefusesBeforeOpening
+G16 CAUGHT | run 에서도 (갈린 단계에) state_other_edition 을 안 냄 | need TestR1iRunRefusesBeforeOpening | 잡은 시험: TestR1iRunRefusesBeforeOpening
+G17 CAUGHT | 제안 경로에서 판 글자 뺌 | need TestR1iRunRefusesBeforeOpening | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRunRefusesBeforeOpening
+G18 CAUGHT | 그 단계 판의 sha256 을 안 적음 | need TestR1iRunRefusesBeforeOpening | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRunRefusesBeforeOpening
+K01 CAUGHT | 다시 계산 실패를 늘 state_unreadable 로(옛 동작) | need TestR1iRecomputeFailureEdition | 잡은 시험: TestR1iRecomputeFailureEdition
+K02 CAUGHT | 같은 판도 다른 판으로 | need TestR1iRecomputeFailureEdition, TestR1iRunRefusesBeforeOpening | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRunAndVerifyChangeNothing, TestR1iRunRefusesBeforeOpening
+K04 CAUGHT | 판 모양 틀림을 다른 판으로 | need TestR1iRecomputeFailureEdition | 잡은 시험: TestR1iRecomputeFailureEdition
+K05 CAUGHT | 다른 판 분류에서 「다시 계산 실패」 를 뺌 | need TestR1iRecomputeFailureEdition | 잡은 시험: TestR1iRecomputeFailureEdition
+CONTROL-END (무변이) SURVIVED []
+DISK end gocache=328.8 tmp=177.2 root=328.8
+DISK min gocache=328.3 tmp=177.2 root=328.3
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1 unchanged
+합계 CAUGHT 9
+GOCACHE size=0.56
+DISK end gocache=329.3 tmp=177.2 root=329.3
+DISK min gocache=328.3 tmp=177.2 root=328.3
+WRAP results 9 · harness rc 0
+GOCACHE removed True
+rc 0
+
+===== 묶음 10 — 10-r1i6_mgr_q5.txt
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i6_mgr_mutation/mutate.py args Q5
+DISK start gocache=329.3 tmp=177.2 root=329.3
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T111521-190643 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T111521-190643)
+DISK start gocache=329.3 tmp=177.2 root=329.3
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T111521-190669 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T111521-190669)
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1
+CONTROL (무변이) SURVIVED []
+Q5 CAUGHT | report 가 판을 넘김(손상이 다른 판 기록으로 보임) | need TestR1iReportRefusesTamperedState | 잡은 시험: TestR1iReportRefusesTamperedState, TestR1iReportVerifyCannotBeDisabled
+CONTROL-END (무변이) SURVIVED []
+DISK end gocache=328.8 tmp=177.3 root=328.8
+DISK min gocache=328.8 tmp=177.2 root=328.8
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1 unchanged
+합계 CAUGHT 1
+GOCACHE size=0.23
+DISK end gocache=329.0 tmp=177.3 root=329.0
+DISK min gocache=328.9 tmp=177.2 root=328.9
+WRAP results 1 · harness rc 0
+GOCACHE removed True
+rc 0
+
+===== 묶음 11 — 11-r1p3.txt
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1p3_mutation/mutate.py args -
+DISK start gocache=329.0 tmp=177.3 root=329.0
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T112155-220234 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T112155-220234)
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1
+CONTROL (무변이) SURVIVED []
+R01 CAUGHT | 참조 되돌림 indexGapBlockAt | account_day.go | 잡은 시험: TestR1PinExtractedSitesReferenceNames, TestRulesDumpNamesReachCode, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:756: entryWithGap 의 .Cmp(…) 인자(지수 막음 · 지수 절반 · 종목 절반) #1: 선언 이름 indexGapBlockAt 대신 식 *ast.CallExpr(숫자 리터럴 true) — 1부가 뽑은 자리가 되돌려짐
+R02 CAUGHT | 참조 되돌림 indexGapHalveAt | account_day.go | 잡은 시험: TestR1PinExtractedSitesReferenceNames, TestRulesDumpNamesReachCode, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:756: entryWithGap 의 .Cmp(…) 인자(지수 막음 · 지수 절반 · 종목 절반) #2: 선언 이름 indexGapHalveAt 대신 식 *ast.CallExpr(숫자 리터럴 true) — 1부가 뽑은 자리가 되돌려짐
+R03 CAUGHT | 참조 되돌림 stockGapHalveAt | account_day.go | 잡은 시험: TestR1PinExtractedSitesReferenceNames, TestRulesDumpNamesReachCode, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:756: entryWithGap 의 .Cmp(…) 인자(지수 막음 · 지수 절반 · 종목 절반) #3: 선언 이름 stockGapHalveAt 대신 식 *ast.CallExpr(숫자 리터럴 true) — 1부가 뽑은 자리가 되돌려짐
+R04 CAUGHT | 참조 되돌림 halfQtyDivisor | account.go | 잡은 시험: TestR1PinExtractedSitesReferenceNames, TestRulesDumpNamesReachCode, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:756: halfQty 의 quo(qty, …) 나눗수 #1: 선언 이름 halfQtyDivisor 대신 식 *ast.CallExpr(숫자 리터럴 true) — 1부가 뽑은 자리가 되돌려짐
+R05 CAUGHT | 참조 되돌림 ladderStepATRMult | account.go | 잡은 시험: TestR1PinExtractedSitesReferenceNames, TestRulesDumpNamesReachCode, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:756: takeProfitAt 의 mul(atr, …) 단계 배수 #1: 선언 이름 ladderStepATRMult 대신 식 *ast.CallExpr(숫자 리터럴 true) — 1부가 뽑은 자리가 되돌려짐
+R06 CAUGHT | 참조 되돌림 valCoefEPS | valuation.go | 잡은 시험: TestR1PinExtractedSitesReferenceNames, TestRulesDumpNamesReachCode, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:756: ValFairValue 정밀 모델 갈래의 .Mul(…, 계수) #1: 선언 이름 valCoefEPS 대신 식 *ast.CallExpr(숫자 리터럴 true) — 1부가 뽑은 자리가 되돌려짐
+R07 CAUGHT | 참조 되돌림 valCoefBPS | valuation.go | 잡은 시험: TestR1PinExtractedSitesReferenceNames, TestRulesDumpNamesReachCode, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:756: ValFairValue 정밀 모델 갈래의 .Mul(…, 계수) #2: 선언 이름 valCoefBPS 대신 식 *ast.CallExpr(숫자 리터럴 true) — 1부가 뽑은 자리가 되돌려짐
+R08 CAUGHT | 참조 되돌림 valCoefDPS | valuation.go | 잡은 시험: TestR1PinExtractedSitesReferenceNames, TestRulesDumpNamesReachCode, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:756: ValFairValue 정밀 모델 갈래의 .Mul(…, 계수) #3: 선언 이름 valCoefDPS 대신 식 *ast.CallExpr(숫자 리터럴 true) — 1부가 뽑은 자리가 되돌려짐
+R09 CAUGHT | 참조 되돌림 valCoefScale | valuation.go | 잡은 시험: TestR1PinExtractedSitesReferenceNames, TestRulesDumpNamesReachCode, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:756: ValFairValue 정밀 모델 갈래의 .Mul(…, 계수) #4: 선언 이름 valCoefScale 대신 식 *ast.CallExpr(숫자 리터럴 true) — 1부가 뽑은 자리가 되돌려짐
+R10 CAUGHT | 참조 되돌림 checkBuyFields maxLegs(1부 생존) | account.go | 잡은 시험: TestR1PinExtractedSitesReferenceNames, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:756: checkBuyFields 의 leg > … 상한 #1: 선언 이름 maxLegs 대신 식 *ast.BasicLit(숫자 리터럴 true) — 1부가 뽑은 자리가 되돌려짐
+DISK after-10 gocache=328.7 tmp=177.3 root=328.7
+R11 CAUGHT | checkBuyFields 가 값이 같은 다른 상수(maxAveraging)를 읽음 | account.go | 잡은 시험: TestR1PinExtractedSitesReferenceNames, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:747: checkBuyFields 의 leg > … 상한 #1: maxAveraging 를 참조, 표는 maxLegs
+S08 CAUGHT | runCommand 가 판 오류를 삼킴(2부 생존) | run_cmd.go | 잡은 시험: TestR1PinRunStampErrorStopsBeforeClients, TestR1PinRunStampErrorStopsBeforeClients/KR_fills, TestR1PinRunStampErrorStopsBeforeClients/US, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:937: 공식 서버 요청 3, want 0(클라이언트를 열기 전에 멈춤), MSG r1_pin_test.go:940: 클라이언트 열기 공식 1 · 공시 0, want 0, MSG r1_pin_test.go:937: 공식 서버 요청 3, want 0(클라이언트를 열기 전에 멈춤)
+O01 BUILD-FAIL | 판 만들기를 클라이언트 연 뒤로 옮김 | run_cmd.go | 잡은 시험: ./run_cmd.go:201:36: invalid operation: cannot take address of stamp (value of type func(t *testing.T, m Market, day string, hhmm string, dayOffset int) string)
+K01 CAUGHT | 시험 표에서 키 하나 뺌(주석 처리 — 완전성) | r1_pin_test.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, MSG r1_pin_test.go:608: 거울 잎 laneB.tranches(참조 [maxLegs])이 표에 없음, MSG r1_pin_test.go:639: 표 잎 264(선언 165 · 손 값 99) ≠ 파일 잎 265, MSG r1_pin_test.go:641: 잎: 선언을 읽는 165 · 손 값 99 · 합 264 · 거울 파일 265
+K02 CAUGHT | 손 값 키를 같은 바이트의 선언 읽기로 바꿈 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, MSG r1_pin_test.go:612: 거울 잎 laneA.stop_atr_source 가 참조하는 선언 [Position rulesJSONTag], 표는 [], MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265
+K03 CAUGHT | max_tranches 가 값이 같은 maxLegs 를 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, MSG r1_pin_test.go:612: 거울 잎 laneB.averaging.max_tranches 가 참조하는 선언 [maxLegs], 표는 [maxAveraging], MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265
+K04 CAUGHT | steps 를 손 숫자로(바이트 같음) | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestRulesDumpHasNoRuleLiterals, MSG r1_pin_test.go:612: 거울 잎 laneB.sell_ladder.steps 가 참조하는 선언 [], 표는 [laneBSteps], MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265
+K05 CAUGHT | 시험 표에서 손 값 키 하나 뺌(주석 처리 — 완전성) | r1_pin_test.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, MSG r1_pin_test.go:608: 거울 잎 atr.method(참조 [])이 표에 없음, MSG r1_pin_test.go:639: 표 잎 264(선언 166 · 손 값 98) ≠ 파일 잎 265, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 98 · 합 264 · 거울 파일 265
+G01 CAUGHT | 빈 판 가드 지움 | rules_stamp.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/empty_edition_KR, TestR1PinReportRefusesBadStampEitherMarket/empty_edition_US, TestR1PinStampShapeFillsStage, TestR1PinStampShapeUSStages, TestRulesStampShapeRefused, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:815: empty edition fills: err <nil>, want "a233: KR 2025-10-08 fills rules edition is empty", MSG r1_pin_test.go:815: empty edition signals: err <nil>, want "a233: KR 2025-10-08 signals rules edition is empty", MSG r1_pin_test.go:881: Report = "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n규칙 판 — 기록:  (sha256 aaaaaaaaaaa
+G02 CAUGHT | 판 길이 가드 지움 | rules_stamp.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/33-byte_edition_KR, TestR1PinReportRefusesBadStampEitherMarket/33-byte_edition_US, TestR1PinStampShapeFillsStage, TestR1PinStampShapeUSStages, TestRulesStampShapeRefused, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:815: 33-byte edition fills: err <nil>, want "a233: KR 2025-10-08 fills rules edition has 33 bytes, max 32", MSG r1_pin_test.go:815: 33-byte edition signals: err <nil>, want "a233: KR 2025-10-08 signals rules edition has 33 bytes, max 32", MSG r1_pin_test.go:881: Report = "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n규칙 판 — 기록: 2026-01-01 (sha256 b
+DISK after-20 gocache=328.9 tmp=177.3 root=328.9
+G03 CAUGHT | 판 글자 가드 지움 | rules_stamp.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/forbidden_char_KR, TestR1PinReportRefusesBadStampEitherMarket/forbidden_char_US, TestR1PinStampShapeFillsStage, TestR1PinStampShapeUSStages, TestRulesStampInjectionRefused, TestRulesStampShapeRefused, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:815: forbidden char fills: err <nil>, want "a233: KR 2025-10-08 fills rules edition must be 0-9A-Za-z.- only", MSG r1_pin_test.go:815: forbidden char signals: err <nil>, want "a233: KR 2025-10-08 signals rules edition must be 0-9A-Za-z.- only", MSG r1_pin_test.go:881: Report = "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n규칙 판 — 기록: 2026-01-01 (sha256 b
+G04 CAUGHT | sha 길이 가드 지움 | rules_stamp.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/sha_63_chars_KR, TestR1PinReportRefusesBadStampEitherMarket/sha_63_chars_US, TestR1PinStampShapeFillsStage, TestR1PinStampShapeUSStages, TestRulesStampShapeRefused, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:815: sha 63 chars fills: err <nil>, want "a233: KR 2025-10-08 fills rules sha256 has 63 chars, want 64", MSG r1_pin_test.go:815: sha 63 chars signals: err <nil>, want "a233: KR 2025-10-08 signals rules sha256 has 63 chars, want 64", MSG r1_pin_test.go:881: Report = "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n규칙 판 — 기록: 2026-01-01 (sha256 b
+G05 CAUGHT | sha 16진 가드 지움 | rules_stamp.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/upper-case_hex_KR, TestR1PinReportRefusesBadStampEitherMarket/upper-case_hex_US, TestR1PinStampShapeFillsStage, TestR1PinStampShapeUSStages, TestRulesStampShapeRefused, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:815: upper-case hex fills: err <nil>, want "a233: KR 2025-10-08 fills rules sha256 must be lowercase hex", MSG r1_pin_test.go:815: upper-case hex signals: err <nil>, want "a233: KR 2025-10-08 signals rules sha256 must be lowercase hex", MSG r1_pin_test.go:881: Report = "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n규칙 판 — 기록: 2026-01-01 (sha256 b
+G06 CAUGHT | 리포트가 US 단계만 검사 | report.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/33-byte_edition_KR, TestR1PinReportRefusesBadStampEitherMarket/empty_edition_KR, TestR1PinReportRefusesBadStampEitherMarket/forbidden_char_KR, TestR1PinReportRefusesBadStampEitherMarket/sha_63_chars_KR, TestR1PinReportRefusesBadStampEitherMarket/upper-case_hex_KR, TestRulesStampInjectionRefused, MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:881: Report = "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n규칙 판 — 기록:  (sha256 aaaaaaaaaaa, MSG r1_pin_test.go:881: Report = "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n규칙 판 — 기록: 2026-01-01 (sha256 b, MSG r1_pin_test.go:881: Report = "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n규칙 판 — 기록: 2026-01-01 (sha256 b
+G07 CAUGHT | 체결 단계만 판 검사 건너뜀(신호만 검사 — p3 와 같은 꼴, 다른 철자) | state.go | 잡은 시험: TestR1PinStampShapeFillsStage, TestR1PinStampShapeUSStages, TestR1iRecomputeFailureEdition, TestR1iRecomputeFailureEdition/malformed_stamp_(run), MSG r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265, MSG r1_pin_test.go:815: empty edition fills: err <nil>, want "a233: KR 2025-10-08 fills rules edition is empty", MSG r1_pin_test.go:815: 33-byte edition fills: err <nil>, want "a233: KR 2025-10-08 fills rules edition has 33 bytes, max 32", MSG r1_pin_test.go:815: forbidden char fills: err <nil>, want "a233: KR 2025-10-08 fills rules edition must be 0-9A-Za-z.- only"
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1 unchanged
+합계 BUILD-FAIL 1 · CAUGHT 24
+DISK end gocache=328.7 tmp=177.3 root=328.7
+DISK min gocache=328.3 tmp=177.2 root=328.3
+WRAP results 25 · harness rc 0
+GOCACHE removed True
+rc 0
+
+===== 묶음 12 — 12-r1p2.txt
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1p2_mutation/mutate.py args -
+DISK start gocache=329.9 tmp=177.3 root=329.9
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T121947-384968 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T121947-384968)
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1
+CONTROL (무변이) SURVIVED []
+S01 CAUGHT | Run 이 판을 안 채움 | state.go | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRecomputeFailureEdition/malformed_stamp_(run), TestR1iRecomputeFailureEdition/no_stamp_(run), TestR1iRecomputeFailureEdition/other_edition_(run), TestR1iRecomputeFailureEdition/same_edition_(run), TestR1iReportCleanEqualsHelper, TestR1iRunAndVerifyChangeNothing, TestR1iRunRefusesBeforeOpening, TestR1iRunRefusesBeforeOpening/accounts_(row_1), TestR1iRunRefusesBeforeOpening/inputs_(row_2), TestR1iRunRefusesBeforeOpening/old_record_without_stamp,_bytes_differ_(row_4), TestR1iRunRefusesBeforeOpening/other_edition,_bytes_differ_(row_4), TestR1iRunRefusesBeforeOpening/other_market_US_(row_5), TestR1iRunRefusesBeforeOpening/same_edition,_bytes_differ_is_not_other_edition_(row_4_contrast), TestR1iRunRefusesBeforeOpening/signals_(row_1), TestReportGoldenAndDeterministic, TestRulesStampRunStdout, TestRulesStampRunStdout/KR_fills, TestRulesStampRunStdout/US, TestRulesStampWrittenByRun, MSG rules_stamp_test.go:121: 2025-10-08 fills inputs.json rules = &{Edition:bogus SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition:2026, MSG rules_stamp_test.go:121: 2025-10-08 signals inputs.json rules = &{Edition:bogus SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition:20, MSG rules_stamp_test.go:121: 2025-10-09 fills inputs.json rules = &{Edition:bogus SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition:2026, MSG rules_stamp_test.go:121: 2025-10-09 signals inputs.json rules = &{Edition:bogus SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition:20
+S02 CAUGHT | 메우기 단계만 안 채움(목표 날짜만 채움) | state.go | 잡은 시험: TestRulesStampWrittenByRun, MSG rules_stamp_test.go:121: 2025-10-08 signals inputs.json rules = &{Edition:bogus SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition:20, MSG rules_stamp_test.go:121: 2025-10-09 fills inputs.json rules = &{Edition:bogus SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition:2026, MSG rules_stamp_test.go:121: 2025-10-09 signals inputs.json rules = &{Edition:bogus SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition:20, MSG rules_stamp_test.go:121: 2025-10-10 fills inputs.json rules = &{Edition:bogus SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition:2026
+S03 CAUGHT | 판 글자만(sha 빈 값) | state.go | 잡은 시험: TestCLIVerifyAndReport, TestL1VerifyRecomputes, TestR1PinRunStampErrorStopsBeforeClients, TestR1PinRunStampErrorStopsBeforeClients/KR_fills, TestR1PinRunStampErrorStopsBeforeClients/US, TestR1cRulesCheckStopsEveryCommand, TestR1cRulesCheckStopsEveryCommand/run, TestR1cRulesCheckStopsEveryCommand/verify_report_rules-dump, TestR1iChainBackfillsDayWithoutIndexBar, TestR1iChainCapBeforeRunMissingDays, TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iChainHoleIsIndexBarMissingOnRun/control:_bar_present, TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no, TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes, TestR1iChainHoleIsIndexBarMissingOnRun/hole_only_in_the_last_stage's_list, TestR1iChainListAndCalls, TestR1iChainListAndCalls/multi-day_state, TestR1iChainRegimeBarStaleNowFires, TestR1iDiffListCap, TestR1iDrawKeepsReadErrors, TestR1iMarketsNotMixed, TestR1iRecomputeFailureEdition, TestR1iReportCleanEqualsHelper, TestR1iReportEmptyState, TestR1iReportNoRereadAfterVerify, TestR1iReportRefusesTamperedState, TestR1iReportWriteFailureIsFailure, TestR1iRunAndVerifyChangeNothing, TestR1iRunEmptyStatePasses, TestR1iRunRefusesBeforeOpening, TestR1iRunWritesFromVerifiedLedger, TestR1iVerifyReasonsAndList, TestR1jWindowChainSkipsW0, TestR1jWindowEndQuestion, TestR1jWindowEndQuestion/no_answer, TestR1jWindowEndQuestion/unasked, TestR1jWindowFillInStagesKeepStoredX, TestR1jWindowFirstRunWalksToTheWindowEnd, TestR1jWindowGapsCloseWithoutCalls, TestR1jWindowMarketsAreSeparate, TestR1jWindowMarketsAreSeparate/silent_KR, TestR1jWindowMarketsAreSeparate/silent_US, TestR1jWindowStopsAndResumes, TestR1jWindowStopsOnBrokenSession, TestR1jWindowTimeLimit, TestR1jWindowUSWalksInTheSignalsStage, TestReportCarriesUniverseBasisAndLateFetchCount, TestReportGoldenAndDeterministic, TestReportHeadComesFirst, TestReportRefusesUnreadableUniverseFetchTime, TestRulesStampErrorWritesNothing, TestRulesStampRunStdout, TestRulesStampRunStdout/KR_fills, TestRulesStampRunStdout/US, TestRulesStampWrittenByRun, TestRunCallCapAsksToRaiseMaxCalls, TestRunCommandEndToEnd, TestRunCommandRefusals, TestRunDisclosureArgs, TestRunDisclosureCapAndTransientResume, TestRunHandsSupplierTheLedgerItJustComputed, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsOpensNoDisclosureSession, TestRunKRLaneAEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunKRLateSignalsIsBackfill, TestRunKRLimitWritesDeferredStage, TestRunKRSignalsFloorIs2000KST, TestRunPrintsHTTPAttempts, TestRunRefusesRewriteBeforeOpening, TestRunRefusesStageOnTransientFailure, TestRunRefusesWithoutDisclosureAssembler, TestRunSignalsAuthFailureMakesNoDisclosureCall, TestRunSkipsDisclosureWhenOfficialAlreadyFailed, TestRunStdoutListsEverySymbolPerStage, TestRunStdoutListsEverySymbolPerStage/backfill, TestRunStdoutListsEverySymbolPerStage/limit, TestRunUSForm4OnOffIdentical, TestRunUSFutureCalendarFailureMakesNoEDGARCall, TestRunUSFutureCalendarFailureMakesNoEDGARCall/Service_Unavailable, TestRunUSFutureCalendarFailureMakesNoEDGARCall/Unauthorized, TestRunUSLaneAReachesGapRule, TestRunUSReportHeadHasEarningsReasonLine, TestRunUSResumesNextDayAfterFillsOnlyDay, TestRunUSResumesSignalsAfterFillsOnly, TestRunUSSkippedDayIsBackfillPerStage, TestStateCrashResidueIgnored, TestStateGapFillElevenRefused, TestStateGapFillUpToTen, TestStateRejectsMalformedTree, TestStateRejectsSymlinkedTree, TestStateRerunSameDayRefused, TestStateRunRefusesBadArgsAndInputs, TestStateSignalsNeedFills, TestStateUnconfirmedDayNotWritten, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseRecordsFetchTime, TestVerifyCatchesTamper, TestVerifyCleanStatePasses, MSG rules_stamp_test.go:106: a233: KR 2025-10-08 fills rules sha256 has 0 chars, want 64, MSG rules_stamp_test.go:322: a233: KR 2025-10-08 fills rules sha256 has 0 chars, want 64, MSG rules_stamp_test.go:361: rc 1 err "a233-lane-paper-compare: a233: KR 2025-10-27 fills rules sha256 has 0 chars, want 64 (HTTP attempts 147)\n", MSG rules_stamp_test.go:361: rc 1 err "a233-lane-paper-compare: a233: US 2025-10-27 fills rules sha256 has 0 chars, want 64 (HTTP attempts 5) (disclosure HTTP attempts 0)\n"
+S04 CAUGHT | 판 글자 + 고정 sha | state.go | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRecomputeFailureEdition/malformed_stamp_(run), TestR1iRecomputeFailureEdition/other_edition_(run), TestR1iRecomputeFailureEdition/same_edition_(run), TestR1iRunAndVerifyChangeNothing, TestR1iRunRefusesBeforeOpening, TestR1iRunRefusesBeforeOpening/accounts_(row_1), TestR1iRunRefusesBeforeOpening/inputs_(row_2), TestR1iRunRefusesBeforeOpening/other_edition,_bytes_differ_(row_4), TestR1iRunRefusesBeforeOpening/other_market_US_(row_5), TestR1iRunRefusesBeforeOpening/same_edition,_bytes_differ_is_not_other_edition_(row_4_contrast), TestR1iRunRefusesBeforeOpening/signals_(row_1), TestReportGoldenAndDeterministic, TestRulesStampRunStdout, TestRulesStampRunStdout/KR_fills, TestRulesStampRunStdout/US, TestRulesStampWrittenByRun, MSG rules_stamp_test.go:121: 2025-10-08 fills inputs.json rules = &{Edition:2026-12-20 SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition, MSG rules_stamp_test.go:121: 2025-10-08 signals inputs.json rules = &{Edition:2026-12-20 SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Editi, MSG rules_stamp_test.go:121: 2025-10-09 fills inputs.json rules = &{Edition:2026-12-20 SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition, MSG rules_stamp_test.go:121: 2025-10-09 signals inputs.json rules = &{Edition:2026-12-20 SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Editi
+S05 CAUGHT | sha 를 판 글자 바이트에서 계산 | rules_stamp.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileReadByTestsOnly, TestRulesStampMatchesMirrorFile, MSG rules_dump_test.go:710: rules_stamp.go 의 덤프 이름 쓰임 map[rulesMirror:1 rulesMirrorEdition:2], want rulesMirror 1 · rulesMirrorEdition 1, MSG rules_stamp_test.go:144: stamp sha256 79484db0dd2c69bf236c935c429bc0b38633b8c02821b1108c92c6c3a8502d44, file sha256 f280bc9d4fb2dc3e839e47df18219b421d3367f1a8818887f91777
+S06 NOT_APPLIED | Run 이 판 오류를 삼킴 | state.go | 잡은 시험: S06 matches 0 places in state.go: '\tstamp, err := stageRulesStamp()\n\tif err != nil {\n\t\treturn e'
+S07 CAUGHT | omitempty 제거 | state.go | 잡은 시험: TestR1mInputsHashIgnoresStamp, TestRulesStampOmittedWhenAbsent, MSG rules_stamp_test.go:156: no-stamp input encodes a rules key: {"stage":"signals","day":{"market":"KR","date":"2027-01-04","trading_days":null,"index_daily":null,"daily":nu
+S08 CAUGHT | runCommand 가 판 오류를 삼킴(Run 이 먼저 같은 오류로 멈춤 — 동등 예상) | run_cmd.go | 잡은 시험: TestR1PinRunStampErrorStopsBeforeClients, TestR1PinRunStampErrorStopsBeforeClients/KR_fills, TestR1PinRunStampErrorStopsBeforeClients/US
+C01 CAUGHT | nil(옛 기록) 통과 가드 제거 | rules_stamp.go | 잡은 시험: TestV2ReportPhrases, PANIC panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+C02 CAUGHT | 빈 판 글자 가드 제거 | rules_stamp.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/empty_edition_KR, TestR1PinReportRefusesBadStampEitherMarket/empty_edition_US, TestR1PinStampShapeFillsStage, TestR1PinStampShapeUSStages, TestRulesStampShapeRefused, MSG rules_stamp_test.go:244: empty edition: err <nil>, want "rules edition is empty"
+DISK after-10 gocache=329.3 tmp=177.3 root=329.3
+C03 CAUGHT | 판 글자 길이 가드 제거 | rules_stamp.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/33-byte_edition_KR, TestR1PinReportRefusesBadStampEitherMarket/33-byte_edition_US, TestR1PinStampShapeFillsStage, TestR1PinStampShapeUSStages, TestRulesStampShapeRefused, MSG rules_stamp_test.go:244: 33-byte edition: err <nil>, want "rules edition has 33 bytes, max 32"
+C04 CAUGHT | 판 글자 글자 가드 제거 | rules_stamp.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/forbidden_char_KR, TestR1PinReportRefusesBadStampEitherMarket/forbidden_char_US, TestR1PinStampShapeFillsStage, TestR1PinStampShapeUSStages, TestRulesStampInjectionRefused, TestRulesStampShapeRefused, MSG rules_stamp_test.go:244: newline in edition: err <nil>, want "rules edition must be 0-9A-Za-z.- only", MSG rules_stamp_test.go:244: space in edition: err <nil>, want "rules edition must be 0-9A-Za-z.- only", MSG rules_stamp_test.go:397: Verify err %!q(<nil>), want the shape refusal without the edition text, MSG rules_stamp_test.go:401: Report = "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n규칙 판 — 기록: 2026-01-01 (sha
+C05 CAUGHT | sha 길이 가드 제거 | rules_stamp.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/sha_63_chars_KR, TestR1PinReportRefusesBadStampEitherMarket/sha_63_chars_US, TestR1PinStampShapeFillsStage, TestR1PinStampShapeUSStages, TestRulesStampShapeRefused, MSG rules_stamp_test.go:244: 63 chars: err <nil>, want "rules sha256 has 63 chars, want 64", MSG rules_stamp_test.go:244: 65 chars: err <nil>, want "rules sha256 has 65 chars, want 64"
+C06 CAUGHT | sha 16진 가드 제거 | rules_stamp.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/upper-case_hex_KR, TestR1PinReportRefusesBadStampEitherMarket/upper-case_hex_US, TestR1PinStampShapeFillsStage, TestR1PinStampShapeUSStages, TestRulesStampShapeRefused, MSG rules_stamp_test.go:244: upper case: err <nil>, want "rules sha256 must be lowercase hex", MSG rules_stamp_test.go:244: not hex: err <nil>, want "rules sha256 must be lowercase hex"
+C07 CAUGHT | checkStageInput 이 판 모양을 안 봄 | state.go | 잡은 시험: TestR1PinStampShapeFillsStage, TestR1PinStampShapeUSStages, TestR1iRecomputeFailureEdition, TestR1iRecomputeFailureEdition/malformed_stamp_(run), TestRulesStampInjectionRefused, TestRulesStampShapeRefused, MSG rules_stamp_test.go:244: empty edition: err <nil>, want "rules edition is empty", MSG rules_stamp_test.go:244: 33-byte edition: err <nil>, want "rules edition has 33 bytes, max 32", MSG rules_stamp_test.go:244: newline in edition: err <nil>, want "rules edition must be 0-9A-Za-z.- only", MSG rules_stamp_test.go:244: space in edition: err <nil>, want "rules edition must be 0-9A-Za-z.- only"
+C08 CAUGHT | 판 글자 상한 32 → 33 | rules_stamp.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/33-byte_edition_KR, TestR1PinReportRefusesBadStampEitherMarket/33-byte_edition_US, TestR1PinStampShapeFillsStage, TestR1PinStampShapeUSStages, TestRulesStampShapeRefused, MSG rules_stamp_test.go:244: 33-byte edition: err <nil>, want "rules edition has 33 bytes, max 32"
+P01 CAUGHT | 리포트 판 줄 삭제 | report.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestReportGoldenAndDeterministic, TestRulesStampReportLine, TestRulesStampReportLine/all_current, TestRulesStampReportLine/mixed, TestRulesStampReportLine/no_stamp, TestRulesStampReportLine/one_old_stamp, TestRulesStampReportLine/one_stamp_and_no_stamp, TestRulesStampReportLine/two_stamps, TestV5dOldLedgerReportUnchanged, MSG rules_stamp_test.go:210: report head "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n", want title · rules l, MSG rules_stamp_test.go:210: report head "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n", want title · rules l, MSG rules_stamp_test.go:210: report head "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n", want title · rules l, MSG rules_stamp_test.go:210: report head "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n", want title · rules l
+P02 CAUGHT | 판별 수를 한 묶음으로 뭉침 | rules_stamp.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestReportGoldenAndDeterministic, TestRulesStampReportLine, TestRulesStampReportLine/all_current, TestRulesStampReportLine/mixed, TestRulesStampReportLine/one_old_stamp, TestRulesStampReportLine/one_stamp_and_no_stamp, TestRulesStampReportLine/two_stamps, MSG rules_stamp_test.go:211: rules line, MSG rules_stamp_test.go:211: rules line, MSG rules_stamp_test.go:211: rules line, MSG rules_stamp_test.go:211: rules line
+P03 CAUGHT | 섞임 조건 > 1 → ≥ 1 | rules_stamp.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestReportGoldenAndDeterministic, TestRulesStampReportLine, TestRulesStampReportLine/all_current, TestRulesStampReportLine/no_stamp, TestRulesStampReportLine/one_old_stamp, TestV5dOldLedgerReportUnchanged, MSG rules_stamp_test.go:211: rules line, MSG rules_stamp_test.go:211: rules line, MSG rules_stamp_test.go:211: rules line
+P04 CAUGHT | 섞임 조건 > 1 → > 2 | rules_stamp.go | 잡은 시험: TestRulesStampReportLine, TestRulesStampReportLine/one_stamp_and_no_stamp, TestRulesStampReportLine/two_stamps, MSG rules_stamp_test.go:211: rules line, MSG rules_stamp_test.go:211: rules line
+DISK after-20 gocache=328.9 tmp=177.3 root=328.9
+P05 CAUGHT | 섞임에서 판 없는 묶음을 안 셈 | rules_stamp.go | 잡은 시험: TestRulesStampReportLine, TestRulesStampReportLine/one_stamp_and_no_stamp, MSG rules_stamp_test.go:211: rules line
+P06 CAUGHT | 판 없는 단계를 안 셈 | rules_stamp.go | 잡은 시험: TestRulesStampReportLine, TestRulesStampReportLine/mixed, TestRulesStampReportLine/no_stamp, TestRulesStampReportLine/one_stamp_and_no_stamp, TestV5dOldLedgerReportUnchanged, MSG rules_stamp_test.go:211: rules line, MSG rules_stamp_test.go:211: rules line, MSG rules_stamp_test.go:211: rules line
+P07 CAUGHT | 같은 판 글자에서 sha 정렬 뒤집기 | rules_stamp.go | 잡은 시험: TestRulesStampReportLine, TestRulesStampReportLine/mixed, TestRulesStampReportLine/two_stamps, MSG rules_stamp_test.go:211: rules line, MSG rules_stamp_test.go:211: rules line
+P08 CAUGHT | 판 글자 정렬 뒤집기 | rules_stamp.go | 잡은 시험: TestRulesStampReportLine, TestRulesStampReportLine/mixed, MSG rules_stamp_test.go:211: rules line
+P09 CAUGHT | 판 기록 없음 조각 삭제 | rules_stamp.go | 잡은 시험: TestRulesStampReportLine, TestRulesStampReportLine/mixed, TestRulesStampReportLine/no_stamp, TestRulesStampReportLine/one_stamp_and_no_stamp, TestV5dOldLedgerReportUnchanged, MSG rules_stamp_test.go:211: rules line, MSG rules_stamp_test.go:211: rules line, MSG rules_stamp_test.go:211: rules line
+V01 NOT_APPLIED | verify 덧붙임 삭제(바이트 다름) | verify.go | 잡은 시험: V01 matches 0 places in verify.go: 'firstDiff(i, got[i], stored[i]), rulesStampNote(stored[0]))'
+V02 NOT_APPLIED | verify 덧붙임 삭제(다시 계산 실패) | verify.go | 잡은 시험: V02 matches 0 places in verify.go: 'err, rulesStampNote(stored[0]))'
+V03 CAUGHT | 판이 없는데 덧붙임 | rules_stamp.go | 잡은 시험: TestRulesStampVerifyNote, TestRulesStampVerifyNote/bytes_differ_·_no_stamp, TestRulesStampVerifyNote/recompute_fails_·_no_stamp, MSG rules_stamp_test.go:274: note present true, want false: verify: state_mismatch: KR 2025-10-09 signals/accounts.json 이 다시 계산한 값과 다름 — 처음 갈린 곳: 직렬화 바이트 — 이 단계에 찍힌 규칙 판 없음, MSG rules_stamp_test.go:274: note present true, want false: verify: state_unreadable: KR 2025-10-09 signals: 다시 계산 실패: a233: stage input is KR 2025-10-09 fills, want KR 2025-
+O01 CAUGHT | stdout 판 줄 삭제 | run_cmd.go | 잡은 시험: TestRulesStampRunStdout, TestRulesStampRunStdout/KR_fills, TestRulesStampRunStdout/US, MSG rules_stamp_test.go:364: stdout "run: KR 2025-10-27 fills 씀\nrun: 창 확인 KR — 걸음 141 · 확인한 가장 이른 날 2025-04-11 · 창의 가장 오래된 봉 2025-04-11 · 창 200봉 가운데 200번째 봉까지 · 구멍 0 · 창 끝 물, MSG rules_stamp_test.go:364: stdout "run: US 2025-10-27 fills 씀\nrun: US 2025-10-27 signals 씀\nrun: 창 확인 US — 걸음 141 · 확인한 가장 이른 날 2025-04-11 · 창의 가장 오래된 봉 2025-04-11 · 창 200
+O02 CAUGHT | 판 줄을 단계 줄 뒤로 | run_cmd.go | 잡은 시험: TestRulesStampRunStdout, TestRulesStampRunStdout/KR_fills, TestRulesStampRunStdout/US, MSG rules_stamp_test.go:364: stdout "run: KR 2025-10-27 fills 씀\nrun: 규칙 판 2026-12-20 (sha256 f280bc9d4fb2)\nrun: 창 확인 KR — 걸음 141 · 확인한 가장 이른 날 2025-04-11 · 창의 가장 오래된 봉 2025, MSG rules_stamp_test.go:364: stdout "run: US 2025-10-27 fills 씀\nrun: 규칙 판 2026-12-20 (sha256 f280bc9d4fb2)\nrun: US 2025-10-27 signals 씀\nrun: 창 확인 US — 걸음 141 · 확인한 가장 이른 날
+DISK after-30 gocache=328.6 tmp=177.3 root=328.6
+O03 CAUGHT | 판 줄을 단계마다 | run_cmd.go | 잡은 시험: TestRulesStampRunStdout, TestRulesStampRunStdout/US, MSG rules_stamp_test.go:364: stdout "run: 규칙 판 2026-12-20 (sha256 f280bc9d4fb2)\nrun: US 2025-10-27 fills 씀\nrun: 규칙 판 2026-12-20 (sha256 f280bc9d4fb2)\nrun: US 2025-10-27 si
+O04 CAUGHT | stdout 판이 쓴 판과 다름 | run_cmd.go | 잡은 시험: TestRulesStampRunStdout, TestRulesStampRunStdout/KR_fills, TestRulesStampRunStdout/US, MSG rules_stamp_test.go:364: stdout "run: 규칙 판 2026-12-20 (sha256 000000000000)\nrun: KR 2025-10-27 fills 씀\nrun: 창 확인 KR — 걸음 141 · 확인한 가장 이른 날 2025-04-11 · 창의 가장 오래된 봉 2025, MSG rules_stamp_test.go:364: stdout "run: 규칙 판 2026-12-20 (sha256 000000000000)\nrun: US 2025-10-27 fills 씀\nrun: US 2025-10-27 signals 씀\nrun: 창 확인 US — 걸음 141 · 확인한 가장 이른 날
+R01 CAUGHT | 리포트가 판 모양을 안 봄(줄바꿈 판 글자가 리포트에 실림) | report.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/33-byte_edition_KR, TestR1PinReportRefusesBadStampEitherMarket/33-byte_edition_US, TestR1PinReportRefusesBadStampEitherMarket/empty_edition_KR, TestR1PinReportRefusesBadStampEitherMarket/empty_edition_US, TestR1PinReportRefusesBadStampEitherMarket/forbidden_char_KR, TestR1PinReportRefusesBadStampEitherMarket/forbidden_char_US, TestR1PinReportRefusesBadStampEitherMarket/sha_63_chars_KR, TestR1PinReportRefusesBadStampEitherMarket/sha_63_chars_US, TestR1PinReportRefusesBadStampEitherMarket/upper-case_hex_KR, TestR1PinReportRefusesBadStampEitherMarket/upper-case_hex_US, TestRulesStampInjectionRefused, MSG rules_stamp_test.go:401: Report = "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n규칙 판 — 기록: 2026-01-01 (sha
+R02 CAUGHT | verify 덧붙임이 모양 틀린 판을 옮겨 적음 | rules_stamp.go | 잡은 시험: TestRulesStampInjectionRefused, MSG rules_stamp_test.go:397: Verify err "verify: state_unreadable: KR 2025-10-09 signals: 다시 계산 실패: a233: KR 2025-10-09 signals rules edition must be 0-9A-Za-z.- only — 이 단계에
+R03 CAUGHT | 판을 만드는 이름을 Run · runCommand 밖에서 씀 | universe.go | 잡은 시험: TestRulesStampMadeOnlyByRunAndRunCommand, MSG rules_stamp_test.go:426: 판을 만드는 이름의 자리 map[rules_stamp.go:rulesStamp:2 rules_stamp.go:stageRulesStamp:1 run_cmd.go:stageRulesStamp:1 state.go:stageRulesStamp:1 universe.g
+L01 CAUGHT | label sha 앞 12 → 11 자 | rules_stamp.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestReportGoldenAndDeterministic, TestRulesStampReportLine, TestRulesStampReportLine/all_current, TestRulesStampReportLine/mixed, TestRulesStampReportLine/one_old_stamp, TestRulesStampReportLine/one_stamp_and_no_stamp, TestRulesStampReportLine/two_stamps, TestRulesStampRunStdout, TestRulesStampRunStdout/KR_fills, TestRulesStampRunStdout/US, TestRulesStampVerifyNote, TestRulesStampVerifyNote/bytes_differ_·_current_stamp, TestRulesStampVerifyNote/bytes_differ_·_old_stamp, TestRulesStampVerifyNote/recompute_fails_·_old_stamp, MSG rules_stamp_test.go:211: rules line, MSG rules_stamp_test.go:211: rules line, MSG rules_stamp_test.go:211: rules line, MSG rules_stamp_test.go:211: rules line
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1 unchanged
+합계 CAUGHT 33 · NOT_APPLIED 3
+DISK end gocache=328.3 tmp=177.3 root=328.3
+DISK min gocache=328.3 tmp=177.3 root=328.3
+WRAP results 36 · harness rc 0
+GOCACHE removed True
+rc 0
+
+===== 묶음 13 — 13-r1k_O01n.txt
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1k_mutation/mutate.py args O01n
+DISK start gocache=329.9 tmp=177.3 root=329.9
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T132607-563019 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T132607-563019)
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1
+CONTROL (무변이) SURVIVED []
+O01n CAUGHT | 판 만들기를 공식 클라이언트 · 공시 세션을 연 뒤로 옮김(r1p3 O01 의 컴파일되는 새 꼴) | need TestR1PinRunStampErrorStopsBeforeClients | 잡은 시험: TestR1PinRunStampErrorStopsBeforeClients, TestR1PinRunStampErrorStopsBeforeClients/KR_fills, TestR1PinRunStampErrorStopsBeforeClients/US, TestR1iRunRefusesBeforeOpening, TestR1iRunRefusesBeforeOpening/accounts_(row_1), TestR1iRunRefusesBeforeOpening/inputs_(row_2), TestR1iRunRefusesBeforeOpening/old_record_without_stamp,_bytes_differ_(row_4), TestR1iRunRefusesBeforeOpening/other_edition,_bytes_differ_(row_4), TestR1iRunRefusesBeforeOpening/other_market_US_(row_5), TestR1iRunRefusesBeforeOpening/same_edition,_bytes_differ_is_not_other_edition_(row_4_contrast), TestR1iRunRefusesBeforeOpening/signals_(row_1)
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1 unchanged
+합계 CAUGHT 1
+DISK end gocache=329.6 tmp=177.3 root=329.6
+DISK min gocache=329.6 tmp=177.3 root=329.6
+WRAP results 1 · harness rc 0
+GOCACHE removed True
+rc 0
+
+===== 묶음 14 — 14-r1_stamp.txt
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1_mutation/mutate.py args F01 F02 F03 F04 F05 F06 F07 W01 W02 G01 G02 G03 G04 G05 G06 G07 G08 G09 G10 G11 G12 G13 G14 G15
+DISK start gocache=329.9 tmp=177.3 root=329.9
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T133103-582503 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T133103-582503)
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1
+CONTROL (무변이) SURVIVED []
+F01 CAUGHT | 파일 값 한 글자 | rules/rules-2026-12-13.json | 잡은 시험: TestRulesPastEditionFilesKept
+F02 CAUGHT | 파일 키 이름 하나 | rules/rules-2026-12-13.json | 잡은 시험: TestRulesPastEditionFilesKept
+F03 CAUGHT | 파일 줄 하나 삭제 | rules/rules-2026-12-13.json | 잡은 시험: TestRulesPastEditionFilesKept
+F04 CAUGHT | 파일 끝 줄바꿈 삭제 | rules/rules-2026-12-13.json | 잡은 시험: TestRulesPastEditionFilesKept
+F05 CAUGHT | 파일 들여쓰기 한 칸(잎 같음) | rules/rules-2026-12-13.json | 잡은 시험: TestRulesPastEditionFilesKept
+F06 CAUGHT | 파일 삭제 → 「파일 없음」(건너뜀 아님) | rules/rules-2026-12-13.json | 잡은 시험: TestRulesPastEditionFilesKept
+W01 CAUGHT | 바이트 비교 → 길이 비교(+ F01 같은 파일 값) | rules_dump_test.go | 잡은 시험: TestRulesPastEditionFilesKept
+W02 CAUGHT | 잎 비교에서 atr 묶음 건너뜀(+ F01 같은 파일 값) | rules_dump_test.go | 잡은 시험: TestRulesPastEditionFilesKept
+G01 CAUGHT | 덤프에 글자→수 호출(같은 값) → 리터럴 0 시험 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestRulesDumpHasNoRuleLiterals, MSG rules_dump_test.go:315: /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1k/tools/a233-r1-mut-582553/rules_dump.go:217:40: 글자 리터럴 "0.0266667" 에 숫자 — 규칙 숫자는 기존 선언에서 조립함
+G02 CAUGHT | 덤프에 수 리터럴(같은 값) → 리터럴 0 시험 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestRulesDumpHasNoRuleLiterals, MSG rules_dump_test.go:320: /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1k/tools/a233-r1-mut-582553/rules_dump.go:204:15: 수 리터럴 14 — 값은 기존 선언에서 찍음
+DISK after-10 gocache=329.5 tmp=177.3 root=329.5
+G03 CAUGHT | 비시험 코드가 파일을 읽음(경로 글자) | run_cmd.go | 잡은 시험: TestRulesFileReadByTestsOnly
+G04 CAUGHT | 비시험 코드가 embed 로 파일을 실음 | state.go | 잡은 시험: TestOfflineFilesTouchNoClockNetworkOrClient, TestRulesFileReadByTestsOnly, MSG rules_dump_test.go:675: state.go imports embed — 거울 파일을 묶어 읽을 수 있음
+G05 CAUGHT | 덤프 이름을 cli 밖 코드가 씀 | report.go | 잡은 시험: TestRulesFileReadByTestsOnly
+G06 CAUGHT | rules-dump 갈래 끔(상태 루트로 흘러감) | cli.go | 잡은 시험: TestR1cRulesCheckStopsEveryCommand, TestR1cRulesCheckStopsEveryCommand/verify_report_rules-dump, TestRulesFileMatchesCode, MSG rules_dump_test.go:161: cli rules-dump rc 2 err "a233-lane-paper-compare: 모르는 명령 rules-dump\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n      , MSG rules_dump_test.go:174: 쓰기 실패 rc 2 err "a233-lane-paper-compare: 모르는 명령 rules-dump\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --m
+G07 CAUGHT | rules-dump 쓰기 실패를 성공으로 | cli.go | 잡은 시험: TestRulesFileMatchesCode, MSG rules_dump_test.go:174: 쓰기 실패 rc 0 err "a233-lane-paper-compare: rules-dump 쓰기 실패\n", want rc 1 · 오류 문구
+G08 CAUGHT | 유한 소수 가드 끔(1/3 을 반올림 숫자로) | rules_dump.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesNumRefusesInexact, TestRulesStampMatchesMirrorFile, MSG rules_dump_test.go:801: rulesDec(1/3) = "0", want "1/3", MSG rules_dump_test.go:806: 1/3 을 수로 인코딩: err <nil>, want 키 이름 「셋째」 가 든 오류
+G09 CAUGHT | 덤프가 다른 선언을 찍음(키 ↔ 선언 짝 어긋남) | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile, MSG laneB.sell_ladder.steps: 파일 7 · 코드 3
+G10 CAUGHT | 덤프 글자에 손 숫자 ATR14(같은 바이트) → 글자 속 숫자 0 시험 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestRulesDumpHasNoRuleLiterals, MSG rules_dump_test.go:315: /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1k/tools/a233-r1-mut-582553/rules_dump.go:149:17: 글자 리터럴 "없음 — ATR14 가 양수가 아니면 결측(" 에 숫자 — 규칙 숫자는
+G11 CAUGHT | 머리 「지금」 에 손 값(같은 바이트) → 지금 = now 필드 시험 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestRulesDumpHasNoRuleLiterals, MSG rules_dump_test.go:342: /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1k/tools/a233-r1-mut-582553/rules_dump.go:171:146: json.Number 에 리터럴 — 손으로 적은 수, MSG rules_dump_test.go:315: /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1k/tools/a233-r1-mut-582553/rules_dump.go:171:158: 글자 리터럴 "0.5" 에 숫자 — 규칙 숫자는 기존 선언에서 조립함
+G12 CAUGHT | 다른 파일에 거울 전용 값 + 덤프가 그것을 찍음(같은 바이트) → 덤프 이름 쓰임 시험 | regime.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestRulesDumpNamesReachCode
+DISK after-20 gocache=329.1 tmp=177.3 root=329.1
+G13 CAUGHT | 비시험 코드에 거울 전용 키 글자 → 읽는 코드 0 시험 | report.go | 잡은 시험: TestRulesFileReadByTestsOnly, MSG rules_dump_test.go:686: /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1k/tools/a233-r1-mut-582553/report.go:55:9: 비시험 코드에 거울 전용 키 이름 "cap_excess_alert"("cap_excess_ale
+G14 CAUGHT | 단위원으로 수 조립(같은 바이트) → rulesUnity 참조 하나 시험 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestRulesDumpHasNoRuleLiterals, MSG rules_dump_test.go:350: 단위원 rulesUnity: 리터럴 1 이 1 번 · 참조 3 번 — 예외는 정확히 하나씩(1 − legDiscount 한 곳)
+G15 CAUGHT | 없는 필드 태그 → 빈 store_field 대신 멈춤 | rules_dump.go | 잡은 시험: TestCLIVerifyAndReport, PANIC panic: a233: rules-dump: no field EntryAtr [recovered, repanicked]
+F07 CAUGHT | 파일 키 순서만 바꿈 → 키 순서 어긋남 이름 | rules/rules-2026-12-13.json | 잡은 시험: TestRulesPastEditionFilesKept
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1 unchanged
+합계 CAUGHT 24
+DISK end gocache=329.0 tmp=177.3 root=329.0
+DISK min gocache=329.0 tmp=177.3 root=329.0
+WRAP results 24 · harness rc 0
+GOCACHE removed True
+rc 0

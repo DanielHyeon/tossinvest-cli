@@ -1,0 +1,48 @@
+# a233 r1k — 「지금 판 / 옛 판」 자리 표(판 글자 · 거울 sha 가 박힌 자리)
+# 잰 트리: a92f4b0103b062faf55990bd98c11d629a39ca86(로트 ③ 커밋, 생산 · 시험 · 골든 · 문서 마지막 커밋). 잰 날 2026-12-20(마무리 로트).
+# 명령(도구 폴더 tools/a233-lane-paper-compare 에서):
+#   rg -n 'rulesMirrorEdition|"2026-12-(13|14|15|20)"|Edition: "|fakeStamp\(|codeStamp\(|r1iFakeStamp' --glob '*_test.go' .
+#   rg -n '2026-12-(13|14|15|20)|sha256 [0-9a-f]{12}' testdata/*.txt ; sed -n 2p testdata/a233-v5d-old-ledger-report-golden.txt
+#   rg -n '2026-12-1[3-5]|2026-12-20|d42dbbc5|f280bc9d' --glob '!rules/*' --glob '!*_test.go' --glob '!testdata/*' .
+#   rg -n '2026-12-(13|14|15|20)|d42dbbc5|f280bc9d|391b1e9a|cc5e15be' docs/a233-rules-editions.md
+#   git diff --stat 2f9927e29..a92f4b010 ; sha256sum rules/*.json
+# 가름: 「지금 판」 = 판을 올리면 따라가야 하는 자리 · 「옛 판」 = 지난 판 기록 또는 지어낸 판을 일부러 쓰는 자리(뜻이 바뀌면 안 됨).
+# 이 로트(시작 2f9927e29 → a92f4b010)가 고친 자리는 「처분」 칸이 「고침」 인 넷뿐: rules_dump.go:31 · r1f_editions_test.go:20 · lot1b 골든 2행 · docs 판 표 14행(+ 절차 문장).
+
+## 생산 코드
+| 자리 | 무엇 | 가름 | 처분 | 까닭 |
+|---|---|---|---|---|
+| rules_dump.go:31 `const rulesMirrorEdition = "2026-12-20"` | 판 글자가 선언된 유일한 자리 | 지금 판 | 고침(12-15 → 12-20) | 손으로 고치는 곳은 이 한 곳(브리프 할 일 2) |
+| rules/rules-2026-12-20.json | 새 거울 파일(rules-dump 출력 그대로, sha256 f280bc9d4fb2dc3e839e47df18219b421d3367f1a8818887f917777acc47e00d) | 지금 판 | 새로 만듦 | 12-15 파일과 다른 곳은 「판」 · 「version」 두 줄뿐(r1k-diff.txt) |
+| rules/rules-2026-12-13.json 391b1e9a… · 12-14 cc5e15be… · 12-15 d42dbbc5… | 지난 판 파일 | 옛 판 | 그대로(sha256 셋 다 브리프 값과 같음 — 위 sha256sum) | 지난 판 바이트 고정(r1f) |
+| 생산 .go 의 「2026-12-15」 그 밖(score.go:14 · run_cmd.go:52 · report.go:38 · 738 · 739 · 751 · rules_check.go:5 · report_cvbd.go:3 · account.go:454 · opendart.go:781 · minute.go:44 · assemble_laneb.go:285 · 301 · lanea.go:66 · 146 · rules_dump.go:247 · source_record.go:8) | 사람 회신 · 결정 날짜 주석 | 판 아님 | 그대로 | 판 글자가 아니라 달력 날짜 |
+
+## 시험
+| 자리 | 무엇 | 가름 | 처분 | 까닭 |
+|---|---|---|---|---|
+| r1f_editions_test.go:18 ~ 20 rulesPastEditions | 지난 판 → 파일 sha256 전문 | 옛 판(지난 판 파일 고정) | 고침 — 20행 「2026-12-15」 한 줄 더함 | 판을 올리면 바로 앞 판을 더함(r1f 절차) |
+| r1f_editions_test.go:27 · 28 · 31 | 지금 판이 표에 없음 · rules/ 에 지금 판 파일 | 지금 판(이름 rulesMirrorEdition 으로 따라감) | 그대로 | 값을 박지 않음 |
+| rules_dump_test.go:32 rulesFilePath | rules-<rulesMirrorEdition>.json | 지금 판(이름) | 그대로 | 값을 박지 않음 |
+| rules_dump_test.go:579 | 거울 「판」 · 「version」 = rulesMirrorEdition | 지금 판(이름) | 그대로 | 값을 박지 않음 |
+| rules_dump_test.go:695 · 709 · 710 | rules_stamp.go 의 rulesMirrorEdition 쓰임 수(AST census) | 값 아님 | 그대로 | 이름 쓰임만 셈 |
+| rules_stamp_test.go:135 · 136 | 도장 판 = rulesMirrorEdition | 지금 판(이름) | 그대로 | 값을 박지 않음 |
+| rules_stamp_test.go:25 codeStamp · 쓰는 자리 115 · 134 · 186 · 252 · 342 | 코드가 만든 지금 판 도장 | 지금 판(코드가 만듦) | 그대로 | 값을 박지 않음 |
+| rules_stamp_test.go:189 `late := fakeStamp(cur.Edition, "f")` | 지금 판 글자 · 다른 sha(섞임 표본) | 지금 판(이름) | 그대로 | 값을 박지 않음 |
+| r1_pin_test.go:29 · 30 | 거울 키 「판」 · 「version」 ↔ 선언 rulesMirrorEdition | 지금 판(이름) | 그대로 | 선언 이름만 적음 |
+| rules_stamp_test.go:230 · 231(「2026-12-13\n# x」 · 「2026 12 13」) · 232 ~ 235(「e」), r1_pin_test.go:770 ~ 774(「」 · 「2026_12_13」 · 「2026-12-13」) | 판 모양 검사 표본 | 옛 판 글자를 모양 표본으로 일부러 씀 | 그대로 | 모양(글자 · 길이 · sha)만 재는 표본 — 지금 판과 무관 |
+| fakeStamp("bogus" · "2026-01-01" · "2027-01-01" · "2027-02-02") — rules_stamp_test.go:101 · 158 · 187 · 188 · 226 · 253 · 381, r1_pin_test.go:795 · 803 · 864, r1_pin_us_test.go:18 · 36, r1m_hash_test.go:40 · 64 · 83 · 106 | 옛 도장 단계 · 판 섞임 · 해시 정의 · 모양 통과 표본 | 옛 판(지어낸 판) 일부러 | 그대로 | 지금 판이 아닌 판이어야 뜻이 섬 |
+| r1i_gate_test.go:17 r1iFakeStamp("2000-01-01") · 쓰는 자리 r1i_gate_test.go:198 · 230, r1i_chain_test.go:401 · 435 · 441, r1i_report_gate_test.go:965 · 978 | state_other_edition · 다른 판 같은 바이트 | 옛 판(지어낸 판) 일부러 — 지금 판은 cur(코드)로 견줌 | 그대로 | 「다른 판」 이어야 뜻이 섬 |
+| run_w2c_test.go:208 · run_w2b_test.go:142 · assemble_us_test.go:17 · 91 · 214 · official_review3_test.go:20 · 21 · 24 | 지어낸 달력 · 실적 날짜 | 판 아님 | 그대로 | 판 글자가 아니라 달력 날짜 |
+
+## 골든 · 문서
+| 자리 | 무엇 | 가름 | 처분 | 까닭 |
+|---|---|---|---|---|
+| testdata/a233-lot1b-report-golden.txt:2 | 「규칙 판 — 기록: 2026-12-20 (sha256 f280bc9d4fb2) 단계 12」(전: 2026-12-15 (sha256 d42dbbc5b572)) | 지금 판(실제 값을 박아 둠) | 다시 만듦(af1e7fefb — 이 한 줄만 바뀜) | 리포트가 지금 판 도장을 찍음 |
+| testdata/a233-v5d-old-ledger-report-golden.txt:2 | 「규칙 판 — 기록: 판 기록 없음 단계 4」 | 옛 기록(판 없는 원장) | 바이트 그대로(git diff 2f9927e29..a92f4b010 에 없음 — 앞 구현자 기록은 「다시 만듦 — 바이트 같음」, 다시 만든 것 자체는 이 로트가 재지 않음) | 판 없는 옛 원장이라 판을 올려도 같음 |
+| docs/a233-rules-editions.md:11 ~ 13 | 지난 판 세 줄(12-13 · 12-14 · 12-15, sha256 앞 12자) | 옛 판 | 그대로 | 지난 판 기록 |
+| docs/a233-rules-editions.md:14 | 「2026-12-20 | f280bc9d4fb2 | 거울 키 변화 없음 …」 | 지금 판 | 더함(a92f4b010) | 판 표 한 줄(브리프 할 일 5) |
+| docs/a233-rules-editions.md:16 · 17 | 「L1 이전 원장은 옛 판(2026-12-13 또는 판 기록 없음)」 · 「2026-12-14 판 코드부터」 | 옛 판(역사) | 그대로 | 지난 판에 대한 사실 |
+
+## 남는 것
+- 판 글자 「2026-12-20」 을 값으로 박아 둔 시험 소스는 0 — 지금 판은 모두 이름(rulesMirrorEdition) 또는 코드가 만든 도장(codeStamp)으로 따라감. 값으로 박은 곳은 lot1b 골든 한 줄뿐.
+- 지난 판 sha256 은 시험 표(64자, r1f_editions_test.go)와 docs 표(12자) 두 곳 — docs 를 대조하는 시험은 없음(review §66 과 같은 상태).

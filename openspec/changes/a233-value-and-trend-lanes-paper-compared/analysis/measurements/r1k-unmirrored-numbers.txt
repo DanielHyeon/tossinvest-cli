@@ -1,0 +1,35 @@
+# a233 r1k — 12-15 판 뒤 생산 코드에 새로 생긴 이름 있는 규칙 숫자 가운데 거울(rules/rules-2026-12-20.json)에 없는 것
+# 범위: git diff eca074403..a92f4b010 -- 'tools/a233-lane-paper-compare/*.go' ':!*_test.go'(12-15 판 커밋 → 이 로트 끝). 잰 날 2026-12-20(마무리 로트).
+# 명령:
+#   git diff -U0 eca074403..a92f4b010 -- 'tools/a233-lane-paper-compare/*.go' ':!*_test.go' \
+#     | grep -E '^\+(const |var |\t[A-Za-z_][A-Za-z0-9_]*(\s+[A-Za-z_\[\]\*\.]+)?\s+=[^=])' | grep -v ':='
+#   (더해진 선언 줄 전수 — 숫자 · 글자 둘 다 나옴, 아래에서 숫자인 것만 표로 가름)
+#   grep -n '<이름>' tools/a233-lane-paper-compare/*.go | grep -v _test.go   (쓰임 자리 · rules_dump.go 참조 여부)
+#   design.md 의 D10 136 · 137 · 138 절(결정 번호 확인)
+# 처분: 거울에 넣지 않음(새 거울 키 · 새 선언 0 — 브리프 r1k 할 일 6). 넣을지는 사람에게 묻는 항목.
+
+## 판정을 가르는 숫자(거울에 없음)
+| 선언 | 값 | 파일:줄(a92f4b010) | 쓰임 | 근거 결정 | 무엇을 가르나 |
+|---|---|---|---|---|---|
+| indexGapNormalMax | 2 | regime_index_guard.go:27 | regime_index_guard.go:42 gapDowngrade | D10 137 (나) | 200봉 창 안 지수 봉 구멍 수 k ≤ 2 면 정상 계산 |
+| indexGapDowngradeMax | 9 | regime_index_guard.go:28 | regime_index_guard.go:42 · regime.go:226 · report_r1j.go:48 | D10 137 (나) | k 3 ~ 9 면 체결 때 매수 상한 한 칸 아래, k ≥ 10 이면 그 시장 새 매수 0(index_gaps_over_limit) |
+| indexRecentGapLimit | 3 | regime_index_guard.go:29 | regime.go:228 | D10 138 (다) | 최근 20봉 구간 안 구멍 수 m ≥ 3 이면 k 와 무관하게 새 매수 0(index_recent_gaps_over_limit) |
+| gapCapLadder | "0.9" · "0.7" · "0.5" | regime_index_guard.go:45 | regime_index_guard.go:49 | D10 137 (마) | 구멍 하향의 상한 사다리(한 칸 = 90% → 70% → 50%). 값은 거울이 읽는 regimeCaps 와 같지만 별도 선언이고 거울은 이 이름을 읽지 않음 |
+| windowTimeLimit | 60 * time.Second | window_check.go:23 | window_check.go:167 | D10 136 (사) | 시장마다 run 한 번의 창 확인(창 끝 물음 + 걷기) 시간 상한 — 넘으면 더 부르지 않고 멈춤(「시간 상한」) |
+
+## 숫자지만 판정이 아닌 것(표 밖 — 참고)
+| 선언 | 값 | 파일:줄 | 무엇 |
+|---|---|---|---|
+| stateDiffMax | 20 | verify_gate.go:27 | 검증 불일치 목록의 줄 수 상한(넘으면 「외 N건」) — 오류 문구 표기 |
+| stateDiffValueMax | 120 | verify_gate.go:30 | 불일치 목록 한 칸의 글자 상한(넘으면 「…」) — 오류 문구 표기 |
+
+## 새 선언이 아니라 기존 선언의 새 쓰임
+- 최근 20봉 구간 = ma20Days · 창 200봉 = ma200Days — 둘 다 거울에 있음(rules_dump.go:344 · 345 → rules-2026-12-20.json:333 · 334 의 "regime" 묶음 ma20_days · ma200_days).
+- 달력 사슬 걸음 상한 = maxFillDays + 1(supply_official.go:183 · 184). maxFillDays 10(state.go:27)은 12-15 판 이전부터 있던 선언이고 거울에 없음(rules_dump.go 에 이름 없음).
+
+## 숫자가 아닌 새 선언(표 밖)
+- 새 사유 · 사건 글자: index_bar_missing · index_bar_malformed · index_window_unverified · index_gaps_over_limit · index_recent_gaps_over_limit · gap_cap_excess_held ·
+  trading_days_undecidable · state_unreadable · state_mismatch · state_other_edition · 창 끝 답(answered · no_answer · unasked) · 멈춘 까닭 글자 여섯 · absent 「(없음)」.
+  D10 130 「새 사유 글자는 거울 키로 넣지 않음」.
+- 위 다섯 · 둘 · maxFillDays 가운데 rules_dump.go 가 참조하는 이름은 0(grep -n 'maxFillDays\|indexGap\|indexRecent\|gapCapLadder\|windowTimeLimit' rules_dump.go 의 두 줄 244 · 245 는
+  12-15 판 이전부터 거울에 있는 indexGapHalveAt · indexGapBlockAt — 진입 갭 문턱, 위 표의 이름과 다름).
