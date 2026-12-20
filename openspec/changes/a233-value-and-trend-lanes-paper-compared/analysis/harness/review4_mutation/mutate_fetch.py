@@ -7,6 +7,8 @@
 F01 ~ F39 는 시험을 쓰기 전에 정한 목록이다(D10 148 「변이 목록」 — 문 14 · 재시도 9 · 체크포인트 6 · 입력 5 · 명령 5, 순서 그대로).
 한 항목이 여러 자리면 a · b … 로 나눴다. F40 부터는 구현 뒤에 더했다. 앵커는 모두 구현 뒤에 적었다.
 need 가 빈 항목은 어느 시험이 잡는지 미리 정하지 않은 것이다(판정이 「측정 — 잡힘」 으로 찍힌다).
+첫 판(eebf0dbd2, 85개)에서 14개가 살아남았다: F07 · F45a · F45b · F46 · F47 · F48 · F49 · F52 · F53 · F55b · F57 · F60 · F61 · F62.
+그 열넷은 시험을 더해 닫았고(F45 는 생산 코드도 고침) need 에 그 시험 이름을 적었다 — 재실행은 이 열넷만 id 로 준다.
 """
 import importlib.util
 import os
@@ -150,29 +152,31 @@ r4.M = [
     ("F42i", "tool", RUNF, "func fetchSafeName(s string) bool { return fetchNamePattern.MatchString(s) && s != \".\" && s != \"..\" }", "func fetchSafeName(s string) bool { return fetchNamePattern.MatchString(s) }", [], "이름 「.」 · 「..」 통과"),
     ("F43", "tool", RUNF, "\tif r.g.stop == \"\" && r.rec.tokenEnded() {\n", "\tif false && r.g.stop == \"\" && r.rec.tokenEnded() {\n", T_TOKEN, "토큰 없는 2xx 발급 뒤에 걸쇠를 안 검"),
     ("F44", "tool", RUNF, "newOfficialAdapter(r.r, fetchDailyCap).buildUniverse", "newOfficialAdapter(r.r, 0).buildUniverse", ["TestOfficialCallCapComesFromMaxCallsFlag"], "후보군 어댑터의 상한 인자를 바꿈"),
-    ("F45a", "tool", RUNF, "\tif u.Status != universeStatusOK || plan.check() != nil {\n", "\tif plan.check() != nil {\n", T_PLAN, "확인 불가 후보군으로 계획을 씀"),
-    ("F45b", "tool", RUNF, "\tif u.Status != universeStatusOK || plan.check() != nil {\n", "\tif u.Status != universeStatusOK {\n", [], "짠 계획을 검사하지 않고 씀"),
-    ("F46", "tool", RUNF, "; why != \"\" {\n\t\t// 지수 쪽끼리 어긋남", "; false && why != \"\" {\n\t\t// 지수 쪽끼리 어긋남", [], "지수 쪽이 어긋나도 종목을 받음"),
-    ("F47", "tool", RUNF, "\t\tcase len(bars) == 0:\n", "\t\tcase false && len(bars) == 0:\n", [], "기준일 앞 봉이 없는 종목을 실음"),
-    ("F48", "tool", RUNF, "\t\tcase \"start\":\n\t\t\tclear(failed)\n", "\t\tcase \"start\":\n", [], "앞 실행의 실패 사유를 씀"),
-    ("F49", "tool", RUNF, "\t\tif err = os.Remove(inputs); errors.Is(err, os.ErrNotExist) {\n", "\t\tif err = nil; errors.Is(err, os.ErrNotExist) {\n", [], "지수 미완인데 옛 입력을 남김"),
+    # F45a · F45b: 첫 판(eebf0dbd2)에서는 한 조건식 `u.Status != universeStatusOK || plan.check() != nil` 의 두 항이었고 둘 다 살아남았다
+    # (확인 불가 후보군은 종목이 늘 0 이라 계획 검사가 대신 막았고, 검사만 걸리는 입력은 시험에 없었다). 두 판정을 따로 세우고 fail 줄 사유로 갈랐다.
+    ("F45a", "tool", RUNF, "\tif u.Status != universeStatusOK {\n\t\t// 확인 불가 사유", "\tif false && u.Status != universeStatusOK {\n\t\t// 확인 불가 사유", T_PLAN, "확인 불가 후보군을 계획 검사에만 맡김"),
+    ("F45b", "tool", RUNF, "\tif plan.check() != nil {\n", "\tif false && plan.check() != nil {\n", T_PLAN, "짠 계획을 검사하지 않고 씀"),
+    ("F46", "tool", RUNF, "; why != \"\" {\n\t\t// 지수 쪽끼리 어긋남", "; false && why != \"\" {\n\t\t// 지수 쪽끼리 어긋남", ["TestFetchIndexConflictStops"], "지수 쪽이 어긋나도 종목을 받음"),
+    ("F47", "tool", RUNF, "\t\tcase len(bars) == 0:\n", "\t\tcase false && len(bars) == 0:\n", ["TestFetchNoBarsBeforeAsOf"], "기준일 앞 봉이 없는 종목을 실음"),
+    ("F48", "tool", RUNF, "\t\tcase \"start\":\n\t\t\tclear(failed)\n", "\t\tcase \"start\":\n", ["TestFetchMissingReasonIsThisRuns"], "앞 실행의 실패 사유를 씀"),
+    ("F49", "tool", RUNF, "\t\tif err = os.Remove(inputs); errors.Is(err, os.ErrNotExist) {\n", "\t\tif err = nil; errors.Is(err, os.ErrNotExist) {\n", ["TestFetchDropsInputsWithoutIndex"], "지수 미완인데 옛 입력을 남김"),
     ("F50a", "tool", GATE, *P_CANDLES, [], "종목 일봉 앞에서 간격을 안 지킴"),
     ("F50b", "tool", GATE, *P_INDEX, [], "지수 일봉 앞에서 간격을 안 지킴"),
     ("F50c", "tool", GATE, *P_LISTED, [], "종목 목록 앞에서 간격을 안 지킴"),
     ("F50d", "tool", GATE, *P_DETAILS, [], "종목 상세 앞에서 간격을 안 지킴"),
     ("F50e", "tool", GATE, *P_PRICES, [], "시세 앞에서 간격을 안 지킴"),
     ("F51", "tool", GATE, "\tif g.hold.After(until) {\n", "\tif false && g.hold.After(until) {\n", [], "막음 시각(Reset · 백오프)을 안 봄"),
-    ("F52", "tool", GATE, "\t\tg.day, g.used = day, 0 // ", "\t\tg.day = day // ", T_CAP, "KST 자정을 넘겨도 호출 수를 0 으로 안 돌림"),
-    ("F53", "tool", GATE, "\t\tif resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 200 && resp.StatusCode < 300 {\n", "\t\tif true {\n", [], "403 · 5xx 응답의 헤더로도 모드를 정함"),
+    ("F52", "tool", GATE, "\t\tg.day, g.used = day, 0 // ", "\t\tg.day = day // ", ["TestFetchGateCountsPerDay"], "KST 자정을 넘겨도 호출 수를 0 으로 안 돌림"),
+    ("F53", "tool", GATE, "\t\tif resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 200 && resp.StatusCode < 300 {\n", "\t\tif true {\n", ["TestFetchModeIgnoresErrorResponses"], "403 · 5xx 응답의 헤더로도 모드를 정함"),
     ("F54", "tool", GATE, "\tif g.stop != \"\" {\n\t\treturn refuse(g.stop)\n\t}\n", "\tif false && g.stop != \"\" {\n\t\treturn refuse(g.stop)\n\t}\n", [], "걸쇠가 걸려도 보냄"),
     ("F55a", "tool", RUNF, "\t\t\t\tf.Unfinished++ // ", "\t\t\t\tf.Unfinished += 0 // ", [], "가운데서 끊긴 실행을 안 셈"),
-    ("F55b", "tool", RUNF, "\tif open {\n\t\tf.Unfinished++\n\t}\n", "\tif false && open {\n\t\tf.Unfinished++\n\t}\n", [], "마지막에 끊긴 실행을 안 셈"),
-    ("F57", "tool", RUNF, "\t\t\tcase f.Mode != fetchModeUnknown:\n", "\t\t\tdefault:\n", [], "요약이 미상 뒤에 앎으로 되돌아감"),
+    ("F55b", "tool", RUNF, "\tif open {\n\t\tf.Unfinished++\n\t}\n", "\tif false && open {\n\t\tf.Unfinished++\n\t}\n", ["TestFetchSummary"], "마지막에 끊긴 실행을 안 셈"),
+    ("F57", "tool", RUNF, "\t\t\tcase f.Mode != fetchModeUnknown:\n", "\t\t\tdefault:\n", ["TestFetchSummary"], "요약이 미상 뒤에 앎으로 되돌아감"),
     ("F58", "tool", RUNF, "\tif mode == \"\" || mode == r.mode && limit == r.limit {\n", "\tif mode == \"\" || mode == r.mode {\n", [], "더 작은 Limit 을 보고도 모드 줄을 안 적음"),
     ("F59", "tool", RUNF, "\tif pg.terminal {\n\t\treturn pg, time.Time{}, \"\"\n\t}\n", "", [], "이력 끝 쪽을 빈 쪽 오류로 봄"),
-    ("F60", "tool", RUNF, "\tif !prevAt.IsZero() && !next.Before(prevAt) {\n", "\tif false && !next.Before(prevAt) {\n", [], "커서가 앞으로 가지 않아도 받음"),
-    ("F61", "tool", RUNF, "\t\t\tlast[l.Page] = l // ", "\t\t\tif _, ok := last[l.Page]; !ok {\n\t\t\t\tlast[l.Page] = l\n\t\t\t} // ", [], "같은 쪽을 다시 받았을 때 옛 줄을 씀"),
-    ("F62", "tool", RUNF, "\t\t\tif !seen || code < 200 || code >= 300 {\n", "\t\t\tif false && (!seen || code < 200 || code >= 300) {\n", [], "본문을 못 본 성공을 받음"),
+    ("F60", "tool", RUNF, "\tif !prevAt.IsZero() && !next.Before(prevAt) {\n", "\tif false && !next.Before(prevAt) {\n", ["TestFetchCursorMustAdvance"], "커서가 앞으로 가지 않아도 받음"),
+    ("F61", "tool", RUNF, "\t\t\tlast[l.Page] = l // ", "\t\t\tif _, ok := last[l.Page]; !ok {\n\t\t\t\tlast[l.Page] = l\n\t\t\t} // ", ["TestFetchRefetchedPageUsesLatestLine"], "같은 쪽을 다시 받았을 때 옛 줄을 씀"),
+    ("F62", "tool", RUNF, "\t\t\tif !seen || code < 200 || code >= 300 {\n", "\t\t\tif false && (!seen || code < 200 || code >= 300) {\n", ["TestFetchPageNeedsObservedBody"], "본문을 못 본 성공을 받음"),
     # ── census: 문의 본문은 a166 배선 census 가 모양으로 고정함 ──
     ("F70", "census", GATE, "\tif g.used >= fetchDailyCap {\n", "\tif g.used > fetchDailyCap {\n", SHAPE, "문의 본문을 바꾸면 census 가 막음"),
     ("F71", "census-pass", GATE, "\t// 보내기 전에 적음 — ", "\t// 보내기 전에 적음 -- ", "", "주석만 바꾸면 census 통과(음성 대조)"),

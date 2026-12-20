@@ -37,8 +37,11 @@ const (
 	fetchStop403      = "stopped_403"      // 403 이 사다리 끝까지 이어짐
 	fetchStopErrors   = "stopped_errors"   // 연속 세 종목 실패
 	fetchStopIndex    = "stopped_index"    // 지수를 못 받음(또는 받은 지수 쪽이 서로 어긋남)
-	fetchStopUniverse = "stopped_universe" // 후보군이 확인 불가 — 계획을 쓰지 않음
+	fetchStopUniverse = "stopped_universe" // 후보군이 확인 불가이거나 계획으로 쓸 수 없음 — 계획을 쓰지 않음(까닭은 fail 줄의 사유)
 )
+
+// fetchReasonBadPlan 은 확인된 후보군이 계획 검사(fetchPlan.check)를 통과하지 못했을 때 fail 줄에 적는 사유임.
+const fetchReasonBadPlan = "bad_plan"
 
 // fetchPages 는 시장별로 받는 쪽 수임(한 쪽 200봉 — design D11 의 호출 추정 「KR 200 × 약 5쪽, US 500 × 약 4쪽」). 지수도 같은 쪽 수.
 var fetchPages = map[Market]int{MarketKR: 5, MarketUS: 4}
@@ -455,7 +458,8 @@ func (r *fetchRun) series(name, symbol string, index bool) (string, string, erro
 	return "", "", nil
 }
 
-// makePlan 은 후보군을 실시간과 같은 규칙(buildUniverse)으로 한 번 짜서 계획 파일을 씀. 후보군이 확인 불가면 쓰지 않음(다음 실행이 다시 짬).
+// makePlan 은 후보군을 실시간과 같은 규칙(buildUniverse)으로 한 번 짜서 계획 파일을 씀. 후보군이 확인 불가이거나 계획 검사를 통과하지 못하면
+// 쓰지 않고(다음 실행이 다시 짬) 까닭을 fail 줄(종목 칸 없음)로 남김.
 func (r *fetchRun) makePlan() (string, error) {
 	asOf := r.g.now().In(markets[r.m].loc).Format(time.DateOnly)
 	// 어댑터의 호출 상한은 쓰지 않음(하루 상한은 문이 봄) — 후보군은 많아야 십여 호출.
@@ -472,12 +476,17 @@ func (r *fetchRun) makePlan() (string, error) {
 	if r.g.stop != "" {
 		return r.g.stop, nil
 	}
+	if u.Status != universeStatusOK {
+		// 확인 불가 사유(어느 목록 · 어느 호출인지)를 원장에 남김 — 멈춤 사유 글자만으로는 다음 행동을 고를 수 없음.
+		return fetchStopUniverse, r.line(fetchLine{Kind: "fail", Reason: u.Reason})
+	}
 	plan := fetchPlan{Market: r.m, AsOf: asOf, Pages: fetchPages[r.m]}
 	for _, mem := range u.Members {
 		plan.Symbols = append(plan.Symbols, mem.Symbol)
 	}
-	if u.Status != universeStatusOK || plan.check() != nil {
-		return fetchStopUniverse, nil
+	if plan.check() != nil {
+		// 후보군은 확인됐지만 계획으로 쓸 수 없음(종목 0 · 폴더 이름이 될 수 없는 종목 코드) — 쓰면 다음 실행이 그 파일을 거절해 이 실행 id 가 막힘.
+		return fetchStopUniverse, r.line(fetchLine{Kind: "fail", Reason: fetchReasonBadPlan})
 	}
 	body, err := encodeJSON(plan)
 	if err == nil {

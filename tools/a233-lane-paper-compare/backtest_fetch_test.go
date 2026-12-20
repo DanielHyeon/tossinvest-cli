@@ -18,6 +18,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/JungHoonGhae/tossinvest-cli/internal/domain"
 	"github.com/JungHoonGhae/tossinvest-cli/internal/official"
 )
 
@@ -538,6 +539,32 @@ func TestFetchGateTokenFailureStops(t *testing.T) {
 			}
 		}
 	}
+	// 문만 따로 잼: 위 실행들에서는 고리의 tokenFailed 가 같은 걸쇠를 걸어 문 쪽 판정을 지워도 결과가 같음(변이 F07 이 살아남은 자리).
+	// 문은 고리가 불러 주지 않아도 닫혀야 하므로 — 새 호출 자리가 tokenFailed 를 빠뜨려도 — 전송 계층에서 직접 확인함.
+	for name, answer := range map[string]runRoundTrip{
+		"500": func(r *http.Request) (*http.Response, error) {
+			return &http.Response{StatusCode: http.StatusInternalServerError, Header: http.Header{}, Body: io.NopCloser(strings.NewReader("")), Request: r}, nil
+		},
+		"transport": func(*http.Request) (*http.Response, error) { return nil, errors.New("dial failed") },
+	} {
+		f, err := os.CreateTemp(t.TempDir(), "calls")
+		if err != nil {
+			t.Fatal(err)
+		}
+		sent := 0
+		g := &fetchGate{next: runRoundTrip(func(r *http.Request) (*http.Response, error) { sent++; return answer(r) }),
+			now: func() time.Time { return fetchClock }, calls: f, day: "2026-12-21", slow: 1}
+		post, _ := http.NewRequest(http.MethodPost, "http://fetch.test/oauth2/token", nil)
+		g.RoundTrip(post)
+		if g.stop != fetchStopToken {
+			t.Errorf("gate alone, token POST %s: stop %q, want %s", name, g.stop, fetchStopToken)
+		}
+		get, _ := http.NewRequest(http.MethodGet, "http://fetch.test/api/v1/candles", nil)
+		if _, err := g.RoundTrip(get); err == nil || sent != 1 {
+			t.Errorf("gate alone, after a failed token POST (%s): err %v requests sent %d, want refused and 1", name, err, sent)
+		}
+		f.Close()
+	}
 }
 
 // TestFetchReadLimits 는 한도 헤더 셋의 판정을 고정함: 셋 다 있고 정수이고 Limit ≥ 1 · Remaining ≥ 0 · Reset ≥ 0 일 때만 「앎」.
@@ -941,6 +968,30 @@ func TestFetchPlanFromUniverse(t *testing.T) {
 	if slices.ContainsFunc(w.log, func(l string) bool { return strings.HasPrefix(l, "KOSPI|") }) {
 		t.Errorf("candles requested without a plan: %v", w.log)
 	}
+	// 확인 불가의 까닭(어느 호출이 왜 실패했는지)이 fail 줄에 남음 — 계획 검사가 대신 막아 준 것이면 사유가 bad_plan 이 됨.
+	if fails := w.kinds("fail"); len(fails) != 1 || fails[0].Reason != "stock_details:official_server" || fails[0].Symbol != "" || w.stopReason() != fetchStopUniverse {
+		t.Errorf("unconfirmed universe: fail lines %+v stop %q, want one line carrying stock_details:official_server and %s", fails, w.stopReason(), fetchStopUniverse)
+	}
+	// 후보군은 확인됐지만 계획으로 쓸 수 없음: 종목 코드 ".." 는 후보군의 글자 검사를 통과하지만 폴더 이름이 될 수 없음.
+	// 계획을 쓰면 그 종목의 쪽이 실행 폴더 밖(fetch/../)에 저장되고, 다음 실행은 계획 파일을 거절해 이 실행 id 가 막힘.
+	w = newFetchWorld(t, MarketKR)
+	routes(w)
+	for path, orig := range w.routes {
+		w.routes[path] = func(q url.Values) string { return strings.ReplaceAll(orig(q), "SMALL", "..") }
+	}
+	rc, _, errOut = w.run()
+	if rc != 1 || w.stopReason() != fetchStopUniverse || !strings.Contains(errOut, "universe") {
+		t.Fatalf("unusable plan rc %d stop %q stderr %q, want 1 and %s", rc, w.stopReason(), errOut, fetchStopUniverse)
+	}
+	if fails := w.kinds("fail"); len(fails) != 1 || fails[0].Reason != fetchReasonBadPlan {
+		t.Errorf("unusable plan: fail lines %+v, want one line carrying %s", fails, fetchReasonBadPlan)
+	}
+	if _, err := os.Stat(filepath.Join(w.runDir(), "fetch", fetchPlanFile)); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("a plan that fails its own check was written: %v", err)
+	}
+	if slices.ContainsFunc(w.log, func(l string) bool { return strings.HasPrefix(l, "KOSPI|") }) || !slices.ContainsFunc(w.log, func(l string) bool { return strings.HasPrefix(l, "/api/v1/prices|") }) {
+		t.Errorf("unusable plan: requests %v, want the whole universe build and no candles", w.log)
+	}
 }
 
 // TestFetchCommandGuards 는 명령의 문지기를 고정함: 인자 오류는 사용법(2)이고 아무것도 보내지 않으며, 계획의 시장이 다르면 거절하고,
@@ -1080,6 +1131,233 @@ func TestFetchPlanRejectsBadPlans(t *testing.T) {
 		if rc, _, errOut := w.run(); rc != 1 || w.n != 0 || !strings.Contains(errOut, fetchPlanFile) {
 			t.Errorf("%s: rc %d requests %d stderr %q, want 1 · 0 · the plan file named", name, rc, w.n, errOut)
 		}
+	}
+}
+
+// TestFetchIndexConflictStops 는 받은 지수 쪽끼리 어긋나면(같은 날짜에 다른 값) 종목을 하나도 받지 않고 멈춤을 고정함 — 지수 없이는 아무것도 계산할 수 없는데
+// 종목 수백 개를 받으며 하루 상한을 태우지 않게. fail 줄에는 쪽 번호가 없음(쪽 하나의 실패가 아니라 쪽 사이의 어긋남 — runbook 이 이 차이로 다음 행동을 가름).
+func TestFetchIndexConflictStops(t *testing.T) {
+	w := newFetchWorld(t, MarketKR, "AAA")
+	w.series["KOSPI"].mode = "conflict"
+	rc, _, _ := w.run()
+	if rc != 1 || w.stopReason() != fetchStopIndex {
+		t.Fatalf("rc %d stop %q, want 1 and %s", rc, w.stopReason(), fetchStopIndex)
+	}
+	if want := []string{"KOSPI", "KOSPI", "KOSPI"}; w.n != 3 || slices.ContainsFunc(w.log, func(l string) bool { return strings.HasPrefix(l, "AAA|") }) {
+		t.Errorf("requests %v, want only the index pages %v", w.log, want)
+	}
+	fails := w.kinds("fail")
+	if len(fails) != 1 || fails[0].Symbol != fetchIndexDir || fails[0].Page != 0 || fails[0].Reason != officialReasonDuplicateConflict {
+		t.Errorf("fail lines %+v, want one %s line without a page carrying %s", fails, fetchIndexDir, officialReasonDuplicateConflict)
+	}
+	if _, ok := w.inputs(); ok {
+		t.Errorf("inputs.json written from index pages that disagree")
+	}
+}
+
+// TestFetchNoBarsBeforeAsOf 는 다 받았지만 기준일 앞의 봉이 없는 종목(갓 상장)을 입력에 싣지 않고 사유와 함께 빠진 목록에 둠을 고정함 —
+// 빈 봉 목록으로 실으면 계산 묶음이 「일봉 없음」 을 종목 결함으로 읽음.
+func TestFetchNoBarsBeforeAsOf(t *testing.T) {
+	w := newFetchWorld(t, MarketKR, "AAA", "NEW")
+	w.series["NEW"] = fetchBars(2, "2026-12-22") // 봉은 기준일(2026-12-21)과 그 다음 날뿐
+	if rc, _, errOut := w.run(); rc != 0 {
+		t.Fatalf("rc %d stderr %q", rc, errOut)
+	}
+	in, _ := w.inputs()
+	if _, has := in.Daily["NEW"]; has || len(in.Daily) != 1 {
+		t.Errorf("daily keys %d (NEW present %v), want AAA only", len(in.Daily), has)
+	}
+	if want := (BacktestMissing{Symbol: "NEW", From: "2025-09-29", To: "2026-12-20", Reason: officialReasonNoBarsAsOf}); len(in.Missing) != 1 || in.Missing[0] != want {
+		t.Errorf("missing %+v, want %+v", in.Missing, want)
+	}
+}
+
+// TestFetchMissingReasonIsThisRuns 는 빠진 목록의 사유가 이번 실행의 것임을 고정함: 앞 실행에서 서버 오류로 빠진 종목이 이번 실행에서는 멈춤 때문에 못 받았으면
+// 사유는 이번 멈춤 사유임(앞 실행의 fail 줄을 다시 쓰지 않음 — 사람이 옛 사유를 보고 엉뚱한 조치를 하지 않게).
+func TestFetchMissingReasonIsThisRuns(t *testing.T) {
+	w := newFetchWorld(t, MarketKR, "AAA", "BBB")
+	code := http.StatusInternalServerError
+	w.script = func(_ int, key string) (int, http.Header, error) {
+		if key == "AAA" {
+			return code, nil, nil
+		}
+		return 0, nil, nil
+	}
+	if rc, _, _ := w.run(); rc != 1 || w.stopReason() != fetchIncomplete {
+		t.Fatalf("first run rc %d stop %q, want 1 and %s", rc, w.stopReason(), fetchIncomplete)
+	}
+	if miss := w.missing(); len(miss) != 1 || miss[0].Symbol != "AAA" || miss[0].Reason != "official_server" {
+		t.Fatalf("first run missing %+v, want AAA official_server", miss)
+	}
+	code = http.StatusUnauthorized
+	if rc, _, _ := w.run(); rc != 1 || w.stopReason() != fetchStop401 {
+		t.Fatalf("second run rc %d stop %q, want 1 and %s", rc, w.stopReason(), fetchStop401)
+	}
+	if miss := w.missing(); len(miss) != 1 || miss[0].Symbol != "AAA" || miss[0].Reason != fetchStop401 {
+		t.Errorf("second run missing %+v, want AAA %s (this run's reason, not the earlier official_server)", miss, fetchStop401)
+	}
+}
+
+// TestFetchDropsInputsWithoutIndex 는 지수 체크포인트가 망가진 뒤 다시 받지 못하면 앞 실행이 만든 입력 파일을 지움을 고정함 —
+// 지금의 체크포인트로 만들 수 없는 입력이 남아 계산 묶음이 그것을 읽지 않게.
+func TestFetchDropsInputsWithoutIndex(t *testing.T) {
+	w := newFetchWorld(t, MarketKR, "AAA")
+	if rc, _, errOut := w.run(); rc != 0 {
+		t.Fatalf("rc %d stderr %q", rc, errOut)
+	}
+	if _, ok := w.inputs(); !ok {
+		t.Fatal("the complete run left no inputs.json")
+	}
+	if err := os.Remove(filepath.Join(w.runDir(), "fetch", fetchIndexDir, "2.json")); err != nil {
+		t.Fatal(err)
+	}
+	w.script = func(int, string) (int, http.Header, error) { return http.StatusInternalServerError, nil, nil }
+	if rc, _, _ := w.run(); rc != 1 || w.stopReason() != fetchStopIndex {
+		t.Fatalf("second run rc %d stop %q, want 1 and %s", rc, w.stopReason(), fetchStopIndex)
+	}
+	if _, ok := w.inputs(); ok {
+		t.Errorf("inputs.json from the earlier run survives although the index can no longer be rebuilt")
+	}
+}
+
+// TestFetchGateCountsPerDay 는 실행 도중 KST 자정을 넘기면 하루 호출 수를 0 부터 다시 셈을 고정함(상한은 하루 단위 — 전날 호출로 새 날을 막지 않음).
+func TestFetchGateCountsPerDay(t *testing.T) {
+	w := newFetchWorld(t, MarketKR, "AAA")
+	b, _ := json.Marshal(fetchCall{At: "2026-12-21T09:00:00+09:00", Market: "KR", RunID: "old", Endpoint: "official/candles"})
+	if err := os.WriteFile(filepath.Join(w.root, fetchCallsFile), []byte(strings.Repeat(string(b)+"\n", fetchDailyCap-1)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	w.clock = time.Date(2026, 12, 21, 23, 59, 59, 0, kst) // 첫 요청이 오늘의 1,500번째, 1초 쉰 다음 요청은 22일 00:00:00
+	if rc, _, errOut := w.run(); rc != 0 || w.n != 6 {
+		t.Fatalf("rc %d requests %d stderr %q, want 0 and all 6 pages (the cap restarts at midnight)", rc, w.n, errOut)
+	}
+	days := map[string]int{}
+	for _, c := range w.callLines()[fetchDailyCap-1:] {
+		at, err := time.Parse(time.RFC3339, c.At)
+		if err != nil {
+			t.Fatal(err)
+		}
+		days[at.In(kst).Format(time.DateOnly)]++
+	}
+	if days["2026-12-21"] != 1 || days["2026-12-22"] != 5 {
+		t.Errorf("this run's call lines by day %v, want 1 on the 21st and 5 on the 22nd", days)
+	}
+}
+
+// TestFetchModeIgnoresErrorResponses 는 한도 모드를 성공 응답과 429 의 헤더로만 정함을 고정함: 헤더 없는 403 은 한도를 알던 실행을 미상으로 바꾸지 않음
+// (오류 응답은 게이트웨이가 만들어 헤더가 빠질 수 있음 — 그것으로 「헤더 없음」 을 판정하지 않음. 헤더 없는 429 는 바꿈: TestFetchRetryLadder).
+func TestFetchModeIgnoresErrorResponses(t *testing.T) {
+	w := newFetchWorld(t, MarketKR, "AAA")
+	w.hdr = fetchLimitHeader("100", "99", "1")
+	w.script = func(n int, _ string) (int, http.Header, error) {
+		if n == 2 {
+			return http.StatusForbidden, http.Header{}, nil
+		}
+		return 0, nil, nil
+	}
+	if rc, _, errOut := w.run(); rc != 0 {
+		t.Fatalf("rc %d stderr %q", rc, errOut)
+	}
+	if modes := w.kinds("mode"); len(modes) != 1 || modes[0].Mode != fetchModeKnown || modes[0].Limit != 100 {
+		t.Errorf("mode lines %+v, want the one known line with limit 100", modes)
+	}
+	if in, _ := w.inputs(); in.Fetch == nil || in.Fetch.Mode != fetchModeKnown || in.Fetch.Backoffs != 1 {
+		t.Errorf("fetch summary %+v, want known with 1 backoff", in.Fetch)
+	}
+}
+
+// TestFetchSummary 는 진행 원장에서 요약을 세는 규칙을 직접 고정함: 한 번이라도 미상이면 끝까지 미상(뒤 실행이 앎이어도 — 표 머리가 느린 쪽을 말함),
+// 앎이면 본 가장 작은 Limit, 끝 줄 없는 실행은 가운데 것도 마지막 것도 셈.
+func TestFetchSummary(t *testing.T) {
+	got := fetchSummary([]fetchLine{
+		{Kind: "start"}, {Kind: "mode", Mode: fetchModeKnown, Limit: 10}, {Kind: "mode", Mode: fetchModeKnown, Limit: 5}, {Kind: "mode", Mode: fetchModeKnown, Limit: 8},
+		{Kind: "stop", ElapsedSeconds: 3, Calls: 4},
+	}, "2026-12-21")
+	if want := (BacktestFetch{AsOf: "2026-12-21", Mode: fetchModeKnown, Limit: 5, ElapsedSeconds: 3, Calls: 4}); *got != want {
+		t.Errorf("known run: %+v, want %+v", *got, want)
+	}
+	got = fetchSummary([]fetchLine{
+		{Kind: "start"}, {Kind: "mode", Mode: fetchModeUnknown}, {Kind: "backoff"}, // 끝 줄 없이 끊김
+		{Kind: "start"}, {Kind: "mode", Mode: fetchModeKnown, Limit: 5}, {Kind: "stop", ElapsedSeconds: 2, Calls: 1},
+		{Kind: "start"}, // 마지막 실행도 끝 줄이 없음
+	}, "2026-12-21")
+	if want := (BacktestFetch{AsOf: "2026-12-21", Mode: fetchModeUnknown, Backoffs: 1, ElapsedSeconds: 2, Calls: 1, Unfinished: 2}); *got != want {
+		t.Errorf("unknown then known: %+v, want %+v", *got, want)
+	}
+}
+
+// TestFetchCursorMustAdvance 는 받기의 커서 검사를 고정함: 응답의 nextBefore 가 요청한 커서보다 이르지 않으면(같은 자리를 다시 가리킴) 그 쪽을 저장하지 않고
+// 그 종목을 no_progress 로 건너뜀 — 받아들이면 남은 쪽 수만큼 같은 쪽을 다시 받음.
+func TestFetchCursorMustAdvance(t *testing.T) {
+	w := newFetchWorld(t, MarketKR, "AAA", "ECHO")
+	w.series["ECHO"].mode = "echo"
+	if rc, _, _ := w.run(); rc != 1 || w.stopReason() != fetchIncomplete {
+		t.Fatalf("rc %d stop %q, want 1 and %s", rc, w.stopReason(), fetchIncomplete)
+	}
+	asked := 0
+	for _, l := range w.log {
+		if strings.HasPrefix(l, "ECHO|") {
+			asked++
+		}
+	}
+	if asked != 2 {
+		t.Errorf("ECHO requested %d times, want 2 (the page whose cursor does not move ends the series)", asked)
+	}
+	if fails := w.kinds("fail"); len(fails) != 1 || fails[0].Symbol != "ECHO" || fails[0].Page != 2 || fails[0].Reason != officialReasonNoProgress {
+		t.Errorf("fail lines %+v, want ECHO page 2 %s", fails, officialReasonNoProgress)
+	}
+	if _, err := os.Stat(filepath.Join(w.runDir(), "fetch", "ECHO", "2.json")); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("the page whose cursor does not move was stored: %v", err)
+	}
+}
+
+// TestFetchRefetchedPageUsesLatestLine 은 같은 쪽을 다시 받았을 때 원장의 나중 줄을 씀을 고정함: 쪽 파일이 사라져 다시 받는 사이 서버 자료가 달라졌으면
+// 새 바이트의 SHA-256 은 옛 줄과 다름 — 옛 줄로 대조하면 방금 받은 쪽이 실행마다 「받지 않음」 이 되어 끝없이 다시 받음.
+func TestFetchRefetchedPageUsesLatestLine(t *testing.T) {
+	w := newFetchWorld(t, MarketKR, "AAA")
+	if rc, _, errOut := w.run(); rc != 0 {
+		t.Fatalf("rc %d stderr %q", rc, errOut)
+	}
+	p := filepath.Join(w.runDir(), "fetch", "AAA", "2.json")
+	if err := os.Remove(p); err != nil {
+		t.Fatal(err)
+	}
+	w.series["AAA"].bars[100].bar.Close = "123.45" // 2쪽(봉 50 ~ 249) 안의 봉 하나가 달라짐
+	w.log = nil
+	if rc, _, errOut := w.run(); rc != 0 || len(w.log) != 2 {
+		t.Fatalf("resume rc %d requests %v stderr %q, want 0 and AAA pages 2 · 3", rc, w.log, errOut)
+	}
+	raw, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	in, _ := w.inputs()
+	if len(in.Daily["AAA"]) != 448 {
+		t.Errorf("AAA bars %d after the refetch, want 448", len(in.Daily["AAA"]))
+	}
+	if !slices.ContainsFunc(in.Sources, func(s BacktestSource) bool { return s.Symbol == "AAA" && s.Page == 2 && s.SHA256 == fetchSum(raw) }) {
+		t.Errorf("sources %+v, want AAA page 2 with the hash of the bytes on disk", in.Sources)
+	}
+	w.log = nil
+	if rc, _, _ := w.run(); rc != 0 || len(w.log) != 0 {
+		t.Errorf("third run rc %d requests %v, want 0 and none (the refetched page is complete)", rc, w.log)
+	}
+}
+
+// fetchMuteReader 는 관측자를 부르지 않고 성공을 돌려주는 가짜 읽기임(본문을 보지 못한 성공).
+type fetchMuteReader struct{ officialReader }
+
+func (fetchMuteReader) Candles(context.Context, string, string, int, string, bool) (domain.Chart, error) {
+	return domain.Chart{}, nil
+}
+
+// TestFetchPageNeedsObservedBody 는 읽기가 오류 없이 돌아와도 응답 원문을 보지 못했으면 쪽으로 받지 않음을 고정함 — 체크포인트는 원문 바이트라
+// 원문이 없으면 저장할 것이 없음(빈 바이트를 저장하지 않음).
+func TestFetchPageNeedsObservedBody(t *testing.T) {
+	r := &fetchRun{ctx: context.Background(), g: &fetchGate{slow: 1}, r: fetchMuteReader{}}
+	body, why, stop, err := r.page("AAA", "AAA", false, 1, "")
+	if body != nil || why != officialReasonRawBodyMissing || stop != "" || err != nil {
+		t.Errorf("page without an observed body: body %q why %q stop %q err %v, want nothing · %s", body, why, stop, err, officialReasonRawBodyMissing)
 	}
 }
 
