@@ -55,10 +55,11 @@ BLOCK_CAP = (
 OPEN_DEFAULT = "\t\tc, err := openRecordedOfficial(configDir, rec, http.DefaultTransport.(*http.Transport).Clone())\n"
 BLOCKED = '\tif st, reason := a.blocked(); st != "" {'
 SKIP = '\tif st, reason := a.blocked(); st != "" && false {'
-MINUTE = "func (a *officialAdapter) minutePage(ctx context.Context, req officialMinuteRequest, before string) officialPage {\n"
+# 상한 검사 자리 넷의 앵커 — 검사 줄 바로 앞 줄까지 묶어 한 번만 맞게 함(첫 판에서 T04 · T06 · T07 은 함수 머리 줄 바로 뒤라고 잘못 적어 미적용이었음).
+MINUTE = "\t\t\treturn err\n\t\t})\n\t}\n"
 RAW = "func (a *officialAdapter) rawPage(ctx context.Context, count int, call func(context.Context) error) officialPage {\n"
-CAL = "func (a *officialAdapter) Calendar(ctx context.Context, country, date string) (officialCalendarResult, error) {\n"
-CALL = "func officialCall[T any](ctx context.Context, a *officialAdapter, call func(context.Context) (T, error)) (T, string, string, error) {\n"
+CAL = '\t\treturn officialCalendarResult{}, fmt.Errorf("a233: unknown market %q", country)\n\t}\n'
+CALL = "\tvar zero T\n"
 
 # (id, 종류, 파일, 옛, 새, 기대 문구 또는 need 시험 목록, 설명)
 M = [
@@ -162,7 +163,8 @@ def main():
         else:
             open(path, "wb").write(text.replace(old, new).encode())
             try:
-                brc, bout = sh(root, ["go", "build", PKG])
+                # 실행 파일을 워크트리 루트에 남기지 않음(-o /dev/null) — 남기면 다음 판의 「깨끗한 워크트리」 검사가 거절함
+                brc, bout = sh(root, ["go", "build", "-o", "/dev/null", PKG])
                 if brc != 0:
                     verdict, detail = "INVALID", "빌드 실패: " + bout.strip().splitlines()[-1][:160]
                 elif kind in ("census", "census-pass"):

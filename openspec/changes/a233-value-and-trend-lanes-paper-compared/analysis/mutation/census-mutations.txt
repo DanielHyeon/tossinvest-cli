@@ -1,0 +1,59 @@
+# census-mutations — a166 census 분류 · 함수 모양 고정 · 새 배선 시험의 Manager 변이 원문(2026-12-20, tasks 3.43 뒤 census 수리 — design D10 143, review §76)
+# 대상: 분리 워크트리(이름이 -census-mut 로 끝남) HEAD 446226969. 하네스 analysis/harness/census_mutation/mutate.py, 메모리 상한 systemd-run MemoryMax=6G · MemorySwapMax=0 · OOMPolicy=continue.
+# 판정 말: CAUGHT = 기대한 시험이 단언으로 실패 / 「측정 — 잡힘」 = 잡는 시험을 미리 정하지 않고 무엇이 잡는지 잰 변이 / INVALID = 변이 미적용(잡힌 것으로 세지 않음) / PASS(기대) = 음성 대조(census 가 통과해야 맞음).
+# 판 1(29개)에서 T04 · T06 · T07 이 INVALID — Manager 가 앵커를 잘못 적음(함수 머리 줄 바로 뒤에 검사 줄이 있다고 봤으나 사이에 다른 줄이 있음). 앵커를 검사 줄 바로 앞 줄로 고쳐 그 셋만 판 2 로 다시 돌림.
+# 판 2 첫 시도는 시작 전에 거절됨(rc 1) — 판 1 의 하네스가 `go build` 로 워크트리 루트에 실행 파일을 남겼음(Manager 하네스 결함). `-o /dev/null` 로 고치고 그 파일을 지운 뒤 다시 돌림. 거절된 시도의 출력도 아래에 그대로 둠.
+
+=================== 판 1(전체 29개)
+시작 2026-12-20 21:44:24 KST HEAD 4462269690618490a3bd5baacdceaf3a417ebd93 DISK 여유 329.3 GB
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+C01 | census | 엔진 기본 설정 디렉터리 거절 삭제 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/official.go||officialOpen
+C02 | census | 기본 디렉터리를 못 구하면 거절하던 것 삭제 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/official.go||officialOpen
+C03 | census | 토큰 캐시 파일 검사 삭제 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/official.go||officialOpen
+C04 | census | 환경변수 키 허용 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/official.go||officialOpen
+C05 | census | 빈 --config-dir 허용 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/official.go||officialOpen
+C06 | census | 같은 디렉터리 판정을 늘 거짓으로 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/official.go||officialSameDir
+C07 | census | 읽기 허용 목록에 경로 하나 추가 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go||officialEndpointName
+C08 | census | 허용 목록 밖 요청 거절 삭제 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+C09 | census | 허용 주소 밖 요청 거절 삭제 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+C10 | census | 어느 경로든 POST 허용 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+DISK 여유 329.3 GB
+C11 | census | 기준 주소가 없으면 허용 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|sameOrigin
+C12 | census | 기록 전송을 끼우지 않음 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/run_cmd.go||openRecordedOfficial
+C13 | census | 리다이렉트를 따라감 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/run_cmd.go||openRecordedOfficial
+C14 | census | 호출 상한 판정을 늘 거짓으로 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/official.go|officialAdapter|capped
+C15 | census | 상한에 닿아도 다음 호출을 막지 않음 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/official.go|officialAdapter|blocked
+C16 | census | HTTP 시도를 세지 않음 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/official.go|officialAdapter|observe
+C17 | census | 넘겨받은 상한을 쓰지 않음 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/official.go||newOfficialAdapter
+C18 | census | 분류 안 된 새 HTTP 호출 자리 | CAUGHT | a166_wiring_census_test.go:303: callsite inventory count changed: got 129 expected 128
+N01 | census-pass | 주석만 바꿈 — census 통과가 기대 | PASS(기대) | 
+T01 | tool | 생산 기본값이 기록 전송 없이 클라이언트를 엶 | CAUGHT | 실패 1: TestOfficialOpenReachedOnlyThroughRecorder
+DISK 여유 328.8 GB
+T02 | tool | 어댑터에 넘기는 상한을 부풀림 | CAUGHT | 실패 5: TestOfficialCallCapComesFromMaxCallsFlag, TestR1jWindowStopsAndResumes, TestRunCallCapAsksToRaiseMaxCalls, TestRunRefusesStageOnTransientFailure, TestRunSkipsDisclosureWhenOfficialAlreadyFailed
+T03 | tool | --max-calls 0 · 음수 허용 | CAUGHT | 실패 1: TestRunCommandRefusals
+T04 | tool | 분봉 페이지 읽기가 상한 검사를 건너뜀(측정) | INVALID | 앵커 0회(1회여야 함)
+T05 | tool | 원문 페이지 읽기가 상한 검사를 건너뜀(측정) | 측정 — 잡힘 | 실패 2: TestOfficialAuthFailureLatches, TestOfficialAuthStopOutranksCallCap [panic 있음]
+T06 | tool | 달력 읽기가 상한 검사를 건너뜀(측정) | INVALID | 앵커 0회(1회여야 함)
+T07 | tool | 공통 호출 틀이 상한 검사를 건너뜀(측정) | INVALID | 앵커 0회(1회여야 함)
+T08 | tool | 읽은 뒤 상한을 다시 대입 | CAUGHT | 실패 6: TestOfficialCallCapComesFromMaxCallsFlag, TestR1jWindowStopsAndResumes, TestRunCallCapAsksToRaiseMaxCalls, TestRunPrintsHTTPAttempts, TestRunRefusesStageOnTransientFailure, TestRunSkipsDisclosureWhenOfficialAlreadyFailed
+T09 | tool | 기록 전송 없는 둘째 호출 자리 | CAUGHT | 실패 1: TestOfficialOpenReachedOnlyThroughRecorder
+T10 | tool | 여는 함수를 값으로 받아 다른 이름으로 부름 | CAUGHT | 실패 1: TestOfficialOpenReachedOnlyThroughRecorder
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-20 22:01:52 KST DISK 여유 328.8 GB 집계 {"CAUGHT": 24, "PASS(기대)": 1, "INVALID": 3, "측정 — 잡힘": 1} git status: '?? a233-lane-paper-compare'
+rc 0
+
+=================== 판 2 첫 시도(거절 — 변이 0개 실행)
+워크트리가 깨끗하지 않음:
+?? a233-lane-paper-compare
+
+rc 1
+
+=================== 판 2(T04 · T06 · T07)
+시작 2026-12-20 23:13:52 KST HEAD 4462269690618490a3bd5baacdceaf3a417ebd93 DISK 여유 328.8 GB
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+T04 | tool | 분봉 페이지 읽기가 상한 검사를 건너뜀(측정) | 측정 — 잡힘 | 실패 3: TestOfficialAuthFailureLatches, TestOfficialAuthStopOutranksCallCap, TestOfficialCallCapIsExact
+T06 | tool | 달력 읽기가 상한 검사를 건너뜀(측정) | 측정 — 잡힘 | 실패 2: TestOfficialCallCapCountsHTTPAttempts, TestOfficialCanceledContextReturnsError [panic 있음]
+T07 | tool | 공통 호출 틀이 상한 검사를 건너뜀(측정) | 측정 — 잡힘 | 실패 1: TestRunCallCapAsksToRaiseMaxCalls
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-20 23:20:29 KST DISK 여유 328.8 GB 집계 {"측정 — 잡힘": 3} git status: ''
+rc 0

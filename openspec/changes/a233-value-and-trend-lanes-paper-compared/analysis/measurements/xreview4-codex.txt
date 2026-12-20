@@ -1,0 +1,102 @@
+# xreview4-codex — 외부 리뷰 넷째 묶음 원문(2026-12-20 21:48 ~ 21:51 KST, tasks 4.4). 「지적 0건」 은 「결함 0건」 이 아니다 — 리뷰는 읽기 전용 · 재현 미실행이고, 리뷰어가 「끝까지 읽었다」 고 적은 것을 검증할 방법은 없다.
+# 도구: codex-cli 0.165.0, `codex exec --sandbox read-only -C <깨끗한 분리 워크트리> --color never "<지시문>" </dev/null`, 대상 HEAD 446226969(census 분류 뒤 — 생산 Go 는 0b98b0e78 과 같음). 둘을 나란히 돌림.
+#   d1 매매 핵심 8 파일(앞선 세 라운드가 지정해 읽히지 않은 것): 지시문 아래에 그대로.
+#   d2 나머지 18 파일 + report.go 일부: 지시문 아래에 그대로.
+# 시각: 시작 2026-12-20 21:48:03 KST · d1 rc 0 21:50:44 · d2 rc 0 21:51:37
+# 아래는 지시문과 리뷰어 마지막 답 그대로.
+
+=================== d1 지시문
+너는 외부 코드 리뷰어다. 이 저장소의 tools/a233-lane-paper-compare 는 실제 주문 없이 종이 계좌(장부)로 추세 · 가치 매매 규칙을 비교하는 오프라인 Go 도구다. 공식 시세 API 와 공시(OpenDART · EDGAR)를 읽기만 한다. 아래에 지정한 파일을 처음부터 끝까지 전부 읽어라(다른 파일은 호출 관계를 확인할 때만 읽는다). 결함을 찾아라. 찾을 것: (1) 틀린 입력 · 깨진 자료 · 실패가 조용히 0 · 정상 · 「사유 없음」 으로 바뀌는 자리 (2) 장부 계산(수량 · 현금 · 수수료 · 손절 · 분할 매도 · 체결가 · 날짜 경계)의 오류 (3) 상태 파일의 무결성이나 결정성(같은 입력이면 같은 출력)이 깨지는 자리 (4) 비밀(키) · 주소 · 계좌 정보가 로그 · 오류 문구 · 상태 파일로 새는 자리 (5) 읽기 전용이 깨지는 자리(쓰기 요청 · 주문 요청 · 허용 목록 밖 호출) (6) 주석 · 리포트 문구와 코드가 다른 자리. 지적마다 심각도(높음 · 중간 · 낮음), 파일:줄, 「구체 입력 → 잘못된 결과」, 근거(코드의 어느 줄 때문인지)를 적어라. 추측은 추측이라고 표시하라. 확인한 것만 지적으로 세고, 지적이 없으면 0건이라고 적어라. 마지막에 지정 파일 가운데 끝까지 읽지 못한 파일이 있으면 그 이름을 적어라. 파일을 고치지 말고 시험이나 빌드를 실행하지 마라. 답은 한국어로 쓴다.
+
+지정 파일(tools/a233-lane-paper-compare/ 아래 — 매매 핵심): account.go account_day.go fill.go lanea.go laneb.go minute.go session.go types.go
+
+=================== d1 답
+확인된 결함 **6건: 높음 1건 · 중간 4건 · 낮음 1건**입니다. 코드 경로로 확인했으며 시험·빌드·파일 수정은 하지 않았습니다.
+
+1. **높음 — 모순된 분봉이 정상 처리돼 손절을 누락함**  
+   위치: [session.go:151](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/session.go:151), [account.go:977](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/account.go:977)  
+   **구체 입력 → 잘못된 결과:** 손절선 `80`, 분봉 `시가=100·고가=110·저가=90·종가=50·거래량=1` → 종가가 저가보다 낮은 깨진 봉인데 정상 봉으로 인정하고, 손절도 결함 표시도 하지 않습니다.  
+   **근거:** `session.go:156–162`는 `고가 < 저가`만 검사합니다. `account.go:977–979`는 저가 `90 > 80`만 보고 손절하지 않으며 `StopUnjudged`까지 해제합니다. 넓은 OHLC 관계 검사를 의도적으로 제외했다는 주석은 있지만, 그 결과 깨진 자료가 정상 판정으로 바뀌는 문제는 남습니다.
+
+2. **중간 — 빈 분봉 응답을 청산 판정 불가로 기록하지 않음**  
+   위치: [fill.go:59](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/fill.go:59), [account_day.go:461](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/account_day.go:461)  
+   **구체 입력 → 잘못된 결과:** 보유 종목 X에 대해 `Stocks["X"]=[]`, 대기 매도 없음 → 하루 동안 손절을 한 번도 확인하지 못했는데 `exit_unavailable` 없이 진행하고, `StopUnjudged`도 설정하지 않습니다. 다음 날 첫 봉에서 손절돼도 지연 손절로 표시되지 않습니다.  
+   **근거:** `fill.go:59–63`은 키 존재만 확인합니다. 빈 배열은 `tradedBars`에서 빈 결과와 빈 사유로 반환됩니다. `account_day.go:466–470`의 판정 불가 처리를 건너뛰고, `494–498`도 대기 매도가 있을 때만 기록합니다. 마지막 검사 `615–616`은 결함 봉이 있는 경우만 다룹니다.
+
+3. **중간 — 보유 종목의 일봉 부족이 ‘매도 조건 없음’으로 사라짐**  
+   위치: [lanea.go:348](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/lanea.go:348)  
+   **구체 입력 → 잘못된 결과:** A 계좌의 `TargetHit=true`, `Inverse=false`인 보유 종목에 D까지의 정상 일봉 10개만 제공 → 20일선·60일선·거래량 조건 모두 계산 불가인데 관련 판정 불가 기록 없이 보유를 유지합니다.  
+   **근거:** `seriesAt`은 마지막 봉이 D이면 통과합니다. `348–355`는 세 계산의 오류를 받아 놓고 `err == nil`인 경우에만 매도 조건을 적용합니다. 오류를 기록하거나 반환하는 분기가 없습니다. 후보 목록에 없는 기존 보유 종목이면 후보의 `history_short` 기록으로도 드러나지 않습니다.
+
+4. **중간 — 중복 거래일로 재진입 대기 기간을 단축할 수 있음**  
+   위치: [account_day.go:49](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/account_day.go:49), [lanea.go:393](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/lanea.go:393)  
+   **구체 입력 → 잘못된 결과:** 손절일 `2026-12-14`, 신호일 `2026-12-15`, `DayInput.TradingDays`에 `2026-12-15`가 두 번 존재하고 다른 재진입 조건 충족 → 실제로는 1거래일 경과했는데 2거래일로 계산해 재진입 주문을 만듭니다.  
+   **근거:** `checkDayInput`의 `160–165`는 D의 형식과 목록 포함 여부만 확인합니다. `tradingDaysSince`의 `51–54`는 중복 제거 없이 각 항목을 셉니다. 호출되는 `RegimeAt`도 이 목록의 중복을 거절하지 않습니다. 외부 `Run`의 일정 검증과 별개로, 공급된 `DayInput.TradingDays`에는 이 검증이 없습니다.
+
+5. **중간 — 원장 수량 단위를 검증하지 않아 체결 수량과 금액이 불일치함**  
+   위치: [account.go:343](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/account.go:343), [account.go:900](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/account.go:900)  
+   **구체 입력 → 잘못된 결과:** 나머지 필드는 정상인 KR 포지션의 `Qty="1.5"`를 `FillPhase`에 전달하고 100원에 전량 손절 → 금액은 `150`원인데 체결 수량은 `"2"`주로 기록됩니다. 포지션이 삭제돼 사후 검사도 통과합니다.  
+   **근거:** `343–347`은 수량의 양수 여부만 검사합니다. `902`는 실제 유리수 `1.5`로 금액을 계산하지만, `910`의 `fmtQty`는 KR 소수 자릿수 0으로 반올림합니다.  
+   **범위:** 직접 원장 입력에 대한 검증 결함입니다. 일반 `Run`은 기존 상태를 재계산·대조하므로, 파일의 수량만 고쳐 이 경로에 도달한다고 주장하지는 않습니다.
+
+6. **낮음 — 동일한 잘못된 원장의 오류 문구가 비결정적임**  
+   위치: [account.go:343](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/account.go:343)  
+   **구체 입력 → 잘못된 결과:** 같은 포지션에 `qty="bad"`, `avg_price="bad"`를 함께 입력 → 실행마다 먼저 보고하는 오류가 `qty` 또는 `avg_price`로 달라질 수 있습니다.  
+   **근거:** `343–347`은 Go 맵을 순회하며 첫 오류를 즉시 반환합니다. `390–395`, `403–408`에도 같은 형태가 있습니다. 정상 계산 결과가 아니라 **실패 출력의 결정성** 문제입니다.
+
+지정 범위에서 비밀·주소·계좌 정보 유출이나 외부 쓰기·주문 요청은 확인하지 못했습니다. 네트워크 어댑터 전체를 감사했다는 뜻은 아닙니다. ai-memory 조회는 로컬 서버 연결 제한으로 실패했습니다.
+
+**끝까지 읽지 못한 지정 파일: 없음.** 8개 파일 총 3,321줄을 모두 읽었습니다.
+
+=================== d2 지시문
+너는 외부 코드 리뷰어다. 이 저장소의 tools/a233-lane-paper-compare 는 실제 주문 없이 종이 계좌(장부)로 추세 · 가치 매매 규칙을 비교하는 오프라인 Go 도구다. 공식 시세 API 와 공시(OpenDART · EDGAR)를 읽기만 한다. 아래에 지정한 파일을 처음부터 끝까지 전부 읽어라(다른 파일은 호출 관계를 확인할 때만 읽는다). 결함을 찾아라. 찾을 것: (1) 틀린 입력 · 깨진 자료 · 실패가 조용히 0 · 정상 · 「사유 없음」 으로 바뀌는 자리 (2) 장부 계산(수량 · 현금 · 수수료 · 손절 · 분할 매도 · 체결가 · 날짜 경계)의 오류 (3) 상태 파일의 무결성이나 결정성(같은 입력이면 같은 출력)이 깨지는 자리 (4) 비밀(키) · 주소 · 계좌 정보가 로그 · 오류 문구 · 상태 파일로 새는 자리 (5) 읽기 전용이 깨지는 자리(쓰기 요청 · 주문 요청 · 허용 목록 밖 호출) (6) 주석 · 리포트 문구와 코드가 다른 자리. 지적마다 심각도(높음 · 중간 · 낮음), 파일:줄, 「구체 입력 → 잘못된 결과」, 근거(코드의 어느 줄 때문인지)를 적어라. 추측은 추측이라고 표시하라. 확인한 것만 지적으로 세고, 지적이 없으면 0건이라고 적어라. 마지막에 지정 파일 가운데 끝까지 읽지 못한 파일이 있으면 그 이름을 적어라. 파일을 고치지 말고 시험이나 빌드를 실행하지 마라. 답은 한국어로 쓴다.
+
+지정 파일(tools/a233-lane-paper-compare/ 아래 — 국면 · 지수 봉 구멍 · 창 확인 · 검증 문 · 상태 · 공급자 · 실행 명령 · 새 리포트 줄): regime.go regime_cap.go regime_index_guard.go window_check.go verify_gate.go verify.go state.go supply_official.go official.go source_record.go run_cmd.go cli.go report_cmd.go report_r1i.go report_r1j.go rules_dump.go rules_input.go rules_stamp.go. 그리고 report.go 에서는 국면 · 지수 봉 구멍 · 창 확인 · 규칙 판을 다루는 부분을 읽어라.
+
+=================== d2 답
+정적 코드 추적으로 **5건 확인**했습니다. 시험·빌드·파일 수정은 하지 않았습니다.
+
+1. **중간 — 고가보다 높은 종가도 정상 국면으로 판정**
+   
+   위치: [regime_index_guard.go:70](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/regime_index_guard.go:70), [regime.go:235](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/regime.go:235)
+   
+   **입력 → 결과:** 구멍 없는 200봉에서 앞 199봉 종가는 `100`, 마지막 봉은 `high=101, low=99, close=10000` → 결함 사유 없이 `offense`, 상한 90%로 판정합니다.
+   
+   **근거:** 종가는 양수인지 확인하고, 고가·저가 검사는 양수 여부와 `high >= low`만 확인합니다. `low <= close <= high` 검사가 없어 불가능한 종가로 이평선을 계산합니다. 예시의 MA20은 `595`, MA200은 `149.5`이므로 공격 판정까지 도달합니다.
+
+2. **중간 — “401 즉시 멈춤”과 달리 토큰 갱신·재요청 후 실행 지속**
+   
+   위치: [official.go:129](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/official.go:129), 호출부 [client.go:359](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/internal/official/client.go:359)
+   
+   **입력 → 결과:** 시세 GET이 401을 반환하고 토큰 갱신 후 재요청이 200을 반환 → 인증 실패 걸쇠가 걸리지 않고 다음 조회·단계 기록으로 진행합니다.
+   
+   **근거:** 어댑터의 `errorOutcome`은 공식 클라이언트가 최종 반환한 오류만 봅니다. 하위 `send`는 그 전에 401을 처리하며 최대 두 번 갱신·재요청합니다. 재요청 성공 시 어댑터에는 오류가 전달되지 않습니다. 따라서 130행의 “401 즉시 멈춤, 토큰 재발급 반복 금지” 설명과 실제 동작이 다릅니다.
+
+3. **중간 — US 실제 상한은 그대로인데 리포트는 하향했다고 표시**
+   
+   위치: [report_r1j.go:50](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/report_r1j.go:50)
+   
+   **입력 → 결과:** US 국면이 ‘20일선 위·200일선 아래’ 중립이고, 오래된 구멍 `k=3`, 최근 구멍 `m=0` → 리포트는 `매수 상한 한 칸 아래(0.70 → 0.50)`라고 출력합니다. 실제 US 계좌 A 상한은 이미 50%여서 **50% → 50%**, 변화가 없습니다.
+   
+   **근거:** `gapGrade`는 시장·국면 코드를 받지 않고 `RegimeCap(regime)`만 사용합니다. 실제 체결은 [lanea.go:311](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/lanea.go:311)의 US 제한을 적용한 뒤 [account_day.go:712](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/account_day.go:712)에서 하향 여부를 계산합니다.
+
+4. **중간 — 판정 불가인 날을 기간 집계에서는 “정상 계산”으로 셈**
+   
+   위치: [report_r1j.go:66](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/report_r1j.go:66)
+   
+   **입력 → 결과:** 신호 단계가 하루뿐이고 지수 봉이 199개 → 국면은 `ma200_unavailable`, 신규 매수 금지입니다. 그런데 구멍 줄의 기간 집계는 `정상 계산 1일 · … 새 매수 0 0일`이라고 나옵니다.
+   
+   **근거:** [regime.go:184](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/regime.go:184)는 구멍을 세기 전에 반환하므로 `IndexGapCount`가 기본값 0입니다. 기간 집계는 이 숫자만 `gapGrade`에 넘겨 정상으로 셉니다. 74행의 `regimeUnjudged` 보정은 마지막 날 설명에만 적용되고 기간 집계에는 적용되지 않습니다.
+
+5. **낮음 — 깨진 달력 응답을 휴장으로 분류**
+   
+   위치: [official.go:625](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/official.go:625)
+   
+   **입력 → 결과:** 거래일 달력 조회에 HTTP 200, `{"result":{}}` 응답 → `closed / today_date_mismatch`로 분류하고 실행 명령은 “거래일이 아님”이라고 보고합니다.
+   
+   **근거:** 하위 클라이언트는 빈 객체를 구조체의 기본값으로 해석합니다. `Calendar`는 `Today.Date`의 존재·유효성을 검사하기 전에 요청 날짜와 비교하므로 빈 날짜도 휴장이 됩니다. [supply_official.go:106](/mnt/D/Axipient/workspace/TossOS.worktrees/a233-xreview/tools/a233-lane-paper-compare/supply_official.go:106)이 이를 휴장 문구로 바꿉니다. 단계 기록은 중단되지만, 응답 손상이 정상 휴장으로 오인됩니다.
+
+지정한 **18개 파일을 모두 처음부터 끝까지 읽었습니다.** `report.go`는 요청한 국면·지수 봉 구멍·창 확인·규칙 판 관련 부분을 읽었습니다. 끝까지 읽지 못한 지정 파일: **없음**.
+
+기억 조회는 로컬 서버 접근 제한으로 실패했으며, 지적은 현재 소스만 근거로 작성했습니다.
+
