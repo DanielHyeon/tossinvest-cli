@@ -95,7 +95,7 @@ M = [
     ("B08", "tool", "laneb.go", AVG, "\t\t\tlog.event(a, m, p.Symbol, EventAveragingBlocked, ReasonRegimeUnavailable, \"\")\n\t\t\tcontinue\n", ADD_T, "B-noavg 에도 물타기 차단 사건을 적음"),
     ("B09", "tool", "regime.go", 'ReasonRegimeUnavailable = "regime_unavailable"', 'ReasonRegimeUnavailable = "regime_unknown"', [], "사유 글자를 바꿈(측정 — 글자 리터럴로 단언하는 시험이 잡아야 함)"),
     # ── (아) 판 글자
-    ("V01", "tool", "rules_dump.go", 'const rulesMirrorEdition = "2026-12-21"', 'const rulesMirrorEdition = "2026-12-20b"', [], "판 글자를 앞 판으로 되돌림(측정)"),
+    ("V01", "tool", "rules_dump.go", 'const rulesMirrorEdition = "2026-12-21b"', 'const rulesMirrorEdition = "2026-12-20b"', [], "판 글자를 지난 판으로 되돌림(측정 — 앵커는 판 올림 2026-12-21b 에 맞춤, D10 151)"),
     # ── (자) census — 다시 찍은 RoundTrip 모양이 여전히 장치를 지키는지
     ("C01", "census", "source_record.go", RT_ALLOW, "", SHAPE, "허용 목록 밖 요청 거절 삭제"),
     ("C02", "census", "source_record.go", RT_ORIGIN, "", SHAPE, "허용 주소 밖 요청 거절 삭제"),

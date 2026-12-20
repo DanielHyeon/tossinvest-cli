@@ -1,0 +1,138 @@
+KR 접수일 보수 규칙(리뷰 C7 — 사람 결정 2026-12-21, design D10 151)으로 바뀐 기존 시험의 기대값 · 픽스처
+측정: 2026-12-21 07시대 KST, a233 워크트리(기준 커밋 748e47ae7 위의 작업 트리). 아래 diff 는 `git diff` 원문이다.
+
+1. TestAssembleLaneAKRAsOfBoundary(assemble_lanea_test.go) — 기대값 뒤집음
+   - krFiledBy(3분기 실제 접수번호 20261116001482, 2026-11-16): true → false. 다음 날(11-17) true 를 새로 봄(전에는 전날 false 를 봄).
+   - 단계 2026-11-16 의 최신 보고서: "2026 Q3" → "2026 H1". 11-13(H1) · 11-17(Q3)은 그대로.
+   - 이 시험만 3분기 문서를 표본 그대로(실제 접수번호) 씀.
+2. TestAssembleLaneAKRCarryOverSurvivors 의 a4(lanea_w2b_test.go) — 기대값 뒤집음 + 한 줄 더함
+   - 배당 접수번호 20261116…(당일): dps_filed_after_stage 아님 → dps_filed_after_stage. 20261115…(전날 — 포함)를 새로 봄. 20261117… 은 그대로.
+3. samsungDocs(disclosure_cache_test.go) — 픽스처(합성)
+   - 2026 3분기 문서의 접수번호 날짜 8자리만 20261116 → 20261113 으로 옮김(상수 samsungQ3Rcept). 나머지 바이트는 표본 그대로.
+   - 까닭: 조립 시험 세계들의 단계 날짜가 2026-11-16 이라, 옮기지 않으면 그 세계들이 3분기 대신 반기를 봄.
+     옮기기 전에 새 규칙만 넣고 돌린 결과: 최상위 980 통과 · 16 실패(아래 목록) — 전부 「3분기가 최신」 을 전제한 기대값이었음.
+     TestAssembleLaneAKR · TestAssembleLaneADeterministicVsTransient · TestAssembleLaneAKRMissingReasons · TestAssembleLaneBKR ·
+     TestAssembleLaneACacheHitsScoredAfterLimit · TestAssembleLaneABackfillKR · TestL1AssembleKRHeldAndScreen · TestL1tKRNetCallsWithLaneB ·
+     TestAssembleLaneAKRScoreValuesTrackObservedPrice · TestLaneATotalExactlyEightBoundary · TestAssembleLaneANotJSONOneSymbol ·
+     TestR1cUpsideFloorUnit · TestR1eLiabNegativeAssembly · TestRunKRLaneAEndToEnd · TestRunDisclosureCapAndTransientResume ·
+     TestRunKRFillsBackfillsSignalsCacheOnly
+   - 옮긴 뒤 이 16개의 기대값은 한 글자도 안 바꿨고 전부 통과함(최상위 996 통과 · 0 실패).
+4. TestDiscCacheHitMakesNoCall · disclosure_w2c_test.go 의 메우기 읽기 — 접수번호 단언을 글자 "20261116001482" 에서 상수 samsungQ3Rcept 로(3 의 결과).
+5. testdata/a233-lot1b-report-golden.txt 둘째 줄 — 판 글자 「2026-12-21 (sha256 b6e2f0c92d4f)」 → 「2026-12-21b (sha256 cda07ce2571d)」.
+
+---- git diff (기존 시험 파일 · 골든) ----
+diff --git a/tools/a233-lane-paper-compare/assemble_lanea_test.go b/tools/a233-lane-paper-compare/assemble_lanea_test.go
+index ce76ab518..59fa51531 100644
+--- a/tools/a233-lane-paper-compare/assemble_lanea_test.go
++++ b/tools/a233-lane-paper-compare/assemble_lanea_test.go
+@@ -267,15 +267,19 @@ func TestAssembleLaneAKR(t *testing.T) {
+ 	}
+ }
+ 
+-// TestAssembleLaneAKRAsOfBoundary 는 판정일 = 단계 날짜(당일 포함)를 고정함: 3분기 접수일(2026-11-16, 월) 당일은 3분기가 최신,
+-// 직전 거래일(11-13, 금)은 3분기를 건너뛰고 반기가 최신 — 그날 뒤 접수 공시를 섞지 않음. 하루 경계는 krFiledBy 로 직접 봄(11-15 는 일요일).
++// TestAssembleLaneAKRAsOfBoundary 는 정기보고서의 판정일 경계를 고정함(리뷰 C7 — 사람 결정 2026-12-21 「접수번호 날짜 < 판정일」, design D10 151):
++// 3분기 접수번호 날짜(2026-11-16, 월) **당일은 아직 반기가 최신**이고 다음 날(11-17)부터 3분기가 최신. 직전 거래일(11-13, 금)도 반기.
++// 접수번호 앞 8자리가 접수일보다 하루 이를 수 있어 당일 접수분을 다음 단계부터 씀(일찍 보지 않음). 하루 경계는 krFiledBy 로 직접 봄.
++// (2026-12-21 전 기대값: 당일 포함 — 11-16 에 3분기.)
+ func TestAssembleLaneAKRAsOfBoundary(t *testing.T) {
+-	q3 := DiscReport{Report: ValReport{FilingID: "20261116001482"}}
+-	if !krFiledBy(q3, "2026-11-16") || krFiledBy(q3, "2026-11-15") {
+-		t.Errorf("krFiledBy boundary: same day %v (want true), day before %v (want false)", krFiledBy(q3, "2026-11-16"), krFiledBy(q3, "2026-11-15"))
++	q3 := DiscReport{Report: ValReport{FilingID: samsungQ3RceptReal}}
++	if krFiledBy(q3, "2026-11-16") || !krFiledBy(q3, "2026-11-17") {
++		t.Errorf("krFiledBy boundary: same day %v (want false), next day %v (want true)", krFiledBy(q3, "2026-11-16"), krFiledBy(q3, "2026-11-17"))
+ 	}
+-	for day, want := range map[string]string{"2026-11-16": "2026 Q3", "2026-11-13": "2026 H1", "2026-11-17": "2026 Q3"} {
+-		mem := &discMem{resp: samsungDocs(t).resp}
++	for day, want := range map[string]string{"2026-11-16": "2026 H1", "2026-11-13": "2026 H1", "2026-11-17": "2026 Q3"} {
++		docs := samsungDocs(t)
++		docs.docs["fnltt 00126380 2026 11014"] = discFixture(t, "dart-04-fnltt-samsung-2026-11014.json") // 표본 그대로 — 실제 접수번호(2026-11-16)
++		mem := &discMem{resp: docs.resp}
+ 		in := StageInput{Stage: stageSignals, Day: laneAKRWorld(t, day)}
+ 		if err := (laneADisc{}).Assemble(context.Background(), testDiscSession(t, MarketKR, t.TempDir(), 100, mem, discTestAt), &in); err != nil {
+ 			t.Fatal(err)
+diff --git a/tools/a233-lane-paper-compare/disclosure_cache_test.go b/tools/a233-lane-paper-compare/disclosure_cache_test.go
+index 3b3cd7dd1..78b5080e8 100644
+--- a/tools/a233-lane-paper-compare/disclosure_cache_test.go
++++ b/tools/a233-lane-paper-compare/disclosure_cache_test.go
+@@ -114,6 +114,14 @@ func dartSynthPeriod(t *testing.T, fixture, fromYear, toYear, fromRcept, toRcept
+ 
+ // samsungDocs 는 삼성(00126380) · KB(00688996) 응답표임. 실표본: corpCode 발췌 · 2025 사업 · 2026 1분기 · 반기 · 3분기 · 2025 배당 · KB 기업개황.
+ // 합성: 삼성 기업개황(KB 표본의 법인 · 종목 · 업종 코드만 바꿈), 삼성 2025 반기 · 3분기(2026 표본의 연도 · 접수번호만 바꿈).
++// samsungQ3Rcept 는 samsungDocs 의 2026 3분기 보고서 접수번호임 — **합성**: 표본의 실제 번호(20261116001482)에서 날짜 8자리만 직전 거래일(2026-11-13)로 옮김.
++// 까닭: 조립 시험 세계들의 단계 날짜(2026-11-16)가 그 보고서의 실제 접수번호 날짜와 같은데, 「접수번호 날짜 < 단계 날짜」(리뷰 C7 — 사람 결정
++// 2026-12-21, design D10 151) 뒤에는 실제 번호로는 그날 3분기가 보이지 않음. 실제 번호의 하루 경계는 TestAssembleLaneAKRAsOfBoundary 가 표본 그대로 봄.
++const (
++	samsungQ3RceptReal = "20261116001482"
++	samsungQ3Rcept     = "20261113001482"
++)
++
+ func samsungDocs(t *testing.T) dartDocs {
+ 	t.Helper()
+ 	company := strings.NewReplacer(`"corp_code":"00688996"`, `"corp_code":"00126380"`, `"stock_code":"105560"`, `"stock_code":"005930"`, `"induty_code":"64992"`, `"induty_code":"26410"`).
+@@ -123,7 +131,7 @@ func samsungDocs(t *testing.T) dartDocs {
+ 		"company 00126380":          []byte(company),
+ 		"company 00688996":          discFixture(t, "dart-02-company-kb.json"),
+ 		"fnltt 00126380 2025 11011": discFixture(t, "dart-03-fnltt-samsung-2025-11011.json"),
+-		"fnltt 00126380 2026 11014": discFixture(t, "dart-04-fnltt-samsung-2026-11014.json"),
++		"fnltt 00126380 2026 11014": bytes.ReplaceAll(discFixture(t, "dart-04-fnltt-samsung-2026-11014.json"), []byte(samsungQ3RceptReal), []byte(samsungQ3Rcept)),
+ 		"fnltt 00126380 2026 11013": discFixture(t, "dart-09-fnltt-samsung-2026-11013.json"),
+ 		"fnltt 00126380 2026 11012": discFixture(t, "dart-10-fnltt-samsung-2026-11012.json"),
+ 		"fnltt 00126380 2025 11012": dartSynthPeriod(t, "dart-10-fnltt-samsung-2026-11012.json", "2026", "2025", "20260814003699", "20250814000001"),
+@@ -156,7 +164,7 @@ func TestDiscCacheHitMakesNoCall(t *testing.T) {
+ 	mem := &discMem{resp: samsungDocs(t).resp}
+ 	s1 := testDiscSession(t, MarketKR, dir, 10, mem, discTestAt)
+ 	r1, noData, err := s1.dartFinancials(ctx, dartSamsungCorp, 2026, dartReprtQ3, "2026-11-16")
+-	if err != nil || noData || r1.Report.FilingID != "20261116001482" {
++	if err != nil || noData || r1.Report.FilingID != samsungQ3Rcept {
+ 		t.Fatalf("first fetch %+v noData %v err %v", r1.Report, noData, err)
+ 	}
+ 	src1 := s1.take()
+diff --git a/tools/a233-lane-paper-compare/disclosure_w2c_test.go b/tools/a233-lane-paper-compare/disclosure_w2c_test.go
+index 327154c61..07b21f50f 100644
+--- a/tools/a233-lane-paper-compare/disclosure_w2c_test.go
++++ b/tools/a233-lane-paper-compare/disclosure_w2c_test.go
+@@ -44,7 +44,7 @@ func TestDiscBackfillReadsOnlyStageDayOriginals(t *testing.T) {
+ 	bf.backfill = true
+ 	waits := recordWaits(bf)
+ 	r, noData, err := bf.dartFinancials(ctx, dartSamsungCorp, 2026, dartReprtQ3, "2026-11-16")
+-	if err != nil || noData || r.Report.FilingID != "20261116001482" {
++	if err != nil || noData || r.Report.FilingID != samsungQ3Rcept {
+ 		t.Fatalf("backfill read of the stage-day original: %+v noData %v err %v", r.Report, noData, err)
+ 	}
+ 	if _, noData, err := bf.dartFinancials(ctx, dartSamsungCorp, 2026, dartReprtFY, "2026-11-16"); err != nil || !noData {
+diff --git a/tools/a233-lane-paper-compare/lanea_w2b_test.go b/tools/a233-lane-paper-compare/lanea_w2b_test.go
+index 8d9083d67..631ff2e7e 100644
+--- a/tools/a233-lane-paper-compare/lanea_w2b_test.go
++++ b/tools/a233-lane-paper-compare/lanea_w2b_test.go
+@@ -251,7 +251,8 @@ func TestAssembleLaneANotJSONOneSymbol(t *testing.T) {
+ }
+ 
+ // TestAssembleLaneAKRCarryOverSurvivors 는 W2a 생존 변이 a4 · a9 · a22 · a3 을 고정함:
+-//   - a4: 배당 공시 접수일이 단계 날짜와 같으면 포함(당일 포함 — D10 46 「접수일 ≤ 판정일」), 다음 날이면 dps_filed_after_stage.
++//   - a4: 배당 공시 접수번호 날짜가 단계 날짜 전날이면 포함, 당일 · 다음 날이면 dps_filed_after_stage(리뷰 C7 — 사람 결정 2026-12-21
++//     「접수번호 날짜 < 판정일」, design D10 151. 그 전 기대값은 당일 포함).
+ //   - a9 · a22: 필요한 보고서(2025 반기)의 결정적 실패 사유가 결측에 남고, 결측 사유는 정렬됨(조립 순서는 fnltt → 기업개황이라 정렬이 없으면 순서가 뒤집힘).
+ //   - a3: 가격 통과 0 이면 lane_a_scores 는 null 이 아니라 빈 목록(기록됨 · 0건).
+ func TestAssembleLaneAKRCarryOverSurvivors(t *testing.T) {
+@@ -264,7 +265,7 @@ func TestAssembleLaneAKRCarryOverSurvivors(t *testing.T) {
+ 		}
+ 		return in
+ 	}
+-	for rcept, after := range map[string]bool{"20261116000001": false, "20261117000001": true} {
++	for rcept, after := range map[string]bool{"20261115000001": false, "20261116000001": true, "20261117000001": true} {
+ 		docs := samsungDocs(t)
+ 		docs.docs["alot 00126380 2025"] = bytes.ReplaceAll(docs.docs["alot 00126380 2025"], []byte(`"rcept_no":"20260310002820"`), []byte(`"rcept_no":"`+rcept+`"`)) // 합성 — 접수번호만 바꿈
+ 		in := run(t, docs)
+diff --git a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+index 2b72294c7..909f87351 100644
+--- a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
++++ b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+@@ -1,5 +1,5 @@
+ # a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2026-02-26 (관측 시작 2026-02-24, 마지막 상태 2026-02-26 — 두 시장 중 이른 쪽, 0주)
+-규칙 판 — 기록: 2026-12-21 (sha256 b6e2f0c92d4f) 단계 12
++규칙 판 — 기록: 2026-12-21b (sha256 cda07ce2571d) 단계 12
+ 
+ ## 한계 — 먼저 읽을 것
+ 

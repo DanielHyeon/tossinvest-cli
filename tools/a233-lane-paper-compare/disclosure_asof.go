@@ -3,6 +3,7 @@ package main
 // disclosure_asof.go 는 공시 판정일(as-of)을 정함(design D10 46).
 // US(EDGAR `filed` · `filingDate` 는 ET 날짜) = 실행 시각을 America/New_York 로 옮긴 날짜, KR(OpenDART `rcept_dt`) = Asia/Seoul 날짜.
 // 판정은 「접수일 ≤ 판정일」(당일 포함) — parseEdgarFacts · edgarForm4Input 이 이 날짜를 받음.
+// KR 정기보고서는 접수일이 응답에 없어 접수번호 날짜로 가름 — 값 문서는 「접수번호 날짜 < 판정일」, 제동 문서는 「≤」(assemble_lanea.go krFiledBefore · krFiledOnOrBefore, D10 151).
 
 import (
 	"fmt"

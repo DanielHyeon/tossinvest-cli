@@ -267,15 +267,19 @@ func TestAssembleLaneAKR(t *testing.T) {
 	}
 }
 
-// TestAssembleLaneAKRAsOfBoundary 는 판정일 = 단계 날짜(당일 포함)를 고정함: 3분기 접수일(2026-11-16, 월) 당일은 3분기가 최신,
-// 직전 거래일(11-13, 금)은 3분기를 건너뛰고 반기가 최신 — 그날 뒤 접수 공시를 섞지 않음. 하루 경계는 krFiledBy 로 직접 봄(11-15 는 일요일).
+// TestAssembleLaneAKRAsOfBoundary 는 정기보고서의 판정일 경계를 고정함(리뷰 C7 — 사람 결정 2026-12-21 「접수번호 날짜 < 판정일」, design D10 151):
+// 3분기 접수번호 날짜(2026-11-16, 월) **당일은 아직 반기가 최신**이고 다음 날(11-17)부터 3분기가 최신. 직전 거래일(11-13, 금)도 반기.
+// 접수번호 앞 8자리가 접수일보다 하루 이를 수 있어 당일 접수분을 다음 단계부터 씀(일찍 보지 않음). 하루 경계는 krFiledBy 로 직접 봄.
+// (2026-12-21 전 기대값: 당일 포함 — 11-16 에 3분기.)
 func TestAssembleLaneAKRAsOfBoundary(t *testing.T) {
-	q3 := DiscReport{Report: ValReport{FilingID: "20261116001482"}}
-	if !krFiledBy(q3, "2026-11-16") || krFiledBy(q3, "2026-11-15") {
-		t.Errorf("krFiledBy boundary: same day %v (want true), day before %v (want false)", krFiledBy(q3, "2026-11-16"), krFiledBy(q3, "2026-11-15"))
+	q3 := DiscReport{Report: ValReport{FilingID: samsungQ3RceptReal}}
+	if krFiledBy(q3, "2026-11-16") || !krFiledBy(q3, "2026-11-17") {
+		t.Errorf("krFiledBy boundary: same day %v (want false), next day %v (want true)", krFiledBy(q3, "2026-11-16"), krFiledBy(q3, "2026-11-17"))
 	}
-	for day, want := range map[string]string{"2026-11-16": "2026 Q3", "2026-11-13": "2026 H1", "2026-11-17": "2026 Q3"} {
-		mem := &discMem{resp: samsungDocs(t).resp}
+	for day, want := range map[string]string{"2026-11-16": "2026 H1", "2026-11-13": "2026 H1", "2026-11-17": "2026 Q3"} {
+		docs := samsungDocs(t)
+		docs.docs["fnltt 00126380 2026 11014"] = discFixture(t, "dart-04-fnltt-samsung-2026-11014.json") // 표본 그대로 — 실제 접수번호(2026-11-16)
+		mem := &discMem{resp: docs.resp}
 		in := StageInput{Stage: stageSignals, Day: laneAKRWorld(t, day)}
 		if err := (laneADisc{}).Assemble(context.Background(), testDiscSession(t, MarketKR, t.TempDir(), 100, mem, discTestAt), &in); err != nil {
 			t.Fatal(err)

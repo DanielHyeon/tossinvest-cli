@@ -1,0 +1,4 @@
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare
+# [github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare]
+vet: ./c7_filed_before_test.go:38:13: undefined: krFiledBefore
+rc=1

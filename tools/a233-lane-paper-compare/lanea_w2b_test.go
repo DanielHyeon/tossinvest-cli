@@ -251,7 +251,8 @@ func TestAssembleLaneANotJSONOneSymbol(t *testing.T) {
 }
 
 // TestAssembleLaneAKRCarryOverSurvivors 는 W2a 생존 변이 a4 · a9 · a22 · a3 을 고정함:
-//   - a4: 배당 공시 접수일이 단계 날짜와 같으면 포함(당일 포함 — D10 46 「접수일 ≤ 판정일」), 다음 날이면 dps_filed_after_stage.
+//   - a4: 배당 공시 접수번호 날짜가 단계 날짜 전날이면 포함, 당일 · 다음 날이면 dps_filed_after_stage(리뷰 C7 — 사람 결정 2026-12-21
+//     「접수번호 날짜 < 판정일」, design D10 151. 그 전 기대값은 당일 포함).
 //   - a9 · a22: 필요한 보고서(2025 반기)의 결정적 실패 사유가 결측에 남고, 결측 사유는 정렬됨(조립 순서는 fnltt → 기업개황이라 정렬이 없으면 순서가 뒤집힘).
 //   - a3: 가격 통과 0 이면 lane_a_scores 는 null 이 아니라 빈 목록(기록됨 · 0건).
 func TestAssembleLaneAKRCarryOverSurvivors(t *testing.T) {
@@ -264,7 +265,7 @@ func TestAssembleLaneAKRCarryOverSurvivors(t *testing.T) {
 		}
 		return in
 	}
-	for rcept, after := range map[string]bool{"20261116000001": false, "20261117000001": true} {
+	for rcept, after := range map[string]bool{"20261115000001": false, "20261116000001": true, "20261117000001": true} {
 		docs := samsungDocs(t)
 		docs.docs["alot 00126380 2025"] = bytes.ReplaceAll(docs.docs["alot 00126380 2025"], []byte(`"rcept_no":"20260310002820"`), []byte(`"rcept_no":"`+rcept+`"`)) // 합성 — 접수번호만 바꿈
 		in := run(t, docs)

@@ -227,7 +227,7 @@ func laneBLoad(ctx context.Context, ds *discSession, ids map[string]string, cb D
 		sl.d.missing = append(sl.d.missing, w)
 	case noData:
 		sl.d.missing = append(sl.d.missing, "shares_report_absent")
-	case !krFiledOnOrBefore(sh.FilingID, day):
+	case !krFiledBefore(sh.FilingID, day): // 값 문서(적정가의 분모) — 당일 접수분도 이 사유(design D10 151)
 		sl.d.missing = append(sl.d.missing, "shares_filed_after_stage")
 	default:
 		if pick := dartValShares(sh, at); pick.Shares != nil {

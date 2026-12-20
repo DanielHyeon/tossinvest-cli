@@ -315,9 +315,9 @@ type krPeriodic struct {
 	reports          map[string]DiscReport // "연도/종류" → 보고서
 }
 
-// krFiledBy 는 접수번호 앞 8자리(접수일)가 단계 날짜 이하인지임(당일 포함 — D10 46 「접수일 ≤ 판정일」).
+// krFiledBy 는 정기보고서를 단계 날짜에 쓸 수 있는지임 — 접수번호 날짜가 단계 날짜 **앞**이어야 함(당일 접수분은 다음 단계부터, krFiledBefore).
 func krFiledBy(r DiscReport, day string) bool {
-	return krFiledOnOrBefore(r.Report.FilingID, day)
+	return krFiledBefore(r.Report.FilingID, day)
 }
 
 // krReport 는 (연도, 보고서 코드) 하나를 읽음. 결과: 있음 · 없음(013 또는 단계 날짜 뒤 접수) · 결정적 실패 사유 · 일시 실패 오류.
@@ -533,7 +533,7 @@ func loadKRStock(ctx context.Context, ds *discSession, ids map[string]string, sy
 		d.missing = append(d.missing, "dps_report_absent")
 	case r.DPS == nil:
 		d.missing = append(d.missing, r.DPSReason)
-	case !krFiledOnOrBefore(r.DPS.FilingID, day):
+	case !krFiledBefore(r.DPS.FilingID, day): // 값 문서 — 당일 접수분도 이 사유(글자는 그대로, design D10 151)
 		d.missing = append(d.missing, "dps_filed_after_stage")
 	default:
 		d.dps, d.dpsBasis = r.DPS, r.DPSBasis
@@ -541,7 +541,20 @@ func loadKRStock(ctx context.Context, ds *discSession, ids map[string]string, sy
 	return d, nil
 }
 
-// krFiledOnOrBefore 는 접수번호 앞 8자리(접수일)가 단계 날짜 이하인지임(짧은 접수번호는 아님).
+// KR 접수일 판정은 둘임(리뷰 C7 — 사람 결정 2026-12-21, design D10 151). 정기보고서 응답에는 접수일(rcept_dt)이 없어 접수번호 앞 8자리를 쓰는데,
+// 그 날짜는 접수일보다 하루 이를 수 있음(공시 목록 표본 100행 중 4행이 접수번호 날짜 + 1일).
+//   - krFiledBefore(엄격, 접수번호 날짜 < 단계 날짜): **값을 주는 문서**(재무 · 배당 · 주식 총수). 당일 접수분은 다음 단계부터 씀 —
+//     지난 날짜로 돌린 실행이 그날 아직 공개되지 않은 문서를 쓰지 않게(하루 늦게 볼 뿐 일찍 보지 않음).
+//   - krFiledOnOrBefore(느슨, ≤): **제동을 거는 문서**(감사의견 · 전환사채 상세 · 보류 행 · 단위 세기). 좁히면 당일 접수된 비적정 의견 ·
+//     발행결정을 하루 늦게 봄 — 사람 결정의 범위 밖이라 바꾸지 않음(D10 151 「열림」).
+// 짧은 접수번호는 둘 다 거짓(접수된 것으로 치지 않음).
+
+// krFiledBefore 는 접수번호 앞 8자리가 단계 날짜보다 앞인지임(당일 제외).
+func krFiledBefore(filingID, day string) bool {
+	return len(filingID) >= 8 && filingID[:8] < strings.ReplaceAll(day, "-", "")
+}
+
+// krFiledOnOrBefore 는 접수번호 앞 8자리가 단계 날짜 이하인지임(당일 포함 — 제동 문서만 씀).
 func krFiledOnOrBefore(filingID, day string) bool {
 	return len(filingID) >= 8 && filingID[:8] <= strings.ReplaceAll(day, "-", "")
 }

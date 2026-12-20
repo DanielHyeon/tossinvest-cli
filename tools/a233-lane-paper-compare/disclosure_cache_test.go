@@ -114,6 +114,14 @@ func dartSynthPeriod(t *testing.T, fixture, fromYear, toYear, fromRcept, toRcept
 
 // samsungDocs 는 삼성(00126380) · KB(00688996) 응답표임. 실표본: corpCode 발췌 · 2025 사업 · 2026 1분기 · 반기 · 3분기 · 2025 배당 · KB 기업개황.
 // 합성: 삼성 기업개황(KB 표본의 법인 · 종목 · 업종 코드만 바꿈), 삼성 2025 반기 · 3분기(2026 표본의 연도 · 접수번호만 바꿈).
+// samsungQ3Rcept 는 samsungDocs 의 2026 3분기 보고서 접수번호임 — **합성**: 표본의 실제 번호(20261116001482)에서 날짜 8자리만 직전 거래일(2026-11-13)로 옮김.
+// 까닭: 조립 시험 세계들의 단계 날짜(2026-11-16)가 그 보고서의 실제 접수번호 날짜와 같은데, 「접수번호 날짜 < 단계 날짜」(리뷰 C7 — 사람 결정
+// 2026-12-21, design D10 151) 뒤에는 실제 번호로는 그날 3분기가 보이지 않음. 실제 번호의 하루 경계는 TestAssembleLaneAKRAsOfBoundary 가 표본 그대로 봄.
+const (
+	samsungQ3RceptReal = "20261116001482"
+	samsungQ3Rcept     = "20261113001482"
+)
+
 func samsungDocs(t *testing.T) dartDocs {
 	t.Helper()
 	company := strings.NewReplacer(`"corp_code":"00688996"`, `"corp_code":"00126380"`, `"stock_code":"105560"`, `"stock_code":"005930"`, `"induty_code":"64992"`, `"induty_code":"26410"`).
@@ -123,7 +131,7 @@ func samsungDocs(t *testing.T) dartDocs {
 		"company 00126380":          []byte(company),
 		"company 00688996":          discFixture(t, "dart-02-company-kb.json"),
 		"fnltt 00126380 2025 11011": discFixture(t, "dart-03-fnltt-samsung-2025-11011.json"),
-		"fnltt 00126380 2026 11014": discFixture(t, "dart-04-fnltt-samsung-2026-11014.json"),
+		"fnltt 00126380 2026 11014": bytes.ReplaceAll(discFixture(t, "dart-04-fnltt-samsung-2026-11014.json"), []byte(samsungQ3RceptReal), []byte(samsungQ3Rcept)),
 		"fnltt 00126380 2026 11013": discFixture(t, "dart-09-fnltt-samsung-2026-11013.json"),
 		"fnltt 00126380 2026 11012": discFixture(t, "dart-10-fnltt-samsung-2026-11012.json"),
 		"fnltt 00126380 2025 11012": dartSynthPeriod(t, "dart-10-fnltt-samsung-2026-11012.json", "2026", "2025", "20260814003699", "20250814000001"),
@@ -156,7 +164,7 @@ func TestDiscCacheHitMakesNoCall(t *testing.T) {
 	mem := &discMem{resp: samsungDocs(t).resp}
 	s1 := testDiscSession(t, MarketKR, dir, 10, mem, discTestAt)
 	r1, noData, err := s1.dartFinancials(ctx, dartSamsungCorp, 2026, dartReprtQ3, "2026-11-16")
-	if err != nil || noData || r1.Report.FilingID != "20261116001482" {
+	if err != nil || noData || r1.Report.FilingID != samsungQ3Rcept {
 		t.Fatalf("first fetch %+v noData %v err %v", r1.Report, noData, err)
 	}
 	src1 := s1.take()

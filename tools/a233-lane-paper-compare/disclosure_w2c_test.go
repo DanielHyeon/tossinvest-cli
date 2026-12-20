@@ -44,7 +44,7 @@ func TestDiscBackfillReadsOnlyStageDayOriginals(t *testing.T) {
 	bf.backfill = true
 	waits := recordWaits(bf)
 	r, noData, err := bf.dartFinancials(ctx, dartSamsungCorp, 2026, dartReprtQ3, "2026-11-16")
-	if err != nil || noData || r.Report.FilingID != "20261116001482" {
+	if err != nil || noData || r.Report.FilingID != samsungQ3Rcept {
 		t.Fatalf("backfill read of the stage-day original: %+v noData %v err %v", r.Report, noData, err)
 	}
 	if _, noData, err := bf.dartFinancials(ctx, dartSamsungCorp, 2026, dartReprtFY, "2026-11-16"); err != nil || !noData {
