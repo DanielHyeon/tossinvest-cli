@@ -2229,3 +2229,46 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 - 리뷰: r1j 는 구현자 gstack 자기 리뷰 1회(`analysis/measurements/r1j-self-review.txt` — CRITICAL 0 · INFO 5). r1j2 는 문구 두 자리의 작은 수리라 리뷰 not-applicable(사용자 지시 2026-12-19 「간단한 건 리뷰 할 필요 없음」) — Manager 가 diff 를 읽고 변이로 검증했다.
 - 원문: `analysis/mutation/r1j-mgr-mutations.txt`(Manager 두 판 전체 출력) · 하네스 `analysis/harness/r1j_mgr_mutation/mutate.py`.
 - 아직: census 8곳 분류(종결 전) · 판 올림 · 저장소 전체 시험(병합 트리) · `make gate`(최종 트리) · 4.1 ~ 4.4 리뷰 · 5.x 사람 승인 항목.
+
+## 74. r1k · r1k2 병합 — 규칙 거울 판 올림 `2026-12-15` → `2026-12-20`(D10 132 (아) · D10 133 (타)) · 「다른 판」 판정을 고정하는 시험 — Manager 독립 검증(2026-12-20, 기능 브랜치 → `e137c3c3d`)
+
+**「지적 0건」 은 「결함 0건」 이 아니다.** 아래는 변이와 시험이 고정한 범위만 말한다.
+
+- 기능 브랜치에 들어간 커밋: `a38918098`(일반 병합 — r1k 끝 `3ea132b40`) · `e137c3c3d`(일반 병합 — r1k2 끝 `27fa5ed09`). 두 브랜치는 `a92f4b010`(r1k 코드 끝)에서 갈라졌고 겹치는 파일이 없다. 잰 트리는 `a92f4b010`(판 올림) · `27fa5ed09`(판 올림 + 새 시험)이고, 병합 트리에서 다시 잰 값은 아래 표 마지막 두 줄.
+- **판 올림이 바꾼 것**(`2f9927e29..a92f4b010`, 5 파일): `rules_dump.go` 의 `const rulesMirrorEdition` 한 줄과 주석 2줄 · 새 파일 `rules/rules-2026-12-20.json`(sha256 `f280bc9d4fb2dc3e839e47df18219b421d3367f1a8818887f917777acc47e00d`) · `r1f_editions_test.go` 의 지난 판 표에 12-15 한 줄 · 리포트 골든 `testdata/a233-lot1b-report-golden.txt` 의 판 줄 한 줄 · `docs/a233-rules-editions.md` 판 표 한 줄과 절차 줄. 거울 키 · 값은 그대로다 — 12-15 파일과 12-20 파일의 diff 는 「판」 · 「version」 두 줄뿐이고, `rules-dump` 출력의 sha256 이 새 파일과 같다. 옛 파일 셋(12-13 · 12-14 · 12-15)의 sha256 은 그대로다. 판 글자는 오늘 날짜 관례로 Manager 가 정했다.
+- **판을 올린 까닭**: 12-15 판 뒤로 판정을 바꾸는 코드(r1h 일봉 가드 · r1i 검증 진입 조건과 달력 사슬 · r1j 창 확인과 구멍 수 등급)가 들어왔다. `run` 의 검증 진입 조건은 갈린 단계에 찍힌 판이 지금 판과 같으면 손상, 다르면 다른 판으로 가르므로(`verify_gate.go` `otherEditionTail`), 판 글자를 안 올리면 옛 코드로 만든 단계가 「손상」 으로 읽힌다(D10 132 (아)).
+- **Manager 독립 변이가 찾은 생존 둘(Q6 · Q7)과 처분**: 「다른 판」 판정 `*was == *cur` 를 판 글자만 견주게(Q6) · sha 만 견주게(Q7) 바꾸어도 시험이 전부 통과했다. 기존 픽스처가 「둘 다 다름」 과 「둘 다 같음」 뿐이었기 때문이다. 판 올림이 만든 구멍이 아니라 r1i 때부터 있던 것이다. 닿는 곳은 `run` 이 멈출 때의 사유 글자(`state_other_edition` ↔ `state_mismatch` · `state_unreadable`)이고 매매 판정에는 닿지 않는다. 생산 코드를 고치지 않고 시험 전용 로트 r1k2 로 닫았다: `r1k2_edition_compare_test.go` 의 `TestR1k2EditionComparesBothParts`(한쪽만 같은 픽스처 둘 · 실제 판 × 두 길(다시 계산 실패 · 바이트 다름) × run / verify, 사유를 글자 그대로 단언). 재실행에서 Q6 · Q7 을 그 시험이 잡았다.
+- **구현자 기록이 「재지 못함」 으로 남긴 칸 하나를 Manager 가 쟀다**: `r1_mutation` 의 W01 · W02(표류 시험의 비교를 약하게 + 파일 값 한 글자)는 12-13 파일을 고치는데, 그 파일이 이제 지난 판이라 약하게 한 비교가 보지 않는다(잡은 것은 지난 판 보존 시험뿐). 지금 판 파일(12-20) 값을 고치는 꼴 Q10 · Q11 을 Manager 하네스에 더해 쟀다 — 둘 다 `TestRulesFileMatchesCode` · `TestRulesStampMatchesMirrorFile` 이 잡았다.
+- **무효 판 하나**(일부도 채택하지 않음): 구현자 A/B 첫 판 — 옛 쪽에서 `TestR1iReportDrawReadsNoDisk` 가 계측 변수 때문에 실패. 그 시험을 양쪽에서 빼고 다시 돌린 판을 채택했다(`analysis/measurements/r1k-ab.txt`, r1j A/B 와 같은 처분).
+- **Manager 쪽 잘못 둘**(결과에 닿지 않음 — 적어 둠):
+  - Manager 하네스 첫 `--dry` 가 `SyntaxError` 로 멈췄다. 사본 접두를 길이가 다른 글자로 바꾸는 일을, 틀에서 변이 목록을 자르는 자리를 구한 **뒤에** 해서 자르는 자리가 6자 어긋났다. 바꾸기를 앞으로 옮겨 고쳤다(변이 0개에서 멈춤 — 판 아님).
+  - 마무리 브리프에 구현자 변이 열두 묶음을 「148개 · CAUGHT 136」 으로 적었는데 원문의 결과 줄은 152개 · CAUGHT 줄 140(panic 인 C01 을 빼면 단언 139)이다. Manager 가 잘못 더했다. 아래 표는 원문을 센 값이다.
+- **절차 메모**: 판 올림 구현자가 변이 열두 묶음을 끝낸 뒤 기록 · 커밋 전에 멈췄다. 남은 일(빌드 실패 변이의 새 꼴 · 빠진 `r1_mutation` 묶음 · 기록 파일 · 커밋 · push)은 새 Opus 구현자가 시작 단언(HEAD · 추적 안 된 파일 목록 · 도는 변이 0)을 확인한 뒤 이어서 했다. 코드 커밋 셋(`b233ee323` · `af1e7fefb` · `a92f4b010`)은 앞 구현자, 기록 커밋 `3ea132b40` 은 뒤 구현자의 것이다.
+
+| 판 | 결과 | 대조군 · 원본 sha256 |
+|---|---|---|
+| r1k 코드 끝 `a92f4b010` — 도구 시험 전건 · `go vet` · `gofmt -l`(Manager, 10:12) | 904 / 0(하위 725 / 0) · rc 0 · 빈 출력. 구현자가 14:10 에 다시 잰 값도 같음(`analysis/measurements/r1k-tests.txt`) | — |
+| 생산 토큰 해시 `2f9927e29` ↔ `a92f4b010` | 다름 — 파일 2(`rules_dump.go` · 새 `rules/rules-2026-12-20.json`). 생산 .go 60 파일 · 토큰 118913 은 같음(상수 글자와 주석만) | — |
+| 생산 토큰 해시 `a92f4b010` ↔ `3ea132b40`(기록 커밋) | 같음 — 커밋에 든 11 파일은 전부 `analysis` 아래 | — |
+| 구현자 A/B `2f9927e29` ↔ `a92f4b010`(구현자 측정) | 단계 3,261 · 리포트 235 · BAD 0. 다른 것은 inputs 의 판 도장(661) · 리포트의 판 표시(43)뿐, 순번이 섞인 14 는 다중집합 동일 | `analysis/measurements/r1k-ab.txt` |
+| 구현자 변이 열네 판 177(구현자 측정 — Manager 는 기록 원문의 결과 줄을 다시 셈) | 단언 CAUGHT 163 · 지정 시험 밖 시험이 잡음 3(N1 · E8 · M10) · 미적용 8 · 빌드 실패 1(O01) · panic 만 2(C01 · G15) · 생존 0 | 열네 판 모두 앞뒤 통과 · `f5bf12d0…` 불변 · rc 0 · 디스크 여유 최저 328.3 GB |
+| Manager 독립 변이 판 1 — 9개(`a92f4b010`, 10:13 ~ 10:35) | 잡힘 7 · **생존 2(Q6 · Q7)** | 앞뒤 통과 · `f5bf12d0…` 불변 |
+| r1k2 끝 `27fa5ed09` — 도구 시험 전건 · `go vet` · `gofmt -l` | 905 / 0(하위 735 / 0) · rc 0 · 빈 출력 | — |
+| 생산 토큰 해시 `a92f4b010` ↔ `27fa5ed09` | 같음(60 파일 · 118913) — r1k2 는 시험 1 파일 · `analysis` 6 파일 추가뿐 | — |
+| r1k2 구현자 변이 9(구현자 측정) | CAUGHT 9 · 생존 0 | 구현자 기록 `analysis/measurements/r1k2-mutation.txt` |
+| Manager 독립 변이 판 2 — 9개(`27fa5ed09`, 11:15 ~ 11:47) | 잡힘 9 · 생존 0 | 앞뒤 통과 · `fe8c5710…` 불변 |
+| Manager 독립 변이 판 3 — Q10 · Q11(`27fa5ed09`, 14:16 ~ 14:23) | 잡힘 2 · 생존 0 | 앞뒤 통과 · `fe8c5710…` 불변 |
+| 디스크 여유 최저(판별 전용 캐시 드라이브 · 임시 · 루트) | 판 1 · 2: 328.4 / 177.1 / 328.4 GB · 판 3: 329.6 / 177.3 / 329.6 GB | — |
+| 병합 트리 `e137c3c3d` — 도구 시험 전건 | 905 / 0(하위 735 / 0 · 95.2 s) · `go vet` rc 0 · `gofmt -l` 빈 출력(Manager 14:44 ~ 14:45 — 구현자가 push 전에 잰 값도 같음) | — |
+| 병합 트리 생산 토큰 해시 `27fa5ed09` ↔ `e137c3c3d` | 같음(60 파일 · 118913) — tree `c02b0fa1…` 는 두 브랜치 끝을 `git merge-tree` 로 합친 결과와 같음 | — |
+
+- **잡힘이 아닌 구현자 변이 14개의 처분**(원문 `analysis/mutation/r1k-mutations.txt` 의 처분 표와 대조함):
+  - 미적용 8 — 앵커가 옛 판 글자이거나(E1 · E7 · M3 · M4 · R6) r1i 가 코드를 옮겼기 때문이다(S06 · V01 · V02). 새 꼴 N1 · N3 · N5 · N6 · S06n · V01n · V02n 을 같은 로트에서 쟀고 전부 시험이 잡았다(N1 은 아래).
+  - 지정 시험 밖 3 — N1(판 글자를 12-15 로 되돌림): 12-15 파일이 코드 출력과 같은 바이트라 표류 시험은 통과하고, `TestRulesPastEditionFilesKept` 가 「지금 판이 지난 판 표에 있음」 으로, 리포트 골든 시험이 판 줄로 잡는다. 표류 시험이 못 보는 되돌림을 판 올림 절차 ④ · ⑤(골든 판 줄 · 앞 판을 표에 더함)가 잡는다는 뜻이다. E8 · M10: 옛 꼴이 고치는 12-15 파일이 이제 지난 판이다 — 새 꼴 N4 · N9 가 지정 시험에 잡혔다.
+  - 빌드 실패 1 — O01(판 만들기를 클라이언트를 연 뒤로 옮김): r1i 뒤로 `verifyState(state, &stamp)` 가 옮긴 선언보다 앞에 와서 컴파일되지 않는다. 컴파일되는 새 꼴 O01n 을 재서 `TestR1PinRunStampErrorStopsBeforeClients` 가 잡았다(panic 없음).
+  - panic 만 2 — C01(nil 역참조) · G15(코드가 일부러 멈추는 자리). panic 없는 같은 뜻 꼴 M11 · M12 · M13 이 잡혔고 가드 자체는 M14 · g1 ~ g4 가 잡는다(review §66 · §68 과 같은 모양).
+- **거울에 없는 새 규칙 숫자**(12-15 판 뒤 생산 코드에 생긴 이름 있는 숫자 — `analysis/measurements/r1k-unmirrored-numbers.txt`): `indexGapNormalMax` 2 · `indexGapDowngradeMax` 9 · `indexRecentGapLimit` 3 · `gapCapLadder` 0.9 / 0.7 / 0.5 · `windowTimeLimit` 60초. 이번 판에는 넣지 않았다(새 거울 키 0). 넣을지는 사람에게 묻는다 — 넣으면 거울 키가 늘어 판을 한 번 더 올려야 한다.
+- **회귀 시험 선정(저장소 규칙 — 통합 리팩토링 가이드 3 · 9절)**: 바뀐 것은 오프라인 비교 도구의 상수 한 줄 · 거울 파일 · 골든 한 줄 · 시험 파일이다. 실행: 도구 패키지 시험 전건 · `go vet` · `gofmt -l` · 생산 토큰 해시 · 거울 파일 대조 · A/B(구현자) · 변이(구현자 177 + r1k2 9 + Manager 세 판). **실행하지 않음**: 경합 검사(`-race`) · 벤치마크(동시성 · 성능을 바꾸는 줄 없음) · 저장소 전체 시험 · `make gate` · `make sdd-check`(이 작업에서 요청 없음) · 실 API 호출(5.2 사람 승인 전).
+- 리뷰: r1k 는 상수 한 줄과 주석, r1k2 는 시험 전용이라 gstack 리뷰 not-applicable(사용자 지시 2026-12-19 「간단한 건 리뷰 할 필요 없음」) — Manager 가 diff 를 읽고 변이로 검증했다. FLM not-applicable: 기존 Go 함수 본문 편집 0(바뀐 것은 패키지 수준 `const` · `var` 표와 새 파일의 새 함수).
+- 원문: `analysis/mutation/r1k-mgr-mutations.txt`(Manager 세 판 전체 출력) · 하네스 `analysis/harness/r1k_mgr_mutation/mutate.py` · 구현자 `analysis/mutation/r1k-mutations.txt`.
+- 아직: 거울에 없는 숫자를 넣을지(사람 결정) · census 8곳 분류(종결 전) · 저장소 전체 시험(병합 트리) · `make gate`(최종 트리) · 4.1 ~ 4.4 리뷰 · 5.x 사람 승인 항목.

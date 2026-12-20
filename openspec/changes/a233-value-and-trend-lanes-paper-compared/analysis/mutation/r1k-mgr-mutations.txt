@@ -1,0 +1,80 @@
+# a233 r1k(규칙 거울 판 올림 2026-12-15 → 2026-12-20) · r1k2(시험 전용) Manager 독립 변이 — 하네스 analysis/harness/r1k_mgr_mutation/mutate.py
+# (r1f_mutation/mutate.py 틀을 읽어 변이 목록만 바꿔 끼움: 사본에서만 · 무변이 대조군 앞뒤 · 앵커 1회 · 원본 sha256 불변 · need 를 다 잡고 panic 이 없을 때만 CAUGHT).
+# 감싸개 analysis/harness/r1k_mutation/run.py(판별 전용 go 캐시 · DISK 줄 · 시작 여유 20 GB 미만이면 중단). 실호출 0. 사본 접두 a233-r1kmgr-mut-.
+# 실행: python3 -I <run.py> <워크트리 루트> <C>/analysis/harness/r1k_mgr_mutation/mutate.py [변이 id …]   (워크트리 = 검증용 detached, 판 앞뒤 HEAD 불변 · 잔여 사본 0 · 캐시 폴더 지워짐)
+#
+# 판 1 — 트리 a92f4b010(r1k 코드 끝), 2026-12-20 10:13 ~ 10:35 KST. 대조군 앞뒤 SURVIVED [](= GREEN), 원본 sha256 f5bf12d0… 불변, harness rc 0.
+#   합계 9: CAUGHT 7 · SURVIVED 2(Q6 · Q7 — 「다른 판」 판정 `*was == *cur` 를 판 글자만 / sha 만 견주게 바꿈). 실제 생존.
+#   원인: 기존 픽스처가 「둘 다 다름」 · 「둘 다 같음」 뿐(r1i 때부터 — 판 올림이 만든 구멍이 아님). 닿는 곳은 run 이 멈출 때의 사유 글자(state_other_edition ↔ state_mismatch · state_unreadable)이고 매매 판정에는 닿지 않음.
+# 판 2 — 트리 27fa5ed09(r1k2 끝 = a92f4b010 + 시험 전용), 2026-12-20 11:15 ~ 11:47 KST. 대조군 앞뒤 SURVIVED [], 원본 sha256 fe8c5710… 불변, harness rc 0.
+#   합계 9: CAUGHT 9 · SURVIVED 0. Q6 · Q7 → TestR1k2EditionComparesBothParts(한쪽만 같은 픽스처 둘 × 두 길).
+# 판 3 — 트리 27fa5ed09, 2026-12-20 14:16:47 ~ 14:23:22 KST, 변이 Q10 · Q11 만(판 2 뒤에 하네스에 더함). 대조군 앞뒤 SURVIVED [], 원본 sha256 fe8c5710… 불변, harness rc 0.
+#   합계 2: CAUGHT 2. 구현자 기록(r1k-mutations.txt 묶음 14)이 「재지 못함」 으로 남긴 칸 — r1_mutation W01 · W02 는 12-13 파일 값을 바꾸는데 그 파일이 이제 지난 판이라
+#   약하게 한 비교가 보지 않음. 지금 판 파일(12-20) 값을 바꾸는 꼴로 다시 잼: 둘 다 TestRulesFileMatchesCode(cli rules-dump stdout 바이트 비교 · 바이트 비교) · TestRulesStampMatchesMirrorFile 이 잡음.
+# 판 1 · 2 를 돌린 하네스에는 Q10 · Q11 이 없었음(변이 9). 지금 커밋된 하네스는 변이 11 이고 Q1 ~ Q9 의 정의는 그대로임.
+# 디스크 여유 최저(판별 전용 캐시 드라이브 / 임시 / 루트, GB): 판 1 328.4 / 177.1 / 328.4 · 판 2 328.4 / 177.1 / 328.4 · 판 3 329.6 / 177.3 / 329.6.
+
+===== 판 1 — a92f4b010
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1k_mgr_mutation/mutate.py args -
+DISK start gocache=329.9 tmp=177.4 root=329.9
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T101350-4052403 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T101350-4052403)
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1
+CONTROL (무변이) SURVIVED []
+Q1 CAUGHT | 거울 version 을 바로 앞 판으로 손으로 적음(r1f_mgr M8 의 새 꼴) | need TestRulesFileMatchesCode | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q2 CAUGHT | 거울 「판」 을 바로 앞 판으로 손으로 적음 | need TestRulesFileMatchesCode | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q3 CAUGHT | 판 도장의 판 글자를 바로 앞 판으로 손으로 적음(r1f_mgr M6 의 새 꼴) | need TestRulesStampMatchesMirrorFile | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileReadByTestsOnly, TestRulesStampMatchesMirrorFile
+Q4 CAUGHT | 지금 판 파일: 값은 같고 바이트만 다름(빈칸 하나) | need TestRulesFileMatchesCode | 잡은 시험: TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q5 CAUGHT | 지금 판 파일의 version 글자만 옛 판 | need TestRulesFileMatchesCode | 잡은 시험: TestRulesFileKeysMatch1209, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q6 SURVIVED | 다른 판 판정이 판 글자만 견줌(sha 가 달라도 같은 판으로 봄) | need  | 잡은 시험: -
+Q7 SURVIVED | 다른 판 판정이 sha 만 견줌(판 글자가 달라도 같은 판으로 봄 — 측정) | need  | 잡은 시험: -
+Q8 CAUGHT | 제안 폴더 이름에 판 글자 대신 sha 앞 12자 | need  | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRecomputeFailureEdition/no_stamp_(run), TestR1iRecomputeFailureEdition/other_edition_(run), TestR1iRunRefusesBeforeOpening, TestR1iRunRefusesBeforeOpening/old_record_without_stamp,_bytes_differ_(row_4), TestR1iRunRefusesBeforeOpening/other_edition,_bytes_differ_(row_4)
+Q9 CAUGHT | 리포트 골든의 판 줄을 옛 판으로 되돌림 | need TestReportGoldenAndDeterministic | 잡은 시험: TestReportGoldenAndDeterministic
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f5bf12d0204ed6a64b3be37040ed850b76ddb9eff59ee8e4f5f9546a363063b1 unchanged
+합계 CAUGHT 7 · SURVIVED 2
+DISK end gocache=328.4 tmp=177.1 root=328.4
+DISK min gocache=328.4 tmp=177.1 root=328.4
+WRAP results 9 · harness rc 0
+GOCACHE removed True
+rc 0
+
+===== 판 2 — 27fa5ed09
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1k_mgr_mutation/mutate.py args -
+DISK start gocache=329.1 tmp=177.1 root=329.1
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/27fa5ed098c0-20261220T111544-197512 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/27fa5ed098c0-20261220T111544-197512)
+SOURCE sha256 fe8c5710440ffe4b18ca4dbde5281f768aa429ce69bf88a00c4151cdaa68b173
+CONTROL (무변이) SURVIVED []
+Q1 CAUGHT | 거울 version 을 바로 앞 판으로 손으로 적음(r1f_mgr M8 의 새 꼴) | need TestRulesFileMatchesCode | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q2 CAUGHT | 거울 「판」 을 바로 앞 판으로 손으로 적음 | need TestRulesFileMatchesCode | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q3 CAUGHT | 판 도장의 판 글자를 바로 앞 판으로 손으로 적음(r1f_mgr M6 의 새 꼴) | need TestRulesStampMatchesMirrorFile | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileReadByTestsOnly, TestRulesStampMatchesMirrorFile
+Q4 CAUGHT | 지금 판 파일: 값은 같고 바이트만 다름(빈칸 하나) | need TestRulesFileMatchesCode | 잡은 시험: TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q5 CAUGHT | 지금 판 파일의 version 글자만 옛 판 | need TestRulesFileMatchesCode | 잡은 시험: TestRulesFileKeysMatch1209, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q6 CAUGHT | 다른 판 판정이 판 글자만 견줌(sha 가 달라도 같은 판으로 봄) | need  | 잡은 시험: TestR1k2EditionComparesBothParts, TestR1k2EditionComparesBothParts/bytes_differ/same_edition,_sha_differs/run, TestR1k2EditionComparesBothParts/recompute_fails/same_edition,_sha_differs/run
+Q7 CAUGHT | 다른 판 판정이 sha 만 견줌(판 글자가 달라도 같은 판으로 봄 — 측정) | need  | 잡은 시험: TestR1k2EditionComparesBothParts, TestR1k2EditionComparesBothParts/bytes_differ/same_sha,_edition_differs/run, TestR1k2EditionComparesBothParts/recompute_fails/same_sha,_edition_differs/run
+Q8 CAUGHT | 제안 폴더 이름에 판 글자 대신 sha 앞 12자 | need  | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRecomputeFailureEdition/no_stamp_(run), TestR1iRecomputeFailureEdition/other_edition_(run), TestR1iRunRefusesBeforeOpening, TestR1iRunRefusesBeforeOpening/old_record_without_stamp,_bytes_differ_(row_4), TestR1iRunRefusesBeforeOpening/other_edition,_bytes_differ_(row_4), TestR1k2EditionComparesBothParts, TestR1k2EditionComparesBothParts/bytes_differ/same_edition,_sha_differs/run, TestR1k2EditionComparesBothParts/bytes_differ/same_sha,_edition_differs/run, TestR1k2EditionComparesBothParts/recompute_fails/same_edition,_sha_differs/run, TestR1k2EditionComparesBothParts/recompute_fails/same_sha,_edition_differs/run
+Q9 CAUGHT | 리포트 골든의 판 줄을 옛 판으로 되돌림 | need TestReportGoldenAndDeterministic | 잡은 시험: TestReportGoldenAndDeterministic
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 fe8c5710440ffe4b18ca4dbde5281f768aa429ce69bf88a00c4151cdaa68b173 unchanged
+합계 CAUGHT 9
+DISK end gocache=328.4 tmp=177.3 root=328.4
+DISK min gocache=328.4 tmp=177.1 root=328.4
+WRAP results 9 · harness rc 0
+GOCACHE removed True
+rc 0
+
+===== 판 3 — 27fa5ed09 (Q10 · Q11)
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1k_mgr_mutation/mutate.py args Q10 Q11
+DISK start gocache=329.9 tmp=177.3 root=329.9
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/27fa5ed098c0-20261220T141647-706411 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/27fa5ed098c0-20261220T141647-706411)
+SOURCE sha256 fe8c5710440ffe4b18ca4dbde5281f768aa429ce69bf88a00c4151cdaa68b173
+CONTROL (무변이) SURVIVED []
+Q10 CAUGHT | 표류 시험의 바이트 비교 → 길이 비교 + 지금 판 파일 값 한 글자(길이 같음) | need TestRulesFileMatchesCode | 잡은 시험: TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q11 CAUGHT | 잎 비교에서 atr 묶음 건너뜀 + 지금 판 파일의 atr 값 한 글자 | need TestRulesFileMatchesCode | 잡은 시험: TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 fe8c5710440ffe4b18ca4dbde5281f768aa429ce69bf88a00c4151cdaa68b173 unchanged
+합계 CAUGHT 2
+DISK end gocache=329.6 tmp=177.3 root=329.6
+DISK min gocache=329.6 tmp=177.3 root=329.6
+WRAP results 2 · harness rc 0
+GOCACHE removed True
+rc 0
