@@ -227,6 +227,8 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	// 공시 상한은 단계를 버리지 않으므로(D10 72 — 남은 종목 refresh_deferred) 여기 오지 않음: 「올려 다시 실행」 문구는 단계 미기록 경로(공식 상한)에만 둠.
 	failed := func(err error) error {
 		err = fmt.Errorf("%w (HTTP attempts %d)", err, a.Attempts())
+		// 멈춘 실행(5xx · 429 · 401)이 가장 알아야 할 값이라 실패 문구에도 전송 계측을 붙임(성공하면 아래 stdout 줄).
+		err = fmt.Errorf("%w (전송 계측 — %s)", err, rec.meter.String())
 		if !krFills {
 			err = fmt.Errorf("%w (disclosure HTTP attempts %d)", err, ds.group(m).calls)
 		}
@@ -264,6 +266,8 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	if !krFills {
 		fmt.Fprintf(stdout, "run: 공시 HTTP 시도 %d / 상한 %d\n", ds.group(m).calls, discMax)
 	}
+	// 전송 계측 줄(run_meter.go — tasks 5.2 가 세는 401 · 토큰 발급 횟수 · 한도 헤더). 「HTTP 시도」 줄이 마지막이라는 계약은 그대로 둠.
+	fmt.Fprintf(stdout, "run: 전송 계측 — %s\n", rec.meter.String())
 	fmt.Fprintf(stdout, "run: HTTP 시도 %d / 상한 %d\n", a.Attempts(), maxCalls)
 	return nil
 }

@@ -55,6 +55,8 @@ type sourceRecorder struct {
 	// tokenLast 는 가장 최근에 서버로 보낸 요청이 토큰 발급 POST 였는지임(거절한 요청은 보낸 것이 아니라 바꾸지 않음). 응답 · 본문은 보지 않음 —
 	// 어댑터가 「논리 호출이 토큰 발급에서 끝났는가」 를 아는 유일한 자리(official.go errorOutcome, 리뷰 A①).
 	tokenLast bool
+	// meter 는 서버로 보낸 요청의 결과 계측임(run_meter.go — 상태 코드 · 토큰 발급 횟수 · 한도 헤더, 판정 입력 아님).
+	meter callMeter
 }
 
 // tokenEnded 는 가장 최근에 보낸 요청이 토큰 발급 POST 였는지임.
@@ -92,6 +94,7 @@ func (r *sourceRecorder) RoundTrip(req *http.Request) (*http.Response, error) {
 	}
 	r.tokenLast = name == "" // 여기까지 온 요청은 허용 목록 GET(name 있음) 아니면 토큰 발급 POST 뿐
 	resp, err := r.base.RoundTrip(req)
+	r.meter.note(name == "", resp, err)
 	if err != nil || name == "" || resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return resp, err
 	}

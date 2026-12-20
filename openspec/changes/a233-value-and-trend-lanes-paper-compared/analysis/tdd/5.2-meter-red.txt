@@ -1,0 +1,6 @@
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.test]
+./run_meter_test.go:67:22: rec.meter undefined (type *sourceRecorder has no field or method meter)
+./run_meter_test.go:83:17: rec.meter undefined (type *sourceRecorder has no field or method meter)
+./run_meter_test.go:87:26: rec.meter undefined (type *sourceRecorder has no field or method meter)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [build failed]
+FAIL

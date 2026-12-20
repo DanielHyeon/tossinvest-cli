@@ -33,6 +33,8 @@ def _narrow_sh(root, cmd, timeout=1200):
 r4.sh = _narrow_sh
 
 GATE, RUNF, CMD = "backtest_fetch_gate.go", "backtest_fetch.go", "backtest_fetch_cmd.go"
+# 한도 헤더 읽기(fetchReadLimits)는 전송 계측과 같이 쓰려고 받기 파일 밖으로 옮겼다(D10 149 — 본문 그대로). F08a ~ F09 의 대상 파일만 바뀐다.
+LIMF = "ratelimit_header.go"
 
 T_CAP = ["TestFetchGateDailyCap"]
 T_FIRST = ["TestFetchGateWritesCallBeforeSending"]
@@ -94,10 +96,10 @@ r4.M = [
     ("F05", "tool", GATE, LEDGER, LEDGER.replace("if err != nil", "if false && err != nil"), T_FIRST, "원장 쓰기 실패에도 보냄"),
     ("F06", "tool", GATE, "\t\t\tg.stop = fetchStop401\n", "\t\t\t_ = fetchStop401\n", T_401, "401 걸쇠 삭제"),
     ("F07", "tool", GATE, "\t\t\tg.stop = fetchStopToken\n", "\t\t\t_ = fetchStopToken\n", T_TOKEN, "토큰 실패 걸쇠 삭제(문 쪽)"),
-    ("F08a", "tool", GATE, "\t\tif err != nil || n < 0 {\n\t\t\treturn fetchLimits{}\n\t\t}\n", "\t\tif err != nil || n < 0 {\n\t\t\tn = 1\n\t\t}\n", T_LIMITS, "헤더 하나 빠져도 「앎」(빠진 값을 1 로 침)"),
-    ("F08b", "tool", GATE, "\t\tif err != nil || n < 0 {\n", "\t\tif err != nil {\n", T_LIMITS, "음수 헤더 받음"),
-    ("F08c", "tool", GATE, "\tif v[0] < 1 {\n", "\tif v[0] < 0 {\n", T_LIMITS, "Limit 0 받음"),
-    ("F09", "tool", GATE, "\t\tn, err := strconv.Atoi(h.Get(name))\n", "\t\tf, err := strconv.ParseFloat(h.Get(name), 64)\n\t\tn := int(f)\n", T_LIMITS, "정수 아닌 헤더 받음"),
+    ("F08a", "tool", LIMF, "\t\tif err != nil || n < 0 {\n\t\t\treturn fetchLimits{}\n\t\t}\n", "\t\tif err != nil || n < 0 {\n\t\t\tn = 1\n\t\t}\n", T_LIMITS, "헤더 하나 빠져도 「앎」(빠진 값을 1 로 침)"),
+    ("F08b", "tool", LIMF, "\t\tif err != nil || n < 0 {\n", "\t\tif err != nil {\n", T_LIMITS, "음수 헤더 받음"),
+    ("F08c", "tool", LIMF, "\tif v[0] < 1 {\n", "\tif v[0] < 0 {\n", T_LIMITS, "Limit 0 받음"),
+    ("F09", "tool", LIMF, "\t\tn, err := strconv.Atoi(h.Get(name))\n", "\t\tf, err := strconv.ParseFloat(h.Get(name), 64)\n\t\tn := int(f)\n", T_LIMITS, "정수 아닌 헤더 받음"),
     ("F10", "tool", GATE, "\t\tbase = 2 * time.Second / time.Duration(g.minLimit)\n", "\t\tbase = 1 * time.Second / time.Duration(g.minLimit)\n", T_KNOWN, "간격을 1 ÷ Limit 로"),
     ("F11", "tool", GATE, "\tif l.remaining == 0 {\n", "\tif false && l.remaining == 0 {\n", T_KNOWN, "Remaining 0 에 안 쉼"),
     ("F12", "tool", GATE, "const fetchUnknownInterval = time.Second\n", "const fetchUnknownInterval = 0 * time.Second\n", T_UNKNOWN, "미상 간격 0"),

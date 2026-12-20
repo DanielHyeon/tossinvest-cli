@@ -12,7 +12,6 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"strconv"
 	"time"
 
 	"github.com/JungHoonGhae/tossinvest-cli/internal/domain"
@@ -38,29 +37,6 @@ type fetchCall struct {
 	Market   string `json:"market"`
 	RunID    string `json:"run_id"`
 	Endpoint string `json:"endpoint"`
-}
-
-// fetchLimits 는 응답의 한도 헤더 셋임. ok 는 셋 다 있고 정수이고 범위 안일 때만 참.
-type fetchLimits struct {
-	ok                      bool
-	limit, remaining, reset int
-}
-
-// fetchReadLimits 는 X-RateLimit-Limit(초당 허용) · -Remaining · -Reset(토큰 1개 재충전 예상 초)을 읽음.
-// 하나라도 없거나 비었거나 정수가 아니거나 Limit < 1 · Remaining < 0 · Reset < 0 이면 ok=false(값도 싣지 않음 — 한도 미상).
-func fetchReadLimits(h http.Header) fetchLimits {
-	var v [3]int
-	for i, name := range []string{"X-RateLimit-Limit", "X-RateLimit-Remaining", "X-RateLimit-Reset"} {
-		n, err := strconv.Atoi(h.Get(name))
-		if err != nil || n < 0 {
-			return fetchLimits{}
-		}
-		v[i] = n
-	}
-	if v[0] < 1 {
-		return fetchLimits{}
-	}
-	return fetchLimits{ok: true, limit: v[0], remaining: v[1], reset: v[2]}
 }
 
 // fetchSeen 은 가장 최근 GET 응답의 상태 코드와 한도 헤더임(전송 오류면 빈 값).
