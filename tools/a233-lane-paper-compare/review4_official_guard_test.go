@@ -193,3 +193,32 @@ func TestReview4TokenExchangeFailureStopsRun(t *testing.T) {
 		})
 	}
 }
+
+// TestReview4TokenExchangeFailureReason 은 토큰 발급에서 끝난 실패의 사유 글자를 고정함(변이 판의 생존 K06 — 사유를 안 바꿔도 실행 시험이 통과했음):
+// 401 · 403 이면 official_auth 그대로, 그 밖은 official_token_failed 이고 일시 실패 걸쇠를 걸지 않음 — 원래 사유(official_server 등)로 남으면
+// 「다시 돌리면 받을 수 있는 실패」 걸쇠가 같이 걸림. 발급에서 끝나지 않은 실패는 사유 · 걸쇠가 전과 같음(대조).
+func TestReview4TokenExchangeFailureReason(t *testing.T) {
+	server := fmt.Errorf("made-up: %w", official.ErrServer)
+	for _, c := range []struct {
+		name      string
+		err       error
+		ended     bool
+		reason    string
+		auth      bool
+		transient string
+		attempts  int
+	}{
+		{"exchange ends on a server error", server, true, officialReasonTokenFailed, true, "", 1},
+		{"exchange ends on a redirect", &official.APIError{Code: 302, Body: "x"}, true, officialReasonTokenFailed, true, "", 1},
+		{"exchange ends on 401", fmt.Errorf("made-up: %w", official.ErrAuth), true, officialReasonAuth, true, "", 1},
+		{"a GET ends on a server error", server, false, "official_server", false, "official_server", 0},
+		{"a GET ends on a redirect", &official.APIError{Code: 302, Body: "x"}, false, "official_api_302", false, "official_api_302", 0},
+	} {
+		a := &officialAdapter{tokenEnded: func() bool { return c.ended }}
+		st, reason := a.errorOutcome(c.err)
+		if st != officialStatusUnconfirmed || reason != c.reason || a.authStopped != c.auth || a.Transient() != c.transient || a.attempts != c.attempts {
+			t.Errorf("%s: status %s reason %s auth latch %v transient %q attempts %d, want unconfirmed %s %v %q %d",
+				c.name, st, reason, a.authStopped, a.Transient(), a.attempts, c.reason, c.auth, c.transient, c.attempts)
+		}
+	}
+}

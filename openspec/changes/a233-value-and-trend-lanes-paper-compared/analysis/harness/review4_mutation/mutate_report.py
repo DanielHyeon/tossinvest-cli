@@ -5,6 +5,7 @@
 
 틀(대조군 앞뒤 · 원복 sha256 대조 · 판정)은 옆 파일 mutate.py 의 것을 그대로 쓰고 목록만 바꾼다(-I 라 경로로 직접 싣는다).
 P01 ~ P11 은 시험을 쓰기 전에 정한 목록이고 P12 ~ P14 는 구현 뒤에 더했다(앵커는 모두 구현 뒤에 적음).
+첫 판(b5ba83d77)에서 P09 가 빌드 실패(「declared and not used: coded」)로 무효였다 — 변이 글자를 `if true || !coded {` 로 고쳐 P09 만 다시 돌린다.
 """
 import importlib.util
 import os
@@ -39,7 +40,7 @@ r4.M = [
     ("P07", "tool", "report.go", BACKFILL, "\t\t\t\t\tif false && slices.ContainsFunc(x.miss, discBackfillMiss) {\n", T_GAPS, "원문 없음을 세지 않음"),
     # ── (라) C6 감사의견 못 읽음의 사유
     ("P08", "tool", "report_w3cc.go", OTHER, "\t\t\t\t\t\t\t_ = c\n\t\t\t\t\t\t\taddCode(reportAuditNoCode, rec.Symbol)\n", T_AUDIT, "다른 결측 사유를 다시 「사유 기록 없음」 으로"),
-    ("P09", "tool", "report_w3cc.go", "\t\t\t\t\tif !coded {\n", "\t\t\t\t\tif true {\n", T_AUDIT, "audit_ 코드가 있는 기록에도 「감사 코드 없음」 을 덧붙임"),
+    ("P09", "tool", "report_w3cc.go", "\t\t\t\t\tif !coded {\n", "\t\t\t\t\tif true || !coded {\n", T_AUDIT, "audit_ 코드가 있는 기록에도 「감사 코드 없음」 을 덧붙임"),
     # ── (마) d2-3 구멍 줄의 하향 전 상한
     ("P10", "tool", "report_r1j.go", "accountCap(AccountA, m, g))", "ratio(RegimeCap(g.Regime)))", T_CAP, "하향 전 상한을 다시 국면 이름의 상한으로"),
     ("P11", "tool", "report_w3cc.go", OTHER, OTHER + "\t\t\t\t\t\t\tdelete(unread, rec.Symbol)\n", T_AUDIT, "audit_ 코드 없는 기록을 못 읽음 수에서 뺌(경고를 좁힘)"),

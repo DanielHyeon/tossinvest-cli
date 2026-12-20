@@ -72,7 +72,7 @@ M = [
     ("K03", "tool", "source_record.go", '\tr.tokenLast = name == ""', "\tr.tokenLast = false", TOKEN_T, "기록 전송이 표지를 세우지 않음"),
     ("K04", "tool", "run_cmd.go", "\ta.tokenEnded = rec.tokenEnded", "\t_ = rec.tokenEnded", TOKEN_T, "run 이 표지를 어댑터에 잇지 않음"),
     ("K05", "tool", "source_record.go", '\tr.tokenLast = name == ""', "\tr.tokenLast = true", [], "GET 뒤에도 표지가 참(성공한 발급 뒤 GET 실패를 발급 실패로 셈 — 측정)"),
-    ("K06", "tool", "official.go", TOKEN, "\t\ta.attempts++\n\t\ta.authStopped = true\n", [], "사유를 official_token_failed 로 바꾸지 않음(측정)"),
+    ("K06", "tool", "official.go", TOKEN, "\t\ta.attempts++\n\t\ta.authStopped = true\n", ["TestReview4TokenExchangeFailureReason"], "사유를 official_token_failed 로 바꾸지 않음(첫 판에서는 need 없는 측정 — 살아남아 사유 글자 시험을 더함)"),
     # ── (라) 3xx 일시 실패
     ("R01", "tool", "official.go", "\treturn officialTransientReasons[reason] || officialRedirectReason.MatchString(reason)\n", "\treturn officialTransientReasons[reason]\n", ["TestReview4RedirectIsTransient", "TestReview4RedirectStopsTheWindowAsTransient"], "3xx 를 일시 실패로 보지 않음(옛 규칙으로)"),
     ("R02", "tool", "official.go", "`^official_api_3[0-9]{2}$`", "`^official_api_3[1-9][0-9]$`", ["TestReview4RedirectIsTransient"], "300 을 뺌(아래 경계)"),
