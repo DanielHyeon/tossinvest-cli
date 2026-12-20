@@ -1,0 +1,22 @@
+시작 2026-12-21 04:58:13 KST HEAD 9b5532b4452a51ca7238a71520b48afbc22c8aeb DISK 여유 333.5 GB 변이 16
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+T01 | tool | 보낸 요청을 세지 않음 | CAUGHT | 실패 3: TestCallMeterCountsTransport, TestRunFailureCarriesMeter, TestRunPrintsMeterLine
+T02 | tool | GET 과 토큰 발급을 뒤바꿔 셈 | CAUGHT | 실패 3: TestCallMeterCountsTransport, TestRunFailureCarriesMeter, TestRunPrintsMeterLine
+T03 | tool | 실패한 토큰 발급도 2xx 로 셈 | CAUGHT | 실패 1: TestCallMeterCountsTransport
+T04 | tool | 전송 오류를 세지 않음 | CAUGHT | 실패 1: TestCallMeterCountsTransport
+T14 | tool | 거절한 요청(보내지 않음)도 셈 | CAUGHT | 실패 1: TestCallMeterCountsTransport
+T15 | tool | 401 을 다른 4xx 와 합쳐 셈 | CAUGHT | 실패 3: TestCallMeterCountsTransport, TestRunFailureCarriesMeter, TestRunPrintsMeterLine
+T05 | tool | 토큰 응답의 한도 헤더를 섞음 | CAUGHT | 실패 1: TestCallMeterCountsTransport
+T06 | tool | remaining 최솟값 대신 최근 값 | CAUGHT | 실패 1: TestCallMeterCountsTransport
+T07 | tool | reset 최댓값 대신 최근 값 | CAUGHT | 실패 1: TestCallMeterCountsTransport
+T08 | tool | limit 최근 값 대신 첫 값 | CAUGHT | 실패 1: TestCallMeterCountsTransport
+DISK 여유 333.5 GB
+T09 | tool | 셋이 다 안 읽힌 응답도 읽힌 것으로 셈 | CAUGHT | 실패 3: TestCallMeterCountsTransport, TestRunFailureCarriesMeter, TestRunPrintsMeterLine
+T10 | tool | 상태 코드 순서를 맵 순회에 맡김 | CAUGHT | 실패 2: TestCallMeterCountsTransport, TestRunFailureCarriesMeter
+T11 | tool | 성공한 실행이 계측 줄을 내지 않음 | CAUGHT | 실패 1: TestRunPrintsMeterLine
+T12 | tool | 실패 문구에 계측을 붙이지 않음 | CAUGHT | 실패 1: TestRunFailureCarriesMeter
+T13 | tool | 계측 줄을 「HTTP 시도」 줄 뒤에 냄 | CAUGHT | 실패 2: TestRunPrintsHTTPAttempts, TestRunPrintsMeterLine
+T16 | census | 기록 전송 본문에서 계측 호출을 빼면 census 가 막음 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 05:36:29 KST DISK 여유 333.5 GB 집계 {"CAUGHT": 16} git status: ''
+exit=0

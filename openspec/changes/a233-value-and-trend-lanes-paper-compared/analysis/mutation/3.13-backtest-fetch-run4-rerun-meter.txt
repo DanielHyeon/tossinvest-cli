@@ -1,0 +1,33 @@
+시작 2026-12-21 05:45:48 KST HEAD 9b5532b4452a51ca7238a71520b48afbc22c8aeb DISK 여유 333.5 GB 변이 26
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+F01 | tool | 하루 상한 검사 삭제 | CAUGHT | 실패 2: TestFetchGateDailyCap, TestFetchLedgerTornTail
+F04 | tool | 호출 줄을 보낸 뒤에 적음 | CAUGHT | 실패 1: TestFetchGateWritesCallBeforeSending
+F05 | tool | 원장 쓰기 실패에도 보냄 | CAUGHT | 실패 1: TestFetchGateWritesCallBeforeSending
+F06 | tool | 401 걸쇠 삭제 | CAUGHT | 실패 2: TestFetchGate401StopsEverything, TestFetchMissingReasonIsThisRuns
+F07 | tool | 토큰 실패 걸쇠 삭제(문 쪽) | CAUGHT | 실패 1: TestFetchGateTokenFailureStops
+F08a | tool | 헤더 하나 빠져도 「앎」(빠진 값을 1 로 침) | CAUGHT | 실패 4: TestFetchBuildsInputsForBacktest, TestFetchPacingUnknownLimit, TestFetchReadLimits, TestFetchRetryLadder
+F08b | tool | 음수 헤더 받음 | CAUGHT | 실패 1: TestFetchReadLimits
+F08c | tool | Limit 0 받음 | CAUGHT | 실패 1: TestFetchReadLimits
+F09 | tool | 정수 아닌 헤더 받음 | CAUGHT | 실패 1: TestFetchReadLimits
+F10 | tool | 간격을 1 ÷ Limit 로 | CAUGHT | 실패 3: TestFetchPacingKnownLimit, TestFetchPacingUnknownLimit, TestFetchRetry429KnownLimit
+DISK 여유 333.5 GB
+F11 | tool | Remaining 0 에 안 쉼 | CAUGHT | 실패 1: TestFetchPacingKnownLimit
+F12 | tool | 미상 간격 0 | CAUGHT | 실패 4: TestFetchGateCountsPerDay, TestFetchPacingUnknownLimit, TestFetchPlanFromUniverse, TestFetchRetryLadder
+F13 | tool | 미상에서 앎으로 되돌아감 | CAUGHT | 실패 2: TestFetchPacingUnknownLimit, TestFetchRetryLadder
+F14 | tool | 가장 작은 Limit 대신 마지막 Limit | CAUGHT | 실패 1: TestFetchPacingKnownLimit
+F39c | tool | run 이 받기 선언을 가리킴 | CAUGHT | 실패 2: TestBacktestReachOffline, TestFetchReachIsSeparate
+F50a | tool | 종목 일봉 앞에서 간격을 안 지킴 | 측정 — 잡힘 | 실패 5: TestFetchPacingKnownLimit, TestFetchPacingUnknownLimit, TestFetchPlanFromUniverse, TestFetchRetry429KnownLimit, TestFetchRetryLadder
+F50b | tool | 지수 일봉 앞에서 간격을 안 지킴 | 측정 — 잡힘 | 실패 6: TestFetchGateCountsPerDay, TestFetchPacingKnownLimit, TestFetchPacingUnknownLimit, TestFetchPlanFromUniverse, TestFetchRetry429KnownLimit, TestFetchRetryLadder
+F50c | tool | 종목 목록 앞에서 간격을 안 지킴 | 측정 — 잡힘 | 실패 1: TestFetchPlanFromUniverse
+F50d | tool | 종목 상세 앞에서 간격을 안 지킴 | 측정 — 잡힘 | 실패 1: TestFetchPlanFromUniverse
+F50e | tool | 시세 앞에서 간격을 안 지킴 | 측정 — 잡힘 | 실패 1: TestFetchPlanFromUniverse
+DISK 여유 333.5 GB
+F51 | tool | 막음 시각(Reset · 백오프)을 안 봄 | 측정 — 잡힘 | 실패 3: TestFetchPacingKnownLimit, TestFetchRetry429KnownLimit, TestFetchRetryLadder
+F52 | tool | KST 자정을 넘겨도 호출 수를 0 으로 안 돌림 | CAUGHT | 실패 1: TestFetchGateCountsPerDay
+F53 | tool | 403 · 5xx 응답의 헤더로도 모드를 정함 | CAUGHT | 실패 1: TestFetchModeIgnoresErrorResponses
+F54 | tool | 걸쇠가 걸려도 보냄 | 측정 — 잡힘 | 실패 3: TestFetchGate401StopsEverything, TestFetchGateTokenFailureStops, TestFetchMissingReasonIsThisRuns
+F70 | census | 문의 본문을 바꾸면 census 가 막음 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/backtest_fetch_gate.go|fetchGate|RoundTrip
+F71 | census-pass | 주석만 바꾸면 census 통과(음성 대조) | PASS(기대) | 
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 05:50:35 KST DISK 여유 333.5 GB 집계 {"CAUGHT": 18, "측정 — 잡힘": 7, "PASS(기대)": 1} git status: ''
+exit=0

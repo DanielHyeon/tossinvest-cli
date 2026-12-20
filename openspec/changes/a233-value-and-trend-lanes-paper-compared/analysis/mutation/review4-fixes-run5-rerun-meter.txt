@@ -1,0 +1,13 @@
+시작 2026-12-21 05:36:29 KST HEAD 9b5532b4452a51ca7238a71520b48afbc22c8aeb DISK 여유 333.5 GB 변이 8
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+K03 | tool | 기록 전송이 표지를 세우지 않음 | CAUGHT | 실패 2: TestFetchGateTokenFailureStops, TestReview4TokenExchangeFailureStopsRun
+K04 | tool | run 이 표지를 어댑터에 잇지 않음 | CAUGHT | 실패 1: TestReview4TokenExchangeFailureStopsRun
+K05 | tool | GET 뒤에도 표지가 참(성공한 발급 뒤 GET 실패를 발급 실패로 셈 — 측정) | 측정 — 잡힘 | 실패 4: TestFetchGateWritesCallBeforeSending, TestFetchResumeSkipsLedgerPages, TestFetchRetry429KnownLimit, TestFetchRetryLadder [panic 있음]
+C01 | census | 허용 목록 밖 요청 거절 삭제 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+C02 | census | 허용 주소 밖 요청 거절 삭제 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+C03 | census | 어느 경로든 POST 허용 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+C04 | census | 더한 한 줄을 지움(옛 모양 — census 는 새 모양만 받아야 함) | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+N01 | census-pass | 주석만 바꿈 — census 통과가 기대 | PASS(기대) | 
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 05:45:47 KST DISK 여유 333.5 GB 집계 {"CAUGHT": 6, "측정 — 잡힘": 1, "PASS(기대)": 1} git status: ''
+exit=0
