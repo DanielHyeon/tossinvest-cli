@@ -91,7 +91,7 @@ M = [
     ("B04", "tool", "laneb.go", "\t\tif legDue && c.unjudged {\n", "\t\tif legDue && !c.unjudged {\n", ADD_T, "레그 차단 조건을 뒤집음(판정된 날을 막음)"),
     ("B05", "tool", "laneb.go", B_LOOP, B_LOOP.replace("if p.Market != m {", "if p.Market != m || c.unjudged {"), ["TestReview4UnjudgedRegimeKeepsSells"], "레인 B 가 판정 불가 날 매도 판정까지 건너뜀"),
     ("B06", "tool", "lanea.go", A_LOOP, A_LOOP.replace("if p.Market != m {", "if p.Market != m || c.unjudged {"), ["TestReview4UnjudgedRegimeKeepsSells"], "레인 A 가 판정 불가 날 매도 판정까지 건너뜀"),
-    ("B07", "tool", "laneb.go", AVG, AVG.replace("\t\t\tcontinue\n", ""), [], "물타기 차단 뒤 레그 판정으로 내려감(측정)"),
+    ("B07", "tool", "laneb.go", AVG, AVG.replace("\t\t\tcontinue\n", ""), ADD_T, "물타기 차단 뒤 레그 판정으로 내려감(레그 차단 사건이 한 줄 더 남음)"),
     ("B08", "tool", "laneb.go", AVG, "\t\t\tlog.event(a, m, p.Symbol, EventAveragingBlocked, ReasonRegimeUnavailable, \"\")\n\t\t\tcontinue\n", ADD_T, "B-noavg 에도 물타기 차단 사건을 적음"),
     ("B09", "tool", "regime.go", 'ReasonRegimeUnavailable = "regime_unavailable"', 'ReasonRegimeUnavailable = "regime_unknown"', [], "사유 글자를 바꿈(측정 — 글자 리터럴로 단언하는 시험이 잡아야 함)"),
     # ── (아) 판 글자

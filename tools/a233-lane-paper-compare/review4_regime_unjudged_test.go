@@ -32,6 +32,10 @@ func TestReview4UnjudgedRegimeBlocksLaneBAdds(t *testing.T) {
 		// 같은 장부의 B-noavg: 물타기 단계 자체가 없어 판정된 날에도 주문이 없고, 판정 불가 날에 차단 사건도 남기지 않음(사건은 B 만 —
 		// 두 계좌의 사건 수 차이가 「물타기가 막힌 횟수」 로 읽히므로 B-noavg 에 적으면 비교가 흐려짐). 갈래에 닿는지는 위 B 행의 대조군이 같은 장부로 고정함.
 		{"averaging B-noavg", AccountBNoAvg, "1051", "0.4", lastBuy, nil, nil},
+		// 물타기 조건과 레그 조건이 같은 회차에 맞음(상승여력 통과 + 종가가 직전 레그가 이상 · 발동가 이하): 판정된 날은 물타기만 서고 레그는 안 봄.
+		// 판정 불가 날도 같은 길 — 물타기 차단 사건 한 줄뿐이고 레그 차단 사건은 남기지 않음(안 나간 레그를 두 번 세지 않게).
+		{"averaging and leg due B", AccountB, "1051", "0.9", lastBuy, avg, []Event{{Kind: EventAveragingBlocked, Reason: ReasonRegimeUnavailable}}},
+		{"averaging and leg due B-noavg", AccountBNoAvg, "1051", "0.9", lastBuy, nil, nil},
 	} {
 		a, ctx := laneBHolding(t, c.id, c.closeD, week, candB("S", c.upside), c.pos)
 		if got := v1Run(t, a, ctx, evalLaneB(ctx)); jsonOf(t, got.Orders) != jsonOf(t, c.judged) {
