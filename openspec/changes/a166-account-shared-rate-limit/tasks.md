@@ -53,6 +53,9 @@
 - [ ] 4.2 배포 전 사람 확인: 실제 호스트/컨테이너 namespace·UID·filesystem·동일 계좌 scope와 모든 참여자 포함.
   - 2026-11-25 실환경 실측 — 미충족 3건(B1 time namespace 가 참여자마다 다름 · B2 경로 문자열 불일치 · B3 예산 코드 없는 바이너리와 별도 프로필). 체크하지 않음. `analysis/host-binding-evidence-2026-11-25.md`
   - 4.2 는 B1 수리(4.1.1) 착지와 B2 · B3 처분 뒤 실환경을 다시 실측해서만 체크한다.
+- [ ] 4.2.1 a233 공유 예산 연결 여부 재검토(계좌·키·IP 집계 범위 확인 포함) — **a166 을 운영에서 켜기 전 선행 항목**(사람 회신 2026-12-20 「a233 회신 — census 8곳 분류 확정」).
+  - a233 도구(`tools/a233-lane-paper-compare`)는 엔진과 다른 둘째 키 · 읽기 전용 · 실행당 호출 상한(`--max-calls`)으로 공식 API 를 부르고 공유 예산을 거치지 않는다. census 분류 `separate-key-readonly-capped`(`sites.json` 2건), 안전 장치 모양 고정 `shapes.json` 10건 — a233 design D10 143.
+  - 할 일: 브로커 한도가 계좌 · 키 · IP 가운데 어느 범위로 집계되는지 확인하고, a233 의 호출이 그 범위에 들면 a233 을 공유 예산에 연결할지 정한다. 이 항목을 닫기 전에는 4.5(운영 적용)로 가지 않는다.
 - [x] 4.3 변경 범위 검증·strict OpenSpec·PM 최종 확인. 전체 시험/전체 gate는 해당 작업의 명시 요청 때만 실행.
 - [ ] 4.4 Manager 완료 판정 뒤 Terra commit/merge/push/archive·Story/PM 정합화. 사람 단계 미완료를 완료로 체크하거나 active change를 허위 archive하지 않음.
 - [ ] 4.5 운영 이미지/설정 적용은 별도 사람 승인. a087 5.4/5.5, a169 리허설·측정은 자동 실행하지 않음.
