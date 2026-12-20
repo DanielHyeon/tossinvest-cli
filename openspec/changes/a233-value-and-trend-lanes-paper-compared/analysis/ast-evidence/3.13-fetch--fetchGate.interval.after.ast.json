@@ -1,0 +1,71 @@
+{
+  "file": "tools/a233-lane-paper-compare/backtest_fetch_gate.go",
+  "source_sha256": "92d025982e0910d1ab4bb2ba51c3659a9703f1b015ef7c6c8b28930d754f7f13",
+  "package": "main",
+  "function": "interval",
+  "receiver": "fetchGate",
+  "signature": "fetchGate.interval(params=0, results=1)",
+  "start": {
+    "line": 175,
+    "column": 1
+  },
+  "end": {
+    "line": 181,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 177,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 180,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 178,
+        "column": 28
+      },
+      "text": "time.Duration"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 180,
+        "column": 16
+      },
+      "text": "time.Duration"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 176,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 178,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

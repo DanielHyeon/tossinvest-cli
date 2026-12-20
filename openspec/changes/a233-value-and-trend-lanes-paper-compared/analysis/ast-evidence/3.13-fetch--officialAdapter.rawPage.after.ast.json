@@ -1,0 +1,160 @@
+{
+  "file": "tools/a233-lane-paper-compare/official.go",
+  "source_sha256": "ebc507d3983f36bf9d7ca4827b8ba0fe642d3bcca671bcd1c3afe87ddc51798c",
+  "package": "main",
+  "function": "rawPage",
+  "receiver": "officialAdapter",
+  "signature": "officialAdapter.rawPage(params=3, results=1)",
+  "start": {
+    "line": 365,
+    "column": 1
+  },
+  "end": {
+    "line": 380,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 366,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 372,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 376,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 367,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 374,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 377,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 379,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 366,
+        "column": 19
+      },
+      "text": "a.blocked"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 371,
+        "column": 12
+      },
+      "text": "a.observe"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 372,
+        "column": 12
+      },
+      "text": "call"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 373,
+        "column": 17
+      },
+      "text": "a.errorOutcome"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 379,
+        "column": 9
+      },
+      "text": "officialParsePage"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 366,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 370,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 371,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 371,
+        "column": 59
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 372,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 373,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

@@ -1,0 +1,101 @@
+{
+  "file": "tools/a233-lane-paper-compare/backtest_fetch.go",
+  "source_sha256": "5b144800ac0753e9aaa406835a886cbe5339697a48a7d2487edeccace7429e44",
+  "package": "main",
+  "function": "fetchWholeLines",
+  "signature": "fetchWholeLines(params=1, results=2)",
+  "start": {
+    "line": 128,
+    "column": 1
+  },
+  "end": {
+    "line": 137,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 131,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 132,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 136,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 129,
+        "column": 10
+      },
+      "text": "bytes.LastIndexByte"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 131,
+        "column": 20
+      },
+      "text": "bytes.Split"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 131,
+        "column": 44
+      }
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 132,
+        "column": 6
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 133,
+        "column": 10
+      },
+      "text": "append"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 129,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 133,
+        "column": 4
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

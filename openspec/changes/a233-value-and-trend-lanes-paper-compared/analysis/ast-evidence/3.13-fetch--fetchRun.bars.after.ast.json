@@ -1,0 +1,169 @@
+{
+  "file": "tools/a233-lane-paper-compare/backtest_fetch.go",
+  "source_sha256": "5b144800ac0753e9aaa406835a886cbe5339697a48a7d2487edeccace7429e44",
+  "package": "main",
+  "function": "bars",
+  "receiver": "fetchRun",
+  "signature": "fetchRun.bars(params=1, results=3)",
+  "start": {
+    "line": 535,
+    "column": 1
+  },
+  "end": {
+    "line": 557,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 538,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 539,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "range",
+      "at": {
+        "line": 546,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 548,
+        "column": 3
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 551,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 540,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 556,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 539,
+        "column": 13
+      },
+      "text": "merged.add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 546,
+        "column": 20
+      },
+      "text": "merged.timed"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 547,
+        "column": 10
+      },
+      "text": "Format"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 547,
+        "column": 10
+      },
+      "text": "b.at.In"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 553,
+        "column": 10
+      },
+      "text": "append"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 539,
+        "column": 6
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 542,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 545,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 547,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 549,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 552,
+        "column": 4
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 553,
+        "column": 4
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

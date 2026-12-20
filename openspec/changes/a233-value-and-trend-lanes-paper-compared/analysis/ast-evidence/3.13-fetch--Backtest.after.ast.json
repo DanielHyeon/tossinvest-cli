@@ -1,0 +1,222 @@
+{
+  "file": "tools/a233-lane-paper-compare/backtest.go",
+  "source_sha256": "8346dc7a6f5c0c2dc4b5e19550ef477af710bda5976a8583cf9b5a5d88af5964",
+  "package": "main",
+  "function": "Backtest",
+  "signature": "Backtest(params=2, results=2)",
+  "start": {
+    "line": 354,
+    "column": 1
+  },
+  "end": {
+    "line": 379,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 356,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 360,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 364,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 368,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "range",
+      "at": {
+        "line": 373,
+        "column": 2
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 374,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 357,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 361,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 365,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 369,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 378,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 355,
+        "column": 12
+      },
+      "text": "newBacktestWorld"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 359,
+        "column": 16
+      },
+      "text": "backtestWindowStart"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 363,
+        "column": 15
+      },
+      "text": "w.run"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 367,
+        "column": 16
+      },
+      "text": "backtestStats"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 371,
+        "column": 92
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 371,
+        "column": 121
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 372,
+        "column": 12
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 372,
+        "column": 37
+      },
+      "text": "backtestSortedMissing"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 374,
+        "column": 6
+      },
+      "text": "regimeUnjudged"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 355,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 359,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 363,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 367,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 371,
+        "column": 2
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 375,
+        "column": 4
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

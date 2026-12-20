@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"go/token"
 	"go/types"
 	"maps"
 	"os"
@@ -771,8 +772,10 @@ func TestBacktestCommand(t *testing.T) {
 // TestBacktestReachOffline 는 백테스트 계산 묶음의 분리를 도달 그래프로 고정함(offline_reach_test.go 의 계측기):
 //   - backtest 명령에서 닿는 선언에 벽시계 사용 0 · 네트워크 · 프로세스 · 공식 클라이언트를 import 하는 파일의 함수 0(공시 어댑터를 부르지 않음 — spec 「공시 입력 0 으로도 돈다」).
 //   - 실시간 쪽(Verify · report · run 명령 · self-test)에서 백테스트 선언에 닿지 않음(spec 「실시간 판정과 섞이지 않는다」 — 백테스트 입력이 상태 days/ 에 쓰일 길이 없음).
+//     run 은 도달 계산기로 가를 수 없어(backtestOutsideUses 의 주석) 가리키는 자리를 전수로 셈: 백테스트 파일 밖에서 백테스트 선언을 가리키는 자리는 cli.go 의 명령 분기 넷뿐.
 func TestBacktestReachOffline(t *testing.T) {
-	r := newOfflineReach(t)
+	fset, files, info, pkg := officialTypeCheck(t)
+	r := offlineReachOf(fset, files, info, pkg)
 	reached, clock := r.walk(t, "backtestCommand")
 	for obj := range reached {
 		if len(clock[obj]) > 0 {
@@ -787,12 +790,31 @@ func TestBacktestReachOffline(t *testing.T) {
 			t.Errorf("도달 집합에 %s 가 없음 — 도달 계산이 짧게 끊김", name)
 		}
 	}
-	live, _ := r.walk(t, "Verify", "reportCommand", "runCommand", "selfTestCommand")
+	live, _ := r.walk(t, "Verify", "reportCommand", "selfTestCommand")
 	for obj := range live {
 		if strings.HasPrefix(r.file[obj], "backtest") {
-			t.Errorf("verify · report · run · self-test reach a backtest declaration: %s %s", r.file[obj], obj.Name())
+			t.Errorf("verify · report · self-test reach a backtest declaration: %s %s", r.file[obj], obj.Name())
 		}
 	}
+	uses := backtestOutsideUses(fset, info, r, "backtest")
+	want := map[string]int{"cli.go:backtestCommand": 1, "cli.go:errBacktestUsage": 1, "cli.go:backtestFetchCommand": 1, "cli.go:errFetchUsage": 1}
+	if fmt.Sprint(uses) != fmt.Sprint(want) {
+		t.Errorf("references to backtest declarations from other files %v, want only the command branches %v", uses, want)
+	}
+}
+
+// backtestOutsideUses 는 이름이 prefix 로 시작하는 생산 파일의 선언(함수 · 메서드 · 타입 · 변수 · 상수)을 그 밖의 생산 파일이 가리키는 자리를 셈("파일:이름" → 횟수).
+// 도달 계산기(offline_reach_test.go)는 인터페이스 메서드 호출을 「이 패키지의 그 이름 메서드 전부」 로 봄. 그래서 run 이 쓰는 인터페이스(officialReader · RoundTripper)를
+// 구현한 타입(받기의 문)은 run 이 쓰지 않아도 닿은 것으로 나옴 — 두 구현을 가를 수 없음. 값을 만들거나 넘기려면 그 선언을 이름으로 가리켜야 하므로, 가리키는 자리를 직접 세면 가를 수 있음.
+func backtestOutsideUses(fset *token.FileSet, info *types.Info, r *offlineReach, prefix string) map[string]int {
+	uses := map[string]int{}
+	for id, obj := range info.Uses {
+		from := filepath.Base(fset.Position(id.Pos()).Filename)
+		if strings.HasPrefix(r.file[obj], prefix) && !strings.HasPrefix(from, prefix) {
+			uses[from+":"+obj.Name()]++
+		}
+	}
+	return uses
 }
 
 // TestBacktestRejectsBadInputs 는 「모르면 멈춘다」 쪽을 고정함: 모르는 시장 · 지수 봉 없음 · 읽을 수 없는 봉 시각 · 거래일이 아닌 시작일은 오류이고,

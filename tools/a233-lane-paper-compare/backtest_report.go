@@ -171,6 +171,17 @@ func backtestReport(res BacktestResult) string {
 		}
 		p("- 받지 못한 종목 · 구간: %d종목 — %s", len(syms), strings.Join(parts, ", "))
 	}
+	if f := res.Fetch; f != nil {
+		mode := "한도 헤더를 본 적 없음(응답 0)"
+		switch f.Mode {
+		case fetchModeKnown:
+			mode = fmt.Sprintf("한도 헤더 있음 — 본 가장 작은 초당 한도 %d(간격 2초 ÷ %d 에서 시작)", f.Limit, f.Limit)
+		case fetchModeUnknown:
+			mode = "한도 헤더 없음 — 한도를 몰라서 느리게 감(초당 1회 시작)"
+		}
+		p("- 일봉 받기: 기준일 %s(이 날짜 앞의 봉만 씀) · %s · 백오프 %d회 · 호출 %d회 · 총 소요 %d초 · 끝 줄 없이 끊긴 실행 %d회(그 실행의 호출 · 시간은 합계에 없음)",
+			f.AsOf, mode, f.Backoffs, f.Calls, f.ElapsedSeconds, f.Unfinished)
+	}
 	p("- 국면 판정 불가 일수: %d일(그날은 모든 매수가 멈춤 — 실시간과 같은 규칙)", res.UnjudgedDays)
 	p("- 뺀 규칙: 공시 기반 적정가와 상승여력 · 재무 필터 · 레인 A 채점 1 ~ 6 · 논리 손절 · US 실적 추정 구간 · Form 4 · 업종 묶음 · 배당 적립 · 갭 조건(미적용)")
 	p("- 채점이 없어 생긴 대체: 레인 A 1차 수량은 KR 1/3(8 ~ 9점 기준) · US 2/3, 하루 2건 우선순위는 D 일 거래대금(종가 × 거래량) 내림차순")

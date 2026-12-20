@@ -1,0 +1,93 @@
+{
+  "file": "tools/a233-lane-paper-compare/backtest_fetch.go",
+  "source_sha256": "5b144800ac0753e9aaa406835a886cbe5339697a48a7d2487edeccace7429e44",
+  "package": "main",
+  "function": "fetchReadLines",
+  "signature": "fetchReadLines(params=1, results=2)",
+  "start": {
+    "line": 170,
+    "column": 1
+  },
+  "end": {
+    "line": 177,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 172,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 173,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 176,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 171,
+        "column": 14
+      },
+      "text": "os.ReadFile"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 172,
+        "column": 20
+      },
+      "text": "errors.Is"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 175,
+        "column": 14
+      },
+      "text": "fetchWholeLines"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 176,
+        "column": 9
+      },
+      "text": "fetchParseLines"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 171,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 175,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

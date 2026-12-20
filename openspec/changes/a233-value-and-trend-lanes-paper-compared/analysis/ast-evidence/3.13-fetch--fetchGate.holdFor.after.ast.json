@@ -1,0 +1,71 @@
+{
+  "file": "tools/a233-lane-paper-compare/backtest_fetch_gate.go",
+  "source_sha256": "92d025982e0910d1ab4bb2ba51c3659a9703f1b015ef7c6c8b28930d754f7f13",
+  "package": "main",
+  "function": "holdFor",
+  "receiver": "fetchGate",
+  "signature": "fetchGate.holdFor(params=1, results=0)",
+  "start": {
+    "line": 184,
+    "column": 1
+  },
+  "end": {
+    "line": 188,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 185,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 185,
+        "column": 14
+      },
+      "text": "Add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 185,
+        "column": 14
+      },
+      "text": "g.now"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 185,
+        "column": 30
+      },
+      "text": "until.After"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 185,
+        "column": 5
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 186,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

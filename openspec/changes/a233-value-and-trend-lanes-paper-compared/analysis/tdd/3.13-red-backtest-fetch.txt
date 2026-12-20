@@ -1,0 +1,17 @@
+# RED — 받기 묶음 시험을 구현 전에 실행(2026-12-21, HEAD 1a8c08ce5 + backtest_fetch_test.go)
+# 명령: go test -count=1 -run "^TestFetch" .
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.test]
+./backtest_fetch_test.go:78:9: undefined: fetchDeps
+./backtest_fetch_test.go:79:21: undefined: fetchDeps
+./backtest_fetch_test.go:80:2: undefined: fetchDeps
+./backtest_fetch_test.go:81:2: undefined: fetchDeps
+./backtest_fetch_test.go:86:2: undefined: fetchDeps
+./backtest_fetch_test.go:87:2: undefined: fetchDeps
+./backtest_fetch_test.go:99:10: undefined: fetchPlan
+./backtest_fetch_test.go:159:32: undefined: fetchLine
+./backtest_fetch_test.go:169:43: undefined: fetchLine
+./backtest_fetch_test.go:217:36: undefined: fetchCall
+./backtest_fetch_test.go:99:10: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [build failed]
+FAIL
+rc=1

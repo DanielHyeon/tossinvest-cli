@@ -1,0 +1,171 @@
+{
+  "file": "tools/a233-lane-paper-compare/backtest_fetch.go",
+  "source_sha256": "5b144800ac0753e9aaa406835a886cbe5339697a48a7d2487edeccace7429e44",
+  "package": "main",
+  "function": "line",
+  "receiver": "fetchRun",
+  "signature": "fetchRun.line(params=1, results=1)",
+  "start": {
+    "line": 273,
+    "column": 1
+  },
+  "end": {
+    "line": 287,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 276,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 279,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 282,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 283,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 286,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 274,
+        "column": 9
+      },
+      "text": "Format"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 274,
+        "column": 9
+      },
+      "text": "In"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 274,
+        "column": 9
+      },
+      "text": "r.g.now"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 275,
+        "column": 12
+      },
+      "text": "json.Marshal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 277,
+        "column": 12
+      },
+      "text": "r.ledger.Write"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 277,
+        "column": 27
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 280,
+        "column": 9
+      },
+      "text": "r.ledger.Sync"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 283,
+        "column": 10
+      },
+      "text": "fmt.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 285,
+        "column": 12
+      },
+      "text": "append"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": "=",
+      "at": {
+        "line": 274,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 275,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 277,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 280,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 285,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

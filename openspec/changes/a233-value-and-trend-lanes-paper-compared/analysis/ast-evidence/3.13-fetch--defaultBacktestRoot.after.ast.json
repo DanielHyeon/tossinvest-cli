@@ -1,0 +1,70 @@
+{
+  "file": "tools/a233-lane-paper-compare/backtest_fetch_cmd.go",
+  "source_sha256": "5919694b978f884d9b3d3d8df6b3f9cc277d98ff07ef1369a704d5dddbf6434f",
+  "package": "main",
+  "function": "defaultBacktestRoot",
+  "signature": "defaultBacktestRoot(params=0, results=2)",
+  "start": {
+    "line": 46,
+    "column": 1
+  },
+  "end": {
+    "line": 52,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 48,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 49,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 51,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 47,
+        "column": 15
+      },
+      "text": "os.UserHomeDir"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 51,
+        "column": 9
+      },
+      "text": "filepath.Join"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 47,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

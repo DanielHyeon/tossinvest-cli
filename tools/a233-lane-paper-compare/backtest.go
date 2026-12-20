@@ -22,11 +22,41 @@ type BacktestMissing struct {
 
 // BacktestInputs 는 백테스트 입력 파일(inputs.json)임: 한 시장의 지수 일봉(KR KOSPI · US ONEQ)과 종목별 일봉.
 // 거래일 = 지수 일봉이 있는 날(달력을 받지 않음).
+// Sources · Fetch 는 받기 묶음(backtest_fetch.go)이 채움 — 손으로 만든 입력에는 없어도 됨. 계산은 둘을 읽지 않고 Fetch 만 결과와 표 머리에 옮김.
 type BacktestInputs struct {
 	Market     Market                `json:"market"`
 	IndexDaily []DailyBar            `json:"index_daily"`
 	Daily      map[string][]DailyBar `json:"daily"`
 	Missing    []BacktestMissing     `json:"missing,omitempty"`
+	Sources    []BacktestSource      `json:"sources,omitempty"`
+	Fetch      *BacktestFetch        `json:"fetch,omitempty"`
+}
+
+// BacktestSource 는 입력에 실은 일봉 쪽 하나의 출처임(받은 응답 본문의 SHA-256 과 받은 시각). Symbol 은 종목 코드, 지수는 "_index".
+type BacktestSource struct {
+	Symbol    string `json:"symbol"`
+	Page      int    `json:"page"`
+	SHA256    string `json:"sha256"`
+	FetchedAt string `json:"fetched_at"`
+}
+
+// 받기 모드임(design D11 · D10 148). 타입과 값을 이 파일에 두는 까닭: 계산 · 표가 읽는 값이라 받기 파일(backtest_fetch*.go)에 두면 계산이 받기 코드에 닿음.
+const (
+	fetchModeKnown   = "known"   // 한도 헤더 셋을 다 읽음 — 간격 = 2초 ÷ 가장 작은 Limit
+	fetchModeUnknown = "unknown" // 헤더가 하나라도 없거나 비었거나 정수가 아님 — 초당 1회
+)
+
+// BacktestFetch 는 일봉을 받은 과정의 요약임(받기의 진행 원장에서 셈 — 여러 번 이어받았으면 그 합).
+// AsOf 는 계획을 만든 날의 그 시장 현지 날짜(이 날짜 앞의 봉만 입력에 실림), Mode 는 한 번이라도 한도 미상이었으면 unknown,
+// Limit 은 본 가장 작은 초당 한도(미상이면 0), Unfinished 는 끝 줄 없이 끊긴 실행 수(그 실행들의 호출 수 · 소요 시간은 합계에 없음).
+type BacktestFetch struct {
+	AsOf           string `json:"as_of"`
+	Mode           string `json:"mode"`
+	Limit          int    `json:"limit,omitempty"`
+	Backoffs       int    `json:"backoffs"`
+	ElapsedSeconds int    `json:"elapsed_seconds"`
+	Calls          int    `json:"calls"`
+	Unfinished     int    `json:"unfinished_runs"`
 }
 
 // BacktestDay 는 하루의 결과 기록임. Passed 는 레인("A" · "B")별로 그날 규칙을 통과한 종목, Equity 는 계좌별 그 시장 총자산(현금 + Σ 수량 × D 이하 마지막 종가).
@@ -315,6 +345,7 @@ type BacktestResult struct {
 	Symbols      int                    `json:"symbols"`
 	UnjudgedDays int                    `json:"regime_unjudged_days"`
 	Missing      []BacktestMissing      `json:"missing,omitempty"`
+	Fetch        *BacktestFetch         `json:"fetch,omitempty"`
 	Accounts     []BacktestAccountStats `json:"accounts"`
 	Days         []BacktestDay          `json:"days"`
 }
@@ -338,7 +369,7 @@ func Backtest(in BacktestInputs, months int) (BacktestResult, error) {
 		return BacktestResult{}, err
 	}
 	res := BacktestResult{Market: in.Market, Months: months, FirstDay: first, LastDay: w.days[len(w.days)-1], TradingDays: len(days),
-		Symbols: len(w.symbols), Missing: backtestSortedMissing(in.Missing), Accounts: stats, Days: days}
+		Symbols: len(w.symbols), Missing: backtestSortedMissing(in.Missing), Fetch: in.Fetch, Accounts: stats, Days: days}
 	for _, d := range days {
 		if regimeUnjudged(d.RegimeCode) {
 			res.UnjudgedDays++

@@ -1,0 +1,148 @@
+{
+  "file": "tools/a233-lane-paper-compare/backtest_fetch_gate.go",
+  "source_sha256": "92d025982e0910d1ab4bb2ba51c3659a9703f1b015ef7c6c8b28930d754f7f13",
+  "package": "main",
+  "function": "wait",
+  "receiver": "fetchGate",
+  "signature": "fetchGate.wait(params=1, results=1)",
+  "start": {
+    "line": 191,
+    "column": 1
+  },
+  "end": {
+    "line": 203,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 192,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 196,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 199,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 193,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 200,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 202,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 192,
+        "column": 5
+      },
+      "text": "g.lastAt.IsZero"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 195,
+        "column": 11
+      },
+      "text": "g.lastAt.Add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 195,
+        "column": 24
+      },
+      "text": "g.interval"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 196,
+        "column": 5
+      },
+      "text": "g.hold.After"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 199,
+        "column": 10
+      },
+      "text": "until.Sub"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 199,
+        "column": 20
+      },
+      "text": "g.now"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 200,
+        "column": 10
+      },
+      "text": "g.sleep"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 195,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 197,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 199,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

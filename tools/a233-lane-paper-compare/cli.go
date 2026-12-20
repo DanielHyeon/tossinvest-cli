@@ -13,6 +13,7 @@ import (
 // verify · report 는 상태 디렉터리만 읽고 외부 호출 · 시계 읽기가 없어 정규장 차단 창과 무관함(D10 26 ②).
 // run 만 공식 API 를 부르고 차단 창을 봄. rules-dump 는 Go 상수에서 규칙 파일 거울을 찍기만 함(외부 호출 · 상태 · 시계 0). self-test 는 합성 입력으로 임시 폴더에서만 돎(selftest.go — 외부 호출 · 상태 루트 · 시계 0).
 // backtest 는 --dir 의 일봉 입력 파일만 읽어 같은 폴더에 결과를 씀(backtest_cmd.go — 외부 호출 · 상태 루트 · 시계 0).
+// backtest-fetch 는 그 입력 파일을 공식 API 에서 받아 만듦(backtest_fetch_cmd.go — 외부 호출 있음, 실시간 상태 루트는 안 씀).
 
 // defaultStateRoot 는 기본 상태 루트(~/.local/share/tossos-a233/state)임 — 홈 경로만 읽음.
 func defaultStateRoot() (string, error) {
@@ -33,6 +34,7 @@ func cli(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "        rules-dump (Go 상수에서 뽑은 규칙 파일 거울을 stdout 에 — 인자 없음)")
 		fmt.Fprintln(stderr, "        self-test (합성 입력으로 KR · US 각 20 거래일을 임시 폴더에서 돌려 봄 — 인자 없음, 외부 호출 없음)")
 		fmt.Fprintln(stderr, "        backtest --market KR|US --months N --dir DIR (DIR/inputs.json 의 일봉으로 가격 규칙만 돌려 봄 — 판정에 쓰지 않음, 외부 호출 없음)")
+		fmt.Fprintln(stderr, "        backtest-fetch --market KR|US --run-id ID --config-dir DIR [--root DIR] (백테스트용 일봉을 공식 API 에서 받음 — 하루 1,500 호출, 끊기면 같은 명령으로 이어받음)")
 		return 2
 	}
 	if len(args) == 0 {
@@ -40,8 +42,9 @@ func cli(args []string, stdout, stderr io.Writer) int {
 	}
 	// 명령마다 받는 인자만 받음 — 빈 값 · 두 번 준 인자 · 그 명령에 없는 인자는 사용법 오류(빈 --state 가 실제 상태 루트로 떨어지지 않게).
 	allowed := map[string][]string{"verify": {"--state"}, "report": {"--state", "--as-of"},
-		"run":      {"--state", "--market", "--date", "--stage", "--config-dir", "--max-calls", "--disclosure-cache", "--max-dart-calls", "--max-edgar-calls"},
-		"backtest": {"--market", "--months", "--dir"}}[args[0]]
+		"run":            {"--state", "--market", "--date", "--stage", "--config-dir", "--max-calls", "--disclosure-cache", "--max-dart-calls", "--max-edgar-calls"},
+		"backtest":       {"--market", "--months", "--dir"},
+		"backtest-fetch": {"--market", "--run-id", "--config-dir", "--root"}}[args[0]]
 	vals := map[string]string{}
 	for i := 1; i < len(args); i += 2 {
 		if i+1 >= len(args) {
@@ -88,6 +91,19 @@ func cli(args []string, stdout, stderr io.Writer) int {
 	if args[0] == "backtest" {
 		err := backtestCommand(vals, stdout)
 		if errors.Is(err, errBacktestUsage) {
+			return usage(err.Error())
+		}
+		if err != nil {
+			fmt.Fprintln(stderr, "a233-lane-paper-compare:", err)
+			return 1
+		}
+		return 0
+	}
+	// backtest-fetch 는 실시간 상태 루트를 쓰지 않음 — 자기 자리(--root, 없으면 ~/.local/share/tossos-a233/backtest)에만 씀(backtest_fetch_cmd.go).
+	// 공식 API 를 부르는 명령임(하루 1,500 호출 상한 · 둘째 키 · 읽기 전용).
+	if args[0] == "backtest-fetch" {
+		err := backtestFetchCommand(vals, stdout)
+		if errors.Is(err, errFetchUsage) {
 			return usage(err.Error())
 		}
 		if err != nil {

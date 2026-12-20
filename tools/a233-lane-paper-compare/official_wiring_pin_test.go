@@ -1,9 +1,12 @@
 package main
 
 import (
+	"fmt"
 	"go/ast"
 	"go/token"
 	"go/types"
+	"slices"
+	"sort"
 	"testing"
 )
 
@@ -56,33 +59,44 @@ func officialWiringUses(t *testing.T, name string) []officialWiringUse {
 }
 
 // TestOfficialOpenReachedOnlyThroughRecorder 는 공식 클라이언트를 여는 길이 하나뿐임을 고정함:
-// officialOpen 은 openRecordedOfficial 만 부르고, openRecordedOfficial 은 runDeps 의 생산 기본값만 부름.
+// officialOpen 은 openRecordedOfficial 만 부르고, openRecordedOfficial 은 runDeps 의 생산 기본값과 백테스트 받기 명령(backtestFetchCommand — D10 148)만 부름.
 // 이 사슬이 끊기면(기록 전송 없이 officialOpen 을 바로 부르면) 읽기 허용 목록 · 허용 주소 밖 요청을 거절하는 장치가 생산 경로에서 빠짐.
 func TestOfficialOpenReachedOnlyThroughRecorder(t *testing.T) {
-	for _, c := range []struct{ name, in string }{
-		{"officialOpen", "openRecordedOfficial"},
-		{"openRecordedOfficial", "var runDeps"},
+	for _, c := range []struct {
+		name string
+		in   []string
+	}{
+		{"officialOpen", []string{"openRecordedOfficial"}},
+		{"openRecordedOfficial", []string{"backtestFetchCommand", "var runDeps"}},
 	} {
-		uses := officialWiringUses(t, c.name)
-		if len(uses) != 1 {
-			t.Errorf("%s 가 쓰인 자리 %d곳, want 1(%s 안의 호출 하나)", c.name, len(uses), c.in)
-			continue
+		var got []string
+		for _, u := range officialWiringUses(t, c.name) {
+			if u.call == nil {
+				t.Errorf("%s 가 %q 안에서 직접 호출이 아닌 꼴로 쓰임", c.name, u.in)
+			}
+			got = append(got, u.in)
 		}
-		if uses[0].in != c.in || uses[0].call == nil {
-			t.Errorf("%s 가 쓰인 자리: 선언 %q · 호출 여부 %v, want %q 안의 직접 호출", c.name, uses[0].in, uses[0].call != nil, c.in)
+		sort.Strings(got)
+		if !slices.Equal(got, c.in) {
+			t.Errorf("%s 가 쓰인 자리 %q, want %q(각각 직접 호출 하나)", c.name, got, c.in)
 		}
 	}
 }
 
 // TestOfficialCallCapComesFromMaxCallsFlag 는 어댑터의 호출 상한이 --max-calls 값 그대로임을 고정함:
-// 어댑터를 만드는 자리는 runCommand 의 하나뿐이고 둘째 인자는 maxCalls 이며, maxCalls 는 --max-calls 를 읽는 대입 한 번으로만 정해짐.
+// 실시간에서 어댑터를 만드는 자리는 runCommand 의 하나뿐이고 둘째 인자는 maxCalls 이며, maxCalls 는 --max-calls 를 읽는 대입 한 번으로만 정해짐.
+// 그 밖의 자리는 백테스트 받기의 후보군 짜기(makePlan — D10 148) 하나이고 둘째 인자는 하루 상한 상수 fetchDailyCap 임(그 명령의 상한은 전송 계층의 문이 봄).
 func TestOfficialCallCapComesFromMaxCallsFlag(t *testing.T) {
-	uses := officialWiringUses(t, "newOfficialAdapter")
-	if len(uses) != 1 || uses[0].in != "runCommand" || uses[0].call == nil {
-		t.Fatalf("newOfficialAdapter 가 쓰인 자리 %d곳 %+v, want runCommand 안의 직접 호출 하나", len(uses), uses)
+	got := map[string]string{}
+	for _, u := range officialWiringUses(t, "newOfficialAdapter") {
+		arg := "직접 호출 아님"
+		if u.call != nil && len(u.call.Args) == 2 {
+			arg = types.ExprString(u.call.Args[1])
+		}
+		got[u.in] += arg + ";"
 	}
-	if args := uses[0].call.Args; len(args) != 2 || types.ExprString(args[1]) != "maxCalls" {
-		t.Fatalf("newOfficialAdapter 호출 인자가 (reader, maxCalls) 가 아님")
+	if want := map[string]string{"runCommand": "maxCalls;", "makePlan": "fetchDailyCap;"}; fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Fatalf("newOfficialAdapter 가 쓰인 자리와 둘째 인자 %v, want %v", got, want)
 	}
 	var run *ast.FuncDecl
 	for _, f := range officialToolSources(t, token.NewFileSet()) {

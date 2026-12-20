@@ -620,6 +620,11 @@
     "reason": "current source field/type; new uncalled selector requires review"
   },
   {
+    "site": "tools/a233-lane-paper-compare/backtest_fetch_gate.go|fetchGate.RoundTrip|g.next.RoundTrip",
+    "class": "separate-key-readonly-capped",
+    "reason": "둘째 키 · 읽기 전용 · 하루 1,500 호출 상한(KST 날짜, 보내기 전에 호출 원장에 적음) — 공유 예산 밖, a166 운영 활성화 전 재검토 (a233 design D10 148; check pinned shape)"
+  },
+  {
     "site": "tools/a233-lane-paper-compare/disclosure_cache.go|discTap.RoundTrip|t.base.RoundTrip",
     "class": "external-data",
     "reason": "OpenDART/EDGAR disclosure read with its own per-run call cap; not the broker official API (a233 design D12)"

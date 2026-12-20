@@ -1,0 +1,102 @@
+{
+  "file": "tools/a233-lane-paper-compare/backtest_fetch_gate.go",
+  "source_sha256": "92d025982e0910d1ab4bb2ba51c3659a9703f1b015ef7c6c8b28930d754f7f13",
+  "package": "main",
+  "function": "note",
+  "receiver": "fetchGate",
+  "signature": "fetchGate.note(params=1, results=0)",
+  "start": {
+    "line": 158,
+    "column": 1
+  },
+  "end": {
+    "line": 172,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 159,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 162,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 166,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 169,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 163,
+        "column": 3
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 170,
+        "column": 3
+      },
+      "text": "g.holdFor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 170,
+        "column": 13
+      },
+      "text": "time.Duration"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": "=",
+      "at": {
+        "line": 160,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 165,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 167,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

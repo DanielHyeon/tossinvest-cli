@@ -376,6 +376,12 @@ func (a *officialAdapter) rawPage(ctx context.Context, count int, call func(cont
 	if !seen || code < 200 || code >= 300 {
 		return officialPage{status: officialStatusUndecidable, reason: officialReasonRawBodyMissing}
 	}
+	return officialParsePage(body, count)
+}
+
+// officialParsePage 는 봉 응답 본문 하나를 원문 문자열 쪽으로 읽음(rawPage 의 해석 부분 — 백테스트 받기가 저장해 둔 쪽 본문을 같은 규칙으로 다시 읽음).
+// 모양이 계약과 다르면(result · candles 없음, 봉 수 초과, 빈 커서, 빈 값) 판정 불가 bad_page.
+func officialParsePage(body []byte, count int) officialPage {
 	var raw officialRawPage
 	if err := json.Unmarshal(body, &raw); err != nil || raw.Result == nil || raw.Result.Candles == nil || len(*raw.Result.Candles) > count {
 		return officialPage{status: officialStatusUndecidable, reason: officialReasonBadPage}

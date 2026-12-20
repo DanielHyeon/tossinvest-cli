@@ -1,0 +1,71 @@
+{
+  "file": "tools/a233-lane-paper-compare/backtest_fetch_gate.go",
+  "source_sha256": "92d025982e0910d1ab4bb2ba51c3659a9703f1b015ef7c6c8b28930d754f7f13",
+  "package": "main",
+  "function": "Prices",
+  "receiver": "fetchPaced",
+  "signature": "fetchPaced.Prices(params=2, results=2)",
+  "start": {
+    "line": 239,
+    "column": 1
+  },
+  "end": {
+    "line": 244,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 240,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 241,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 243,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 240,
+        "column": 12
+      },
+      "text": "p.g.wait"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 243,
+        "column": 9
+      },
+      "text": "p.officialReader.Prices"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 240,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

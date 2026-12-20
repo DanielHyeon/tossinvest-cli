@@ -1,4 +1,5 @@
-// 쓰는 법: 이 파일을 빈 폴더에 main.go 로 복사하고 go.mod(module censusrebase · go 1.25)를 둔 뒤 `go run . <저장소 루트> <파일> <수신자> <함수>`.
+// 쓰는 법: 이 파일을 빈 폴더에 main.go 로 복사하고 go.mod(module censusrebase · go 1.25)를 둔 뒤 `go run . <저장소 루트> <파일> <수신자> <함수> [new]`.
+// 끝에 new 를 붙이면 **없는 키 하나**를 새로 넣음(새 송신 자리의 함수 — D10 148 의 fetchGate.RoundTrip). new 없이 없는 키 · new 인데 있는 키는 멈춤.
 // 저장소 모듈의 패키지 수를 늘리지 않으려고 .go.txt 로 둠(gen.go.txt 와 같은 까닭).
 // census 고정 파일 shapes.json 에서 a233 도구의 **이미 있는 키 하나**의 값을 지금 소스의 모양으로 바꿈(재기준화 — design D10 143 의 규칙:
 // 고정된 함수 본문을 고친 change 가 그 까닭을 design 에 적고 키 하나만 바꿈, 선례 3af104af9). 모양 글자는 census 시험 · gen.go.txt 와 같은 방법
@@ -44,8 +45,9 @@ func recv(f *ast.FuncDecl) string {
 }
 
 func main() {
-	if len(os.Args) != 5 {
-		panic("usage: <저장소 루트> <파일> <수신자(없으면 \"\")> <함수>")
+	adding := len(os.Args) == 6 && os.Args[5] == "new"
+	if len(os.Args) != 5 && !adding {
+		panic("usage: <저장소 루트> <파일> <수신자(없으면 \"\")> <함수> [new]")
 	}
 	root, file, rcv, name := os.Args[1], os.Args[2], os.Args[3], os.Args[4]
 	const tool = "tools/a233-lane-paper-compare/"
@@ -68,8 +70,8 @@ func main() {
 	rel := tool + file
 	key := rel + "|" + rcv + "|" + name
 	old, ok := shapes[key]
-	if !ok {
-		panic("없는 키(새 키는 gen.go.txt 의 일): " + key)
+	if ok == adding {
+		panic("키가 있으면 new 없이(재기준화), 없으면 new 를 붙여(추가): " + key)
 	}
 	src, err := os.ReadFile(filepath.Join(root, rel))
 	if err != nil {

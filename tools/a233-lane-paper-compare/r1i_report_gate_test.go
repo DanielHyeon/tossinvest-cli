@@ -534,8 +534,8 @@ var r1iWantSignatures = map[string]string{
 
 // TestR1iReportVerifyCannotBeDisabled 는 사람 조건 3(검증을 끄는 길 0)과 조건 1 의 명령 쪽 모양을 같은 시험에서 고정함:
 // ① report 명령 본문 — 읽기 → 검증(cur nil) → 그리기 순서, 검증 오류는 조건 없이 return(if · switch · 플래그에 싸이지 않음),
-// 읽은 값 하나를 검증 · 그리기에 같이 넘기고 다시 대입하지 않음. ② 시험 파일 밖 환경변수 읽기는 홈 경로 둘뿐(기본 상태 루트 ·
-// run 의 비밀 파일 경로 — 둘 다 os.UserHomeDir, 검증과 무관; Getenv · LookupEnv · Environ · ExpandEnv 는 0).
+// 읽은 값 하나를 검증 · 그리기에 같이 넘기고 다시 대입하지 않음. ② 시험 파일 밖 환경변수 읽기는 홈 경로 셋뿐(기본 상태 루트 ·
+// run 의 비밀 파일 경로 · 백테스트 받기의 기본 자리 — 셋 다 os.UserHomeDir, 검증과 무관; Getenv · LookupEnv · Environ · ExpandEnv 는 0).
 // ③ 시험 파일 밖 빌드 조건 0(//go:build · // +build · GOOS/GOARCH 파일 이름). ④ report 인자 표 = --state · --as-of 그대로.
 // ⑤ 판정 · 읽기 · 그리기 · 명령 서명과 읽은 값 타입을 글자로 고정(건너뛰기 bool 이 낄 자리 없음).
 // 양성 대조: 같은 판정 함수가 if 로 싼 검증 · 그리기 뒤 검증 · 무시한 오류 · 다시 읽기 · 환경변수 · 빌드 태그 · 새 인자 · bool 인자를 각각 잡음.
@@ -545,7 +545,7 @@ func TestR1iReportVerifyCannotBeDisabled(t *testing.T) {
 	if bad := r1iGateShape(fset, files); len(bad) > 0 {
 		t.Errorf("report 명령 모양 위반:\n%s", strings.Join(bad, "\n"))
 	}
-	if got, want := r1iEnvReads(files), []string{"cli.go:defaultStateRoot os.UserHomeDir", "run_cmd.go:openDiscSessionD2 os.UserHomeDir"}; !slices.Equal(got, want) {
+	if got, want := r1iEnvReads(files), []string{"backtest_fetch_cmd.go:defaultBacktestRoot os.UserHomeDir", "cli.go:defaultStateRoot os.UserHomeDir", "run_cmd.go:openDiscSessionD2 os.UserHomeDir"}; !slices.Equal(got, want) {
 		t.Errorf("시험 파일 밖 환경변수 읽기 = %v, want %v", got, want)
 	}
 	if got := r1iBuildConstrained(t, srcs); len(got) > 0 {
