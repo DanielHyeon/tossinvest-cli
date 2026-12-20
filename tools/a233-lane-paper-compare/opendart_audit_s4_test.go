@@ -148,7 +148,10 @@ func TestDartAuditParagraphForms(t *testing.T) {
 		out      DartAuditOutcome
 		word     string
 	}{
-		{"합성 문단형 적정", "(별도)적정의견\n\n" + body, DartAuditPass, ""},
+		// D10 144 (가) 보강: 머리말 「적정의견」 뒤 줄바꿈 다음이 글자(본문)이면 접힌 부정문과 못 가르므로 확인 불가(옛 기대는 통과 — 줄바꿈을 경계로 봄).
+		// 머리말과 본문 사이가 구분 기호면 통과(아래 행).
+		{"합성 문단형 적정(머리말 뒤 줄바꿈 · 본문)", "(별도)적정의견\n\n" + body, DartAuditUnconfirmed, ""},
+		{"합성 문단형 적정(머리말 뒤 구분 기호)", "(별도)적정의견.\n\n" + body, DartAuditPass, ""},
 		// D10 144 (가): 머리말 없이 본문에만 「적정하게 …」 가 있으면 허용 꼴이 아니라 확인 불가(옛 기대는 통과 — 부분 문자열 판정)
 		{"합성 문단형 적정(머리말 없이 본문에 적정)", "감사인은 재무제표가 적정하게 표시되어 있다고 판단합니다. " + body, DartAuditUnconfirmed, ""},
 		{"합성 문단형 한정(머리말)", "(별도)한정의견\n\n" + body, DartAuditNonClean, "한정"},

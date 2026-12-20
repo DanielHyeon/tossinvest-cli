@@ -6,6 +6,8 @@
 - `git worktree add --detach` 로 만든 분리 워크트리(이름이 `-r4-mut` 로 끝나야 함)에서 파일을 바꾸고, 변이마다 원래 바이트로 되돌린 뒤 sha256 을 대조한다.
   census 는 경로를 키로 쓰므로 도구 폴더 사본으로는 못 잰다(census_mutation/mutate.py 와 같은 까닭 — 그 하네스의 틀을 그대로 씀).
 - 변이 목록은 시험을 쓰기 전에 정했다(D10 144 (타)). 앵커(옛 글자)는 구현이 끝난 뒤 적었다.
+- 첫 판(6a80c96af) 뒤에 고친 것: G08 이 살아남아 따라가 보니 줄바꿈 경계가 부정문을 통과시켰다(D10 144 (가) 보강). 구현이 바뀌어
+  END_OK 앵커를 새 글자로, G05 를 뒤집은 변이(줄바꿈을 다시 경계로)로, G08 을 need 있는 변이로 바꿨다. 첫 판의 원문은 analysis/mutation/ 에 그대로 있다.
 - 판정: 도구 변이는 need 시험이 전부 실패 목록에 있어야 CAUGHT, need 가 비면 「측정」(실패한 시험 이름만 적음).
   census 변이는 기대한 문구가 출력에 있어야 CAUGHT. 빌드 실패 · 앵커 미적용은 잡힌 것이 아니다(INVALID). panic 은 표시한다.
 """
@@ -22,7 +24,7 @@ CENSUS = ["go", "test", "-count=1", "-run", "TestA166WiringCensus", "./internal/
 SHAPE = "reviewed function shape changed: " + TOOL + "source_record.go|sourceRecorder|RoundTrip"
 
 SHAPED = " ||\n\t\t\t\t!dartAuditCleanShaped(rs, nl, i+len(w))) {\n"
-END_OK = "\tif j >= len(rs) || nl[j] || !unicode.IsLetter(rs[j]) && !unicode.IsDigit(rs[j]) {\n"
+END_OK = "\tif j >= len(rs) || !unicode.IsLetter(rs[j]) && !unicode.IsDigit(rs[j]) {\n"
 LOOP_END = "\t\t\treturn i\n\t\t}\n\t}\n\treturn -1\n}\n\n// dartAuditSentence 는"
 FIRST_ONLY = "\t\t\treturn i\n\t\t}\n\t\tif string(rs[i:i+len(w)]) == dartAuditCleanWord {\n\t\t\treturn -1\n\t\t}\n\t}\n\treturn -1\n}\n\n// dartAuditSentence 는"
 TOKEN = "\t\ta.attempts++\n\t\ta.authStopped = true\n\t\tif reason != officialReasonAuth {\n\t\t\tst, reason = officialStatusUnconfirmed, officialReasonTokenFailed\n\t\t}\n"
@@ -37,6 +39,7 @@ RT_ORIGIN = '\tcase !r.sameOrigin(req.URL):\n\t\twhy = "outside the allowed orig
 
 SHAPE_T = ["TestReview4NegatedCleanIsUnconfirmed"]
 PASS_T = ["TestReview4AllowedCleanShapesPass"]
+BREAK_T = ["TestReview4LineBreakThenLetterIsUnconfirmed"]
 EDGAR_T = ["TestReview4EdgarLatestDroppedFlag"]
 TOKEN_T = ["TestReview4TokenExchangeFailureStopsRun"]
 ADD_T = ["TestReview4UnjudgedRegimeBlocksLaneBAdds"]
@@ -48,10 +51,10 @@ M = [
     ("G02", "tool", "opendart_audit.go", "\t\tj += len(op)\n", "", PASS_T, "「의견」 을 건너뛰지 않음(실제 표기 「적정의견」 이 확인 불가)"),
     ("G03", "tool", "opendart_audit.go", 'var dartAuditCleanTails = []string{"강조사항"}', "var dartAuditCleanTails = []string{}", PASS_T, "허용 낱말 「강조사항」 삭제"),
     ("G04", "tool", "opendart_audit.go", LOOP_END, FIRST_ONLY, ["TestReview4EveryCleanTermIsChecked"], "첫 「적정」 만 봄"),
-    ("G05", "tool", "opendart_audit.go", END_OK, "\tif j >= len(rs) || !unicode.IsLetter(rs[j]) && !unicode.IsDigit(rs[j]) {\n", PASS_T, "줄바꿈을 경계로 보지 않음"),
-    ("G06", "tool", "opendart_audit.go", END_OK, "\tif j < len(rs) && (nl[j] || !unicode.IsLetter(rs[j]) && !unicode.IsDigit(rs[j])) {\n", PASS_T, "글 끝을 허용 꼴로 보지 않음"),
-    ("G07", "tool", "opendart_audit.go", END_OK, "\tif j >= len(rs) || nl[j] || !unicode.IsLetter(rs[j]) {\n", SHAPE_T, "숫자를 구분 기호로 봄(「적정의견1」 통과)"),
-    ("G08", "tool", "opendart_audit.go", " && !slices.Contains(nl[j:j+len(op)], true) {\n", " {\n", [], "「의견」 이 줄바꿈에 걸쳐도 같은 용어로 봄(측정)"),
+    ("G05", "tool", "opendart_audit.go", END_OK, "\tif j >= len(rs) || nl[j] || !unicode.IsLetter(rs[j]) && !unicode.IsDigit(rs[j]) {\n", BREAK_T, "줄바꿈을 다시 경계로 봄(「적정의견\\n이 아닙니다」 통과 — 첫 판 뒤 뒤집은 변이)"),
+    ("G06", "tool", "opendart_audit.go", END_OK, "\tif j < len(rs) && (!unicode.IsLetter(rs[j]) && !unicode.IsDigit(rs[j])) {\n", PASS_T, "글 끝을 허용 꼴로 보지 않음"),
+    ("G07", "tool", "opendart_audit.go", END_OK, "\tif j >= len(rs) || !unicode.IsLetter(rs[j]) {\n", SHAPE_T, "숫자를 구분 기호로 봄(「적정의견1」 통과)"),
+    ("G08", "tool", "opendart_audit.go", " && !slices.Contains(nl[j:j+len(op)], true) {\n", " {\n", BREAK_T, "「의견」 이 줄바꿈에 걸쳐도 같은 용어로 봄(첫 판에서 생존 — 시험을 더한 뒤 need 를 채움)"),
     ("G09", "tool", "opendart_audit.go", 'const dartAuditCleanOpinion = "의견"', 'const dartAuditCleanOpinion = "의"', [], "허용 낱말 「의견」 을 줄임 — 거울 값도 같이 바뀜(측정)"),
     # ── (나) EDGAR 버린 최신 접수
     ("E01", "tool", "edgar.go", "\t\tout.LatestDropped = dropped\n", "", EDGAR_T, "표지를 적지 않음"),

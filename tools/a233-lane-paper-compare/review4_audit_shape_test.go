@@ -45,11 +45,37 @@ func TestReview4AllowedCleanShapesPass(t *testing.T) {
 		"적정의견.",
 		"적정(연결), 적정(별도)",
 		"(연결)적정의견\n(별도)적정의견",
-		"적정의견\n계속기업 관련 중요한 불확실성",
+		"적정의견\n(별도)적정의견", // 줄바꿈 뒤가 구분 기호 — 줄바꿈은 지워진 글자열에서 다음 글자로 가름
+		"적정의견\n강조사항 없음",  // 줄바꿈 뒤가 허용 낱말
+		"적정의견\n- 강조사항 아님",
 	} {
 		out, word, reason := dartAuditClassify(&s)
 		if out != DartAuditPass || word != "" || reason != "" {
 			t.Errorf("%q → %v %q %q, want 통과", s, out, word, reason)
+		}
+	}
+}
+
+// TestReview4LineBreakThenLetterIsUnconfirmed 는 「적정」(+「의견」) 바로 뒤가 줄바꿈이어도 그 다음 줄이 글자 · 숫자로 시작하면 허용 꼴이 아님을 고정함
+// (D10 144 (가) 보강 — 묶음 1 변이 판의 생존 변이를 따라가다 잰 구멍: 줄바꿈을 경계로 보면 「적정의견\n이 아닙니다」 · 「적정\n하지 않음」 이 통과였음.
+// 줄이 접힌 부정문과 새 줄의 다른 글은 글자열만으로 가를 수 없으므로 확인 불가 — 「모르면 안 산다」). 2025 전수에서 낱말 중간 줄바꿈은 0행
+// (analysis/measurements/w3cd-real-opinion-census.txt 3절)이라 새로 막히는 실제 표기는 그 전수에서 0.
+// 「의견」 이 줄바꿈에 걸친 꼴(「적정\n의견」 · 「적정의\n견」)도 검증된 꼴이 아니라 확인 불가.
+func TestReview4LineBreakThenLetterIsUnconfirmed(t *testing.T) {
+	for _, s := range []string{
+		"적정의견\n이 아닙니다",
+		"적정\n의견이 아닙니다",
+		"적정\n하지 않음",
+		"적정의견\n을 표명하지 않습니다",
+		"적정의견\n표명 보류",
+		"적정의견\n계속기업 관련 중요한 불확실성", // 새 줄의 다른 글일 수 있지만 접힌 문장과 못 가름(묶음 1 첫 판의 기대는 통과)
+		"적정의견\n1",
+		"적정\n의견",
+		"적정의\n견",
+	} {
+		out, word, reason := dartAuditClassify(&s)
+		if out != DartAuditUnconfirmed || word != "" || reason != dartAuditOpinionUnknown {
+			t.Errorf("%q → %v %q %q, want 확인 불가 · 낱말 없음 · %s", s, out, word, reason, dartAuditOpinionUnknown)
 		}
 	}
 }

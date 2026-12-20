@@ -666,14 +666,16 @@ const dartAuditCleanOpinion = "의견"
 var dartAuditCleanTails = []string{"강조사항"}
 
 // dartAuditCleanShaped 는 「적정」 끝(rs[j:]) 뒤가 허용 꼴인지 봄(D10 144 (가) — 리뷰 넷의 실측 결함 「적정의견이 아닙니다」 통과).
-// 허용 꼴: 「의견」 은 있어도 없어도 되고, 그 다음이 글 끝 · 줄바꿈 · 구분 기호(글자 · 숫자가 아닌 글자 — 구두점 · 괄호 · 기호) · dartAuditCleanTails 낱말임.
+// 허용 꼴: 「의견」 은 있어도 없어도 되고, 그 다음이 글 끝 · 구분 기호(글자 · 숫자가 아닌 글자 — 구두점 · 괄호 · 기호) · dartAuditCleanTails 낱말임.
+// 줄바꿈은 경계가 아님 — 다음 줄의 첫 글자로 가름(「적정의견\n(별도)적정의견」 은 구분 기호라 통과, 「적정의견\n이 아닙니다」 는 글자라 확인 불가:
+// 접힌 부정문과 새 줄의 다른 글을 글자열로 못 가름). 「의견」 이 줄바꿈에 걸치면(앞이든 가운데든) 같은 용어로 보지 않음 — 검증된 꼴이 아님.
 // 금지 낱말을 더하는 방식이 아님(W3c-A5 가 두 판을 버린 길): 「이 아닙니다 · 을 표명하지 않습니다 · 하지 않음 · 성에 대하여 …」 처럼 글자가 이어지면 무엇이 오든 거짓.
 // 띄어쓰기는 구분 기호가 아님(dartAuditStrip 이 지움) — 「적정의견 표명 보류」 는 「표」 가 이어진 것으로 봄. 숫자도 글자로 봄(「적정의견1」 은 모르는 꼴).
 func dartAuditCleanShaped(rs []rune, nl []bool, j int) bool {
 	if op := []rune(dartAuditCleanOpinion); j+len(op) <= len(rs) && string(rs[j:j+len(op)]) == dartAuditCleanOpinion && !slices.Contains(nl[j:j+len(op)], true) {
 		j += len(op)
 	}
-	if j >= len(rs) || nl[j] || !unicode.IsLetter(rs[j]) && !unicode.IsDigit(rs[j]) {
+	if j >= len(rs) || !unicode.IsLetter(rs[j]) && !unicode.IsDigit(rs[j]) {
 		return true
 	}
 	for _, w := range dartAuditCleanTails {
