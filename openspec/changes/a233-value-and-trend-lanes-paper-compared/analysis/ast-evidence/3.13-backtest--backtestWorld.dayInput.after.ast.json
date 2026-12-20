@@ -1,0 +1,335 @@
+{
+  "file": "tools/a233-lane-paper-compare/backtest.go",
+  "source_sha256": "ded61a6b1e3b1815e66c130be918055ba1d950d0a7a0523a02dcfe598429dd41",
+  "package": "main",
+  "function": "dayInput",
+  "receiver": "backtestWorld",
+  "signature": "backtestWorld.dayInput(params=1, results=2)",
+  "start": {
+    "line": 140,
+    "column": 1
+  },
+  "end": {
+    "line": 177,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 142,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 147,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 150,
+        "column": 3
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 155,
+        "column": 3
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 156,
+        "column": 4
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 160,
+        "column": 4
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "range",
+      "at": {
+        "line": 165,
+        "column": 3
+      }
+    },
+    {
+      "id": "B8",
+      "kind": "if",
+      "at": {
+        "line": 171,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 143,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 176,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 141,
+        "column": 7
+      },
+      "text": "sort.SearchStrings"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 142,
+        "column": 10
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 143,
+        "column": 22
+      },
+      "text": "fmt.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 145,
+        "column": 7
+      },
+      "text": "w.index.upTo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 149,
+        "column": 8
+      },
+      "text": "st.upTo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 155,
+        "column": 15
+      },
+      "text": "st.parsed"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 155,
+        "column": 37
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 156,
+        "column": 17
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 157,
+        "column": 13
+      },
+      "text": "FloatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 157,
+        "column": 13
+      },
+      "text": "mul"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 160,
+        "column": 27
+      },
+      "text": "laneAItem7"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 166,
+        "column": 13
+      },
+      "text": "min"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 169,
+        "column": 20
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 173,
+        "column": 21
+      },
+      "text": "append"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 141,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 145,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 146,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 148,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 149,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 153,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 154,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 155,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 156,
+        "column": 7
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 157,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 160,
+        "column": 7
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 161,
+        "column": 5
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 166,
+        "column": 4
+      }
+    },
+    {
+      "kind": "-=",
+      "at": {
+        "line": 167,
+        "column": 4
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 169,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 172,
+        "column": 4
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 173,
+        "column": 4
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

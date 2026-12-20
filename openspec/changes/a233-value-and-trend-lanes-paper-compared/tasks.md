@@ -73,6 +73,7 @@
       한도 미상 모드(헤더 없음 → 초당 1회, 429·403 백오프 1→60초·회복 뒤 간격 두 배·60초 뒤 실패면 멈춤, `stopped_403`), 401 즉시 멈춤,
       하루 1,500 호출 상한(`progress.jsonl` 로 세어 재시작 뒤에도 유지, `daily_cap_reached`) — 가짜 시계 시험. 시험: 미래 봉 지움 바이트 동일, `report` 분리 바이트 동일,
       공시 입력 0 으로도 돈다(공시 어댑터를 부르지 않음 — 호출 계측).
+  - 계산 묶음 구현(2026-12-21, Manager 직접 — design D10 147): 규칙 코드 0줄 수정, 입력만 만든다(일봉 하나 → 분봉 둘, 공시 칸은 규칙을 끄는 값). `backtest --market KR|US --months N --dir DIR` 가 `DIR/inputs.json` 을 읽어 `results.json` · `backtest-report.md` 를 쓴다(`--dir` 필수 · 상태 루트 미사용 · 외부 호출 0). 새 파일 `backtest.go` · `backtest_report.go` · `backtest_cmd.go` · `backtest_test.go`, `cli.go` 배선, 고정 시험 `TestR1jDayInputBuiltInOnePlace` 세 자리로. RED 기록 `analysis/tdd/3.13-red-backtest-calc.txt`. 지어낸 일봉으로 실제 실행: KR 200종목 24개월 4분 8초 · rc 0, US 120종목 2분 37초 · rc 0. **받기 묶음(한도 헤더 · 체크포인트 · 하루 1,500 호출 · 기본 자리)은 아직 없다 — 3.13 은 두 묶음이 다 끝나야 체크한다.**
 - [x] 3.14 (사람 지시 2026-12-07 — 남은 순서를 풀어 적음) W2b 병합 전 확인: W2a 에서 넘어온 Manager 생존 변이 8(review §26)이 시험으로 닫혔는지 **같은 변이를 다시 돌려** 확인.
       특히 a13 — KR 채점 시험이 상태가 아니라 점수 값을 숫자로 단언하고, 관측가를 다른 값(1 · 종가 2배)으로 바꾼 변이가 잡힘(D10 71).
       c18(US as-of 가 세션 경유에서도 적용) · 조건 ① 시험의 「일봉 결측 계열 셋」 행(`daily_missing` · `daily_bar_missing` · `daily_invalid`)도 같이 확인.

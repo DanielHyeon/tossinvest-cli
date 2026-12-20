@@ -500,9 +500,10 @@ func r1jDayInputLits(t *testing.T, fset *token.FileSet, f *ast.File) []string {
 	return out
 }
 
-// TestR1jDayInputBuiltInOnePlace 는 비시험 코드에서 단계 입력(DayInput — 원소 있는 리터럴)을 만드는 자리가 공급자 supply 와 self-test 의 합성 공급자 둘뿐임을 고정함
+// TestR1jDayInputBuiltInOnePlace 는 비시험 코드에서 단계 입력(DayInput — 원소 있는 리터럴)을 만드는 자리가 공급자 supply · self-test 의 합성 공급자 · 백테스트의 dayInput 셋뿐임을 고정함
 // (빈 X = 검사 안 함이 생산 경로에서 생기지 않게 — 공급자 자리는 windowStage 로 X 를 늘 적고, self-test 자리는 임시 폴더에만 쓰며 X 를 리터럴에 적음:
-// TestSelfTestSupplyWritesWindowStart 가 그 값을 잼). 양성 대조: 둘째 자리를 심은 소스는 2.
+// TestSelfTestSupplyWritesWindowStart 가 그 값을 잼. 백테스트 자리는 달력을 받지 않아 X 를 비우지만(D10 147) 실시간 상태 days/ 에 쓰지 않음 —
+// 백테스트 선언이 verify · report · run 에서 닿지 않음은 TestBacktestReachOffline 이 잼). 양성 대조: 둘째 자리를 심은 소스는 2.
 func TestR1jDayInputBuiltInOnePlace(t *testing.T) {
 	fset := token.NewFileSet()
 	files, err := filepath.Glob("*.go")
@@ -520,8 +521,8 @@ func TestR1jDayInputBuiltInOnePlace(t *testing.T) {
 		}
 		sites = append(sites, r1jDayInputLits(t, fset, f)...)
 	}
-	if !slices.Equal(sites, []string{"selftest.go:supply", "supply_official.go:supply"}) {
-		t.Errorf("DayInput built at %v, want only selftest.go:supply and supply_official.go:supply", sites)
+	if !slices.Equal(sites, []string{"backtest.go:dayInput", "selftest.go:supply", "supply_official.go:supply"}) {
+		t.Errorf("DayInput built at %v, want only backtest.go:dayInput, selftest.go:supply and supply_official.go:supply", sites)
 	}
 	planted, err := parser.ParseFile(fset, "planted.go", "package main\nfunc a() { _ = DayInput{Market: \"KR\"} }\nfunc b() { _ = DayInput{}; _ = DayInput{Date: \"x\"} }\n", 0)
 	if err != nil {

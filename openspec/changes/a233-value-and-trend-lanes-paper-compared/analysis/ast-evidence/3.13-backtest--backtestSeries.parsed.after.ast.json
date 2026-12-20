@@ -1,0 +1,71 @@
+{
+  "file": "tools/a233-lane-paper-compare/backtest.go",
+  "source_sha256": "ded61a6b1e3b1815e66c130be918055ba1d950d0a7a0523a02dcfe598429dd41",
+  "package": "main",
+  "function": "parsed",
+  "receiver": "backtestSeries",
+  "signature": "backtestSeries.parsed(params=1, results=2)",
+  "start": {
+    "line": 57,
+    "column": 1
+  },
+  "end": {
+    "line": 63,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 59,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 60,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 62,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 58,
+        "column": 7
+      },
+      "text": "s.upTo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 59,
+        "column": 9
+      },
+      "text": "len"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 58,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

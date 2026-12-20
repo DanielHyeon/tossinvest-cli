@@ -1,0 +1,17 @@
+# tasks 3.13 계산 묶음 RED — 시험을 먼저 쓰고 구현 전에 돌림(2026-12-21, HEAD b688152e4 + 미커밋 backtest_test.go)
+# 명령: rtk proxy go test -count=1 -run 'TestBacktest' ./tools/a233-lane-paper-compare/
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.test]
+./backtest_test.go:39:113: undefined: BacktestInputs
+./backtest_test.go:48:8: undefined: BacktestInputs
+./backtest_test.go:65:29: undefined: BacktestInputs
+./backtest_test.go:65:62: undefined: BacktestDay
+./backtest_test.go:67:14: undefined: backtestRun
+./backtest_test.go:75:17: undefined: BacktestDay
+./backtest_test.go:102:13: undefined: newBacktestWorld
+./backtest_test.go:313:29: undefined: BacktestInputs
+./backtest_test.go:328:9: undefined: BacktestInputs
+./backtest_test.go:573:51: undefined: BacktestResult
+./backtest_test.go:328:9: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [build failed]
+FAIL
+rc=1
