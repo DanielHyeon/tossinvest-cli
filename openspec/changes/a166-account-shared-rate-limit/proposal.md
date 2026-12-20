@@ -2,6 +2,8 @@
 
 > 4판 proposal-freeze, **READY — 개발 착수(2026-10-31 Manager)**. 사용자 승인: 계좌 합산 3건/초 우선·보호 요청 대기 허용, 남은 개발 진행. Manager는 OpenSpec/완료 판정, Terra는 구현/시험/gstack/종결. 운영 활성화·배포·실계좌는 별도다.
 
+> (spec delta `specs/order-execution/spec.md` 머리에 있던 글 — archive 가 본 spec 으로 옮기지 않는 자리라 2026-12-21 여기로 옮김, 글자 그대로) **4판 proposal-freeze READY(2026-10-31 Manager).** 개발 진행은 승인됐으며 로트별 Pre-Edit와 검증을 수행한다. 운영·실계좌·활성화 승인은 별도다. 현재 연구 GREEN을 제품 PASS로 해석하지 않는다.
+
 ## Why
 
 엔진·CLI·그림자 도구의 개별 요청 제한으로는 같은 계좌의 합산 요청률을 제어할 수 없다. 기존 확정 표 `openspec/changes/verify-execution-capability/analysis/retry-matrix-slo-2026-10-22.md` §2는 계좌 공유 3 req/s와 엔진 폴링의 같은 조회 내 429 즉시 재시도 금지를 정했다. a087 하한가 갱신과 a169 측정도 이 공동 예산을 필요로 한다.
