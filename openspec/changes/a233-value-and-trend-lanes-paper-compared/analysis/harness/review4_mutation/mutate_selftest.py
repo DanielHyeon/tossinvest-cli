@@ -7,7 +7,8 @@
 S01 ~ S11 은 시험을 쓰기 전에 정한 목록이다(19일만 돎 / US 건너뜀 / verify 오류 무시 / 단계 수 검사 제거 / verify 단계 수 검사 제거 /
 체결 없는 계좌 통과 / 물타기 갈림 검사 약화 / 임시 폴더 안 지움 / 홈을 읽음 / 인자 허용 / 리포트를 안 만듦).
 S12 ~ S15 는 구현 뒤에 더했다(창 확인 칸 · 시계 · 검사 실패 무시 · 검사 건너뜀). 앵커는 모두 구현 뒤에 적었다.
-S05 는 지금 코드에서 닿지 않는 방어 갈래를 지우는 변이라 need 를 비웠다(측정 — 살아남으리라 예상하고 그 까닭은 D10 146 에 적음).
+S05 는 행동 시험으로 닿지 않는 갈래를 지우는 변이다(두 수가 같은 목록에서 나온다). 첫 판(b688152e4)에서는 need 를 비워 재었고 살아남았다.
+그 뒤 구조 고정 시험(selftest_pin_test.go)을 더해 need 를 그 시험으로 적었다(D10 146).
 """
 import importlib.util
 import os
@@ -33,7 +34,7 @@ r4.M = [
     ("S02", "tool", "selftest.go", "var selfTestMarkets = []Market{MarketKR, MarketUS}\n", "var selfTestMarkets = []Market{MarketKR}\n", T_RUN, "US 를 건너뜀"),
     ("S03", "tool", "selftest.go", VERIFY, '\tn, err := Verify(root)\n\tif false && err != nil {\n', T_BAD, "verify 오류를 무시함"),
     ("S04", "tool", "selftest.go", "\t\tif want := 2 * runDays; stages[m] != want {\n", "\t\tif want := 2 * runDays; false && stages[m] != want {\n", T_BAD, "시장별 단계 수 검사를 지움"),
-    ("S05", "tool", "selftest.go", "\tif n != total {\n", "\tif false && n != total {\n", [], "verify 가 본 단계 수 검사를 지움(닿지 않는 방어 갈래 — 측정)"),
+    ("S05", "tool", "selftest.go", "\tif n != total {\n", "\tif false && n != total {\n", ["TestSelfTestCheckComparesVerifyCount"], "verify 가 본 단계 수 검사를 지움(행동으로는 닿지 않는 갈래 — 구조 고정 시험이 잡아야 함)"),
     ("S06", "tool", "selftest.go", "\t\tif trades[need.m][need.id] < 1 {\n", "\t\tif trades[need.m][need.id] < 0 {\n", T_REQ, "체결 없는 계좌를 통과시킴"),
     ("S07", "tool", "selftest.go", "kr[AccountB] <= kr[AccountBNoAvg] {\n", "kr[AccountB] < kr[AccountBNoAvg] {\n", T_REQ, "B 와 B-noavg 가 같아도 통과시킴(물타기가 안 서도 통과)"),
     ("S08", "tool", "selftest.go", "\t\tif rerr := os.RemoveAll(dir); err == nil {\n", "\t\tif rerr := error(nil); err == nil {\n", T_RUN + T_IN, "임시 폴더를 지우지 않음"),
