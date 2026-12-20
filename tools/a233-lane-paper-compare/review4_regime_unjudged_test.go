@@ -19,7 +19,8 @@ func TestReview4UnjudgedRegimeBlocksLaneBAdds(t *testing.T) {
 	week := "2025-02-21" // 신호일과 다른 ISO 주
 	leg := []Order{{Kind: OrderLimit, Side: SideBuy, Limit: "1029", Leg: 2}}
 	avg := []Order{{Kind: OrderLimit, Side: SideBuy, Qty: "9", Limit: "1040", AveragingTranche: 1}}
-	lastBuy := func(p *Position) { p.LastBuyPrice = "1156" } // 발동가 1156 − 1.5 × 70 = 1051 ≥ 종가 1051
+	avgAt1050 := []Order{{Kind: OrderLimit, Side: SideBuy, Qty: "9", Limit: "1039", AveragingTranche: 1}} // 종가 1050 × 0.99 내림
+	lastBuy := func(p *Position) { p.LastBuyPrice = "1156" }                                              // 발동가 1156 − 1.5 × 70 = 1051 ≥ 종가 1051
 	for _, c := range []struct {
 		name, id, closeD, upside string
 		pos                      func(*Position)
@@ -32,10 +33,11 @@ func TestReview4UnjudgedRegimeBlocksLaneBAdds(t *testing.T) {
 		// 같은 장부의 B-noavg: 물타기 단계 자체가 없어 판정된 날에도 주문이 없고, 판정 불가 날에 차단 사건도 남기지 않음(사건은 B 만 —
 		// 두 계좌의 사건 수 차이가 「물타기가 막힌 횟수」 로 읽히므로 B-noavg 에 적으면 비교가 흐려짐). 갈래에 닿는지는 위 B 행의 대조군이 같은 장부로 고정함.
 		{"averaging B-noavg", AccountBNoAvg, "1051", "0.4", lastBuy, nil, nil},
-		// 물타기 조건과 레그 조건이 같은 회차에 맞음(상승여력 통과 + 종가가 직전 레그가 이상 · 발동가 이하): 판정된 날은 물타기만 서고 레그는 안 봄.
-		// 판정 불가 날도 같은 길 — 물타기 차단 사건 한 줄뿐이고 레그 차단 사건은 남기지 않음(안 나간 레그를 두 번 세지 않게).
-		{"averaging and leg due B", AccountB, "1051", "0.9", lastBuy, avg, []Event{{Kind: EventAveragingBlocked, Reason: ReasonRegimeUnavailable}}},
-		{"averaging and leg due B-noavg", AccountBNoAvg, "1051", "0.9", lastBuy, nil, nil},
+		// 물타기 조건과 레그 조건이 같은 회차에 맞음(종가 1050: 레인 B 규칙 통과 — 1051 부터는 chart_above_mid 로 탈락해 레그 조건이 거짓 —, 직전 레그가 1020 이상, 발동가 1051 이하).
+		// 판정된 날은 물타기만 서고 레그는 안 봄. 판정 불가 날도 같은 길 — 물타기 차단 사건 한 줄뿐이고 레그 차단 사건은 남기지 않음(안 나간 레그를 두 번 세지 않게).
+		// 레그 조건이 참인지는 첫 행(같은 종가 · 같은 상승여력, 발동가만 낮음)이 레그 주문으로 고정함.
+		{"averaging and leg due B", AccountB, "1050", "0.9", lastBuy, avgAt1050, []Event{{Kind: EventAveragingBlocked, Reason: ReasonRegimeUnavailable}}},
+		{"averaging and leg due B-noavg", AccountBNoAvg, "1050", "0.9", lastBuy, nil, nil},
 	} {
 		a, ctx := laneBHolding(t, c.id, c.closeD, week, candB("S", c.upside), c.pos)
 		if got := v1Run(t, a, ctx, evalLaneB(ctx)); jsonOf(t, got.Orders) != jsonOf(t, c.judged) {
