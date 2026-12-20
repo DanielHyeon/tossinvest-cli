@@ -1,0 +1,42 @@
+# a233 r1k2 RED — 생존 변이 Q6 · Q7 을 사본에 넣어 새 시험 TestR1k2EditionComparesBothParts 가 단언으로(panic 0) 실패함을 잼 (2026-12-20, 대상 a92f4b010 + 미커밋 새 시험 파일)
+# 명령: python3 -I <r1k 감싸개 run.py sha256 057c4e0cdd37> <워크트리 루트> analysis/harness/r1k2_red/red.py   → rc 0
+# 아래는 출력 그대로(자르지 않음).
+WRAP harness openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1k2_red/red.py args -
+DISK start gocache=328.6 tmp=177.3 root=328.6
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T103511-8127 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/a92f4b0103b0-20261220T103511-8127)
+SOURCE sha256 fe8c5710440ffe4b18ca4dbde5281f768aa429ce69bf88a00c4151cdaa68b173
+CONTROL (무변이) rc 0 PASS
+
+=== Q6 RED(단언) | 찍힌 판과 지금 판을 판 글자만 견줌 | if *was == *cur { → if was.Edition == cur.Edition { | rc 1 · FAIL 3 · panic 0 · 단언 줄 8
+--- FAIL: TestR1k2EditionComparesBothParts
+--- FAIL: TestR1k2EditionComparesBothParts/recompute_fails/same_edition,_sha_differs/run
+--- FAIL: TestR1k2EditionComparesBothParts/bytes_differ/same_edition,_sha_differs/run
+r1k2_edition_compare_test.go:104: err "state_unreadable: KR 2026-02-24 fills: 다시 계산 실패: a233: stage input is KR 2026-02-24 signals, want KR 2026-02-24 fills — 이 단계에 찍힌 규칙 판 2026-12-20 (sha256 abababababab)" does not start with "state_other_edition: KR 2026-02-24 fills: 다시 계산 실패: "
+r1k2_edition_compare_test.go:108: err "state_unreadable: KR 2026-02-24 fills: 다시 계산 실패: a233: stage input is KR 2026-02-24 signals, want KR 2026-02-24 fills — 이 단계에 찍힌 규칙 판 2026-12-20 (sha256 abababababab)" lacks " — 이 단계를 쓴 규칙 판 2026-12-20 (sha256 abababababababababababababababababababababababababababababababab) · 지금 판 2026-12-20 (sha256 f280bc9d4fb2dc3e839e47df18219b421d3367f1a8818887f917777acc47e00d)"
+r1k2_edition_compare_test.go:108: err "state_unreadable: KR 2026-02-24 fills: 다시 계산 실패: a233: stage input is KR 2026-02-24 signals, want KR 2026-02-24 fills — 이 단계에 찍힌 규칙 판 2026-12-20 (sha256 abababababab)" lacks " — 이어 가려면 새 상태 폴더에서 다시 시작: --state /tmp/TestR1k2EditionComparesBothPartsrecompute_failssame_edition,_s3706653358/001-rules-2026-12-20"
+r1k2_edition_compare_test.go:113: err "state_unreadable: KR 2026-02-24 fills: 다시 계산 실패: a233: stage input is KR 2026-02-24 signals, want KR 2026-02-24 fills — 이 단계에 찍힌 규칙 판 2026-12-20 (sha256 abababababab)" says "state_unreadable"
+r1k2_edition_compare_test.go:104: err "state_mismatch: KR 2026-02-24 fills/accounts.json 이 다시 계산한 값과 다름 — 처음 갈린 곳: 계좌 B — 이 단계에 찍힌 규칙 판 2026-12-20 (sha256 abababababab)\n  불일치 목록(처음 갈린 단계만 — 뒤 단계는 견주지 않음: 앞 단계가 갈리면 뒤 단계의 비교는 뜻이 없음):\n  - accounts.json ledger.accounts[1].cash.KR: 저장값 \"3000001\" · 다시 계산한 값 \"3000000\"" does not start with "state_other_edition: KR 2026-02-24 fills/accounts.json 이 다시 계산한 값과 다름"
+r1k2_edition_compare_test.go:108: err "state_mismatch: KR 2026-02-24 fills/accounts.json 이 다시 계산한 값과 다름 — 처음 갈린 곳: 계좌 B — 이 단계에 찍힌 규칙 판 2026-12-20 (sha256 abababababab)\n  불일치 목록(처음 갈린 단계만 — 뒤 단계는 견주지 않음: 앞 단계가 갈리면 뒤 단계의 비교는 뜻이 없음):\n  - accounts.json ledger.accounts[1].cash.KR: 저장값 \"3000001\" · 다시 계산한 값 \"3000000\"" lacks " — 이 단계를 쓴 규칙 판 2026-12-20 (sha256 abababababababababababababababababababababababababababababababab) · 지금 판 2026-12-20 (sha256 f280bc9d4fb2dc3e839e47df18219b421d3367f1a8818887f917777acc47e00d)"
+r1k2_edition_compare_test.go:108: err "state_mismatch: KR 2026-02-24 fills/accounts.json 이 다시 계산한 값과 다름 — 처음 갈린 곳: 계좌 B — 이 단계에 찍힌 규칙 판 2026-12-20 (sha256 abababababab)\n  불일치 목록(처음 갈린 단계만 — 뒤 단계는 견주지 않음: 앞 단계가 갈리면 뒤 단계의 비교는 뜻이 없음):\n  - accounts.json ledger.accounts[1].cash.KR: 저장값 \"3000001\" · 다시 계산한 값 \"3000000\"" lacks " — 이어 가려면 새 상태 폴더에서 다시 시작: --state /tmp/TestR1k2EditionComparesBothPartsbytes_differsame_edition,_sha_110678660/001-rules-2026-12-20"
+r1k2_edition_compare_test.go:113: err "state_mismatch: KR 2026-02-24 fills/accounts.json 이 다시 계산한 값과 다름 — 처음 갈린 곳: 계좌 B — 이 단계에 찍힌 규칙 판 2026-12-20 (sha256 abababababab)\n  불일치 목록(처음 갈린 단계만 — 뒤 단계는 견주지 않음: 앞 단계가 갈리면 뒤 단계의 비교는 뜻이 없음):\n  - accounts.json ledger.accounts[1].cash.KR: 저장값 \"3000001\" · 다시 계산한 값 \"3000000\"" says "state_mismatch"
+
+=== Q7 RED(단언) | 찍힌 판과 지금 판을 sha256 만 견줌 | if *was == *cur { → if was.SHA256 == cur.SHA256 { | rc 1 · FAIL 3 · panic 0 · 단언 줄 8
+--- FAIL: TestR1k2EditionComparesBothParts
+--- FAIL: TestR1k2EditionComparesBothParts/recompute_fails/same_sha,_edition_differs/run
+--- FAIL: TestR1k2EditionComparesBothParts/bytes_differ/same_sha,_edition_differs/run
+r1k2_edition_compare_test.go:104: err "state_unreadable: KR 2026-02-24 fills: 다시 계산 실패: a233: stage input is KR 2026-02-24 signals, want KR 2026-02-24 fills — 이 단계에 찍힌 규칙 판 2000-01-01 (sha256 f280bc9d4fb2)" does not start with "state_other_edition: KR 2026-02-24 fills: 다시 계산 실패: "
+r1k2_edition_compare_test.go:108: err "state_unreadable: KR 2026-02-24 fills: 다시 계산 실패: a233: stage input is KR 2026-02-24 signals, want KR 2026-02-24 fills — 이 단계에 찍힌 규칙 판 2000-01-01 (sha256 f280bc9d4fb2)" lacks " — 이 단계를 쓴 규칙 판 2000-01-01 (sha256 f280bc9d4fb2dc3e839e47df18219b421d3367f1a8818887f917777acc47e00d) · 지금 판 2026-12-20 (sha256 f280bc9d4fb2dc3e839e47df18219b421d3367f1a8818887f917777acc47e00d)"
+r1k2_edition_compare_test.go:108: err "state_unreadable: KR 2026-02-24 fills: 다시 계산 실패: a233: stage input is KR 2026-02-24 signals, want KR 2026-02-24 fills — 이 단계에 찍힌 규칙 판 2000-01-01 (sha256 f280bc9d4fb2)" lacks " — 이어 가려면 새 상태 폴더에서 다시 시작: --state /tmp/TestR1k2EditionComparesBothPartsrecompute_failssame_sha,_editi2798736961/001-rules-2026-12-20"
+r1k2_edition_compare_test.go:113: err "state_unreadable: KR 2026-02-24 fills: 다시 계산 실패: a233: stage input is KR 2026-02-24 signals, want KR 2026-02-24 fills — 이 단계에 찍힌 규칙 판 2000-01-01 (sha256 f280bc9d4fb2)" says "state_unreadable"
+r1k2_edition_compare_test.go:104: err "state_mismatch: KR 2026-02-24 fills/accounts.json 이 다시 계산한 값과 다름 — 처음 갈린 곳: 계좌 B — 이 단계에 찍힌 규칙 판 2000-01-01 (sha256 f280bc9d4fb2)\n  불일치 목록(처음 갈린 단계만 — 뒤 단계는 견주지 않음: 앞 단계가 갈리면 뒤 단계의 비교는 뜻이 없음):\n  - accounts.json ledger.accounts[1].cash.KR: 저장값 \"3000001\" · 다시 계산한 값 \"3000000\"" does not start with "state_other_edition: KR 2026-02-24 fills/accounts.json 이 다시 계산한 값과 다름"
+r1k2_edition_compare_test.go:108: err "state_mismatch: KR 2026-02-24 fills/accounts.json 이 다시 계산한 값과 다름 — 처음 갈린 곳: 계좌 B — 이 단계에 찍힌 규칙 판 2000-01-01 (sha256 f280bc9d4fb2)\n  불일치 목록(처음 갈린 단계만 — 뒤 단계는 견주지 않음: 앞 단계가 갈리면 뒤 단계의 비교는 뜻이 없음):\n  - accounts.json ledger.accounts[1].cash.KR: 저장값 \"3000001\" · 다시 계산한 값 \"3000000\"" lacks " — 이 단계를 쓴 규칙 판 2000-01-01 (sha256 f280bc9d4fb2dc3e839e47df18219b421d3367f1a8818887f917777acc47e00d) · 지금 판 2026-12-20 (sha256 f280bc9d4fb2dc3e839e47df18219b421d3367f1a8818887f917777acc47e00d)"
+r1k2_edition_compare_test.go:108: err "state_mismatch: KR 2026-02-24 fills/accounts.json 이 다시 계산한 값과 다름 — 처음 갈린 곳: 계좌 B — 이 단계에 찍힌 규칙 판 2000-01-01 (sha256 f280bc9d4fb2)\n  불일치 목록(처음 갈린 단계만 — 뒤 단계는 견주지 않음: 앞 단계가 갈리면 뒤 단계의 비교는 뜻이 없음):\n  - accounts.json ledger.accounts[1].cash.KR: 저장값 \"3000001\" · 다시 계산한 값 \"3000000\"" lacks " — 이어 가려면 새 상태 폴더에서 다시 시작: --state /tmp/TestR1k2EditionComparesBothPartsbytes_differsame_sha,_edition_2970335992/001-rules-2026-12-20"
+r1k2_edition_compare_test.go:113: err "state_mismatch: KR 2026-02-24 fills/accounts.json 이 다시 계산한 값과 다름 — 처음 갈린 곳: 계좌 B — 이 단계에 찍힌 규칙 판 2000-01-01 (sha256 f280bc9d4fb2)\n  불일치 목록(처음 갈린 단계만 — 뒤 단계는 견주지 않음: 앞 단계가 갈리면 뒤 단계의 비교는 뜻이 없음):\n  - accounts.json ledger.accounts[1].cash.KR: 저장값 \"3000001\" · 다시 계산한 값 \"3000000\"" says "state_mismatch"
+
+CONTROL-END (무변이) rc 0 PASS
+SOURCE sha256 fe8c5710440ffe4b18ca4dbde5281f768aa429ce69bf88a00c4151cdaa68b173 unchanged
+결과 Q6 · Q7 둘 다 단언으로 RED
+DISK end gocache=328.8 tmp=177.3 root=328.8
+DISK min gocache=328.6 tmp=177.3 root=328.6
+WRAP results 0 · harness rc 0
+GOCACHE removed True
