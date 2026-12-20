@@ -1,0 +1,148 @@
+// 쓰는 법(일회용 — 이미 넣은 키가 있으면 멈춤): 이 파일을 빈 폴더에 main.go 로 복사하고 go.mod(module censusgen · go 1.25)를 둔 뒤 `go run . <저장소 루트>`.
+// 저장소 모듈의 패키지 수를 늘리지 않으려고 .go.txt 로 둠(선례: v1_averaging_ab/ab_capture.go.txt).
+// census 고정 파일에 a233 항목을 더하는 일회용 생성기임. 모양 글자는 census 시험과 같은 방법(주석 없이 파싱 → Doc 제거 → format.Node)으로 찍음.
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"go/ast"
+	"go/format"
+	"go/parser"
+	"go/token"
+	"os"
+	"path/filepath"
+)
+
+type site struct {
+	Site   string `json:"site"`
+	Class  string `json:"class"`
+	Reason string `json:"reason"`
+}
+
+func enc(v any, escape bool) []byte {
+	var b bytes.Buffer
+	e := json.NewEncoder(&b)
+	e.SetEscapeHTML(escape)
+	e.SetIndent("", "  ")
+	if err := e.Encode(v); err != nil {
+		panic(err)
+	}
+	return b.Bytes()
+}
+
+func recv(f *ast.FuncDecl) string {
+	if f.Recv == nil {
+		return ""
+	}
+	switch x := f.Recv.List[0].Type.(type) {
+	case *ast.StarExpr:
+		if id, ok := x.X.(*ast.Ident); ok {
+			return id.Name
+		}
+	case *ast.Ident:
+		return x.Name
+	}
+	return "?"
+}
+
+func main() {
+	root := os.Args[1]
+	dir := filepath.Join(root, "internal/accountbudgetruntime/testdata/a166-wiring")
+	const tool = "tools/a233-lane-paper-compare/"
+	// 모양 고정 대상(파일 · 수신자 · 함수)
+	pins := [][3]string{
+		{"official.go", "", "officialOpen"}, {"official.go", "", "officialSameDir"},
+		{"official.go", "", "newOfficialAdapter"}, {"official.go", "officialAdapter", "blocked"},
+		{"official.go", "officialAdapter", "capped"}, {"official.go", "officialAdapter", "observe"},
+		{"source_record.go", "", "officialEndpointName"}, {"source_record.go", "sourceRecorder", "sameOrigin"},
+		{"source_record.go", "sourceRecorder", "RoundTrip"}, {"run_cmd.go", "", "openRecordedOfficial"},
+	}
+	shapesPath := filepath.Join(dir, "shapes.json")
+	raw, err := os.ReadFile(shapesPath)
+	if err != nil {
+		panic(err)
+	}
+	shapes := map[string]string{}
+	if err := json.Unmarshal(raw, &shapes); err != nil {
+		panic(err)
+	}
+	escape := true
+	if !bytes.Equal(enc(shapes, true), raw) {
+		escape = false
+		if !bytes.Equal(enc(shapes, false), raw) {
+			panic("shapes.json: 다시 찍은 바이트가 원본과 다름 — 직렬화 규칙을 모름")
+		}
+	}
+	for _, p := range pins {
+		rel := tool + p[0]
+		src, err := os.ReadFile(filepath.Join(root, rel))
+		if err != nil {
+			panic(err)
+		}
+		fset := token.NewFileSet()
+		f, err := parser.ParseFile(fset, rel, src, 0)
+		if err != nil {
+			panic(err)
+		}
+		found := 0
+		for _, d := range f.Decls {
+			fn, ok := d.(*ast.FuncDecl)
+			if !ok || fn.Body == nil || fn.Name.Name != p[2] || recv(fn) != p[1] {
+				continue
+			}
+			fn.Doc = nil
+			var b bytes.Buffer
+			if err := format.Node(&b, fset, fn); err != nil {
+				panic(err)
+			}
+			key := rel + "|" + p[1] + "|" + p[2]
+			if _, dup := shapes[key]; dup {
+				panic("이미 있는 키: " + key)
+			}
+			shapes[key] = b.String()
+			found++
+		}
+		if found != 1 {
+			panic(fmt.Sprintf("%v: 함수 %d개", p, found))
+		}
+	}
+	if err := os.WriteFile(shapesPath, enc(shapes, escape), 0o644); err != nil {
+		panic(err)
+	}
+
+	sitesPath := filepath.Join(dir, "sites.json")
+	raw, err = os.ReadFile(sitesPath)
+	if err != nil {
+		panic(err)
+	}
+	var sites []site
+	if err := json.Unmarshal(raw, &sites); err != nil {
+		panic(err)
+	}
+	sesc := true
+	if !bytes.Equal(enc(sites, true), raw) {
+		sesc = false
+		if !bytes.Equal(enc(sites, false), raw) {
+			panic("sites.json: 다시 찍은 바이트가 원본과 다름 — 직렬화 규칙을 모름")
+		}
+	}
+	const field = "current source field/type; new uncalled selector requires review"
+	const disc = "OpenDART/EDGAR disclosure read with its own per-run call cap; not the broker official API (a233 design D12)"
+	const sep = "둘째 키 · 읽기 전용 · 실행당 호출 상한 — 공유 예산 밖, a166 운영 활성화 전 재검토 (a233 design D10 143 · a166 tasks 4.2.1; check pinned shape)"
+	sites = append(sites,
+		site{tool + "account.go|CheckRecords|VALUE:o.Budget", "known-data-field", field},
+		site{tool + "account.go|checkOrderShape|VALUE:o.Budget", "known-data-field", field},
+		site{tool + "account.go|checkOrderShape|VALUE:o.Budget", "known-data-field", field},
+		site{tool + "account_day.go|Account.placeBuy|VALUE:o.Budget", "known-data-field", field},
+		site{tool + "disclosure_cache.go|discTap.RoundTrip|t.base.RoundTrip", "external-data", disc},
+		site{tool + "disclosure_http.go|discClient.get|c.hc.Do", "external-data", disc},
+		site{tool + "official.go|officialOpen|official.New", "separate-key-readonly-capped", sep},
+		site{tool + "source_record.go|sourceRecorder.RoundTrip|r.base.RoundTrip", "separate-key-readonly-capped", sep},
+	)
+	if err := os.WriteFile(sitesPath, enc(sites, sesc), 0o644); err != nil {
+		panic(err)
+	}
+	fmt.Println("shapes", len(shapes), "escapeHTML", escape, "sites", len(sites), "escapeHTML", sesc)
+}

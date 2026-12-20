@@ -1,0 +1,71 @@
+{
+  "file": "tools/a233-lane-paper-compare/source_record.go",
+  "source_sha256": "5772307b2f0151e9ba525b319925f1aeab082c3495e4e3523eb07113b774b8cd",
+  "package": "main",
+  "function": "sameOrigin",
+  "receiver": "sourceRecorder",
+  "signature": "sourceRecorder.sameOrigin(params=1, results=1)",
+  "start": {
+    "line": 60,
+    "column": 1
+  },
+  "end": {
+    "line": 63,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 62,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 62,
+        "column": 45
+      },
+      "text": "u.Hostname"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 62,
+        "column": 61
+      },
+      "text": "o.Hostname"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 62,
+        "column": 77
+      },
+      "text": "u.Port"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 62,
+        "column": 89
+      },
+      "text": "o.Port"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 61,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

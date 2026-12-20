@@ -598,5 +598,45 @@
     "site": "tools/a140-breakout-signal-shadow/a203_verdict.go|a203A140Proposals|VALUE:row.RoundTrip",
     "class": "known-data-field",
     "reason": "current source field/type; new uncalled selector requires review"
+  },
+  {
+    "site": "tools/a233-lane-paper-compare/account.go|CheckRecords|VALUE:o.Budget",
+    "class": "known-data-field",
+    "reason": "current source field/type; new uncalled selector requires review"
+  },
+  {
+    "site": "tools/a233-lane-paper-compare/account.go|checkOrderShape|VALUE:o.Budget",
+    "class": "known-data-field",
+    "reason": "current source field/type; new uncalled selector requires review"
+  },
+  {
+    "site": "tools/a233-lane-paper-compare/account.go|checkOrderShape|VALUE:o.Budget",
+    "class": "known-data-field",
+    "reason": "current source field/type; new uncalled selector requires review"
+  },
+  {
+    "site": "tools/a233-lane-paper-compare/account_day.go|Account.placeBuy|VALUE:o.Budget",
+    "class": "known-data-field",
+    "reason": "current source field/type; new uncalled selector requires review"
+  },
+  {
+    "site": "tools/a233-lane-paper-compare/disclosure_cache.go|discTap.RoundTrip|t.base.RoundTrip",
+    "class": "external-data",
+    "reason": "OpenDART/EDGAR disclosure read with its own per-run call cap; not the broker official API (a233 design D12)"
+  },
+  {
+    "site": "tools/a233-lane-paper-compare/disclosure_http.go|discClient.get|c.hc.Do",
+    "class": "external-data",
+    "reason": "OpenDART/EDGAR disclosure read with its own per-run call cap; not the broker official API (a233 design D12)"
+  },
+  {
+    "site": "tools/a233-lane-paper-compare/official.go|officialOpen|official.New",
+    "class": "separate-key-readonly-capped",
+    "reason": "둘째 키 · 읽기 전용 · 실행당 호출 상한 — 공유 예산 밖, a166 운영 활성화 전 재검토 (a233 design D10 143 · a166 tasks 4.2.1; check pinned shape)"
+  },
+  {
+    "site": "tools/a233-lane-paper-compare/source_record.go|sourceRecorder.RoundTrip|r.base.RoundTrip",
+    "class": "separate-key-readonly-capped",
+    "reason": "둘째 키 · 읽기 전용 · 실행당 호출 상한 — 공유 예산 밖, a166 운영 활성화 전 재검토 (a233 design D10 143 · a166 tasks 4.2.1; check pinned shape)"
   }
 ]

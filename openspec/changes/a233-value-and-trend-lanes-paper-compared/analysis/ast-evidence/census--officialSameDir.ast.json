@@ -1,0 +1,130 @@
+{
+  "file": "tools/a233-lane-paper-compare/official.go",
+  "source_sha256": "5779aec2aa415e062adfb8cda0c59adb057bd17bd393a209d56e9a290436eeb2",
+  "package": "main",
+  "function": "officialSameDir",
+  "signature": "officialSameDir(params=2, results=1)",
+  "start": {
+    "line": 191,
+    "column": 1
+  },
+  "end": {
+    "line": 203,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 194,
+        "column": 3
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 197,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 195,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 198,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 200,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 202,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 193,
+        "column": 15
+      },
+      "text": "filepath.Abs"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 195,
+        "column": 11
+      },
+      "text": "filepath.Clean"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 197,
+        "column": 16
+      },
+      "text": "filepath.EvalSymlinks"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 202,
+        "column": 9
+      },
+      "text": "canon"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 202,
+        "column": 21
+      },
+      "text": "canon"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 192,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 193,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 197,
+        "column": 6
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
