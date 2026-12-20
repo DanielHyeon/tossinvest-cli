@@ -1,0 +1,63 @@
+{
+  "file": "tools/a233-lane-paper-compare/disclosure_tls.go",
+  "source_sha256": "4f2c99be1befd8a3997c484424f7525e4c31c02082576a0c2aa5a174dbf83c54",
+  "package": "main",
+  "function": "RoundTrip",
+  "receiver": "discHostTransport",
+  "signature": "discHostTransport.RoundTrip(params=1, results=2)",
+  "start": {
+    "line": 38,
+    "column": 1
+  },
+  "end": {
+    "line": 43,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 39,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 40,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 42,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 40,
+        "column": 10
+      },
+      "text": "t.dart.RoundTrip"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 42,
+        "column": 9
+      },
+      "text": "t.rest.RoundTrip"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

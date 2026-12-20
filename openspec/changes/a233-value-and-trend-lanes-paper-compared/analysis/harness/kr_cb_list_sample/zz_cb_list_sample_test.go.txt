@@ -1,0 +1,165 @@
+package main
+
+// zz_cb_list_sample_test.go 는 KR 전환사채 목록 표본 호출 2회임(사람 승인 2026-12-21 「KR 표본 호출 2회: 승인」 — tasks 5.2, design D10 84 · D10 92).
+// ① 도구가 실제로 쓰는 3개월 창(가장 최근 창) 1쪽 ② 12개월 창 그대로 1쪽. 그 밖의 호출은 없음(세션 상한 2 — 도구 코드가 셋째를 막음).
+// 환경변수 A233_CB_SAMPLE_LIVE=1 일 때만 실제로 부름. 없으면 건너뜀.
+// 키는 도구 코드(openDiscSessionD2)가 ~/.config/tossos-a233/opendart.key 에서 읽음 — 이 시험은 키 파일을 열지 않고 키를 찍지 않음.
+// 찍는 것: 숫자 · 날짜 · 상태 코드 · 서버 message · 응답 헤더 **이름** · 맺어진 TLS 판과 암호. 회사 이름 · 종목코드 · 법인코드 · 접수번호는 찍지 않음.
+// 쓰는 법: 옆 README.md.
+
+import (
+	"context"
+	"crypto/tls"
+	"encoding/json"
+	"net/http"
+	"os"
+	"slices"
+	"sort"
+	"strings"
+	"testing"
+	"time"
+)
+
+// zzTLSProbe 는 OpenDART 전송을 감싸 마지막 응답의 TLS 상태 · 프로토콜 · 헤더 이름 · 상태 코드를 붙잡음(본문은 건드리지 않음).
+type zzTLSProbe struct {
+	base    http.RoundTripper
+	version uint16
+	suite   uint16
+	proto   string
+	status  int
+	headers []string
+}
+
+func (p *zzTLSProbe) RoundTrip(req *http.Request) (*http.Response, error) {
+	resp, err := p.base.RoundTrip(req)
+	if err != nil {
+		return nil, err
+	}
+	p.status, p.proto, p.headers = resp.StatusCode, resp.Proto, nil
+	for k := range resp.Header {
+		p.headers = append(p.headers, k)
+	}
+	sort.Strings(p.headers)
+	if resp.TLS != nil {
+		p.version, p.suite = resp.TLS.Version, resp.TLS.CipherSuite
+	}
+	return resp, nil
+}
+
+func TestZZCBListSample(t *testing.T) {
+	if os.Getenv("A233_CB_SAMPLE_LIVE") != "1" {
+		t.Skip("A233_CB_SAMPLE_LIVE=1 이 없음 — 실호출 안 함")
+	}
+	kst, err := time.LoadLocation("Asia/Seoul")
+	if err != nil {
+		t.Fatal(err)
+	}
+	day := time.Now().In(kst).Format(time.DateOnly)
+	s, err := openDiscSessionD2(MarketKR, t.TempDir(), 2, time.Now)
+	if err != nil {
+		t.Fatalf("세션 열기: %v", err)
+	}
+	ht, ok := s.tap.base.(discHostTransport)
+	if !ok {
+		t.Fatalf("세션 전송 %T — OpenDART 호스트 한정 전송이 아님", s.tap.base)
+	}
+	probe := &zzTLSProbe{base: ht.dart}
+	s.tap.base = discHostTransport{dart: probe, rest: ht.rest}
+
+	bgn, end, err := dartCBWindow(day)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ws, err := dartCBListWindows(bgn, end, dartCBListWindowMonths)
+	if err != nil || len(ws) == 0 {
+		t.Fatalf("창 나누기: %v (%d)", err, len(ws))
+	}
+	t.Logf("단계 날짜 %s · 12개월 창 %s ~ %s · %d개월 창 %d개: %v", day, bgn, end, dartCBListWindowMonths, len(ws), ws)
+	for i, w := range []struct {
+		name     string
+		bgn, end string
+	}{{"① 3개월 창(가장 최근)", ws[0][0], ws[0][1]}, {"② 12개월 창 그대로", bgn, end}} {
+		if i > 0 {
+			time.Sleep(2 * time.Second)
+		}
+		start := time.Now()
+		body, err := s.c.get(context.Background(), &s.c.dart, dartHost, "/api/list.json", dartCBListQuery(w.bgn, w.end, 1))
+		t.Logf("%s %s ~ %s: 걸린 시간 %dms · HTTP %d · %s · TLS %s · 암호 %s · 응답 헤더 이름 %v", w.name, w.bgn, w.end, time.Since(start).Milliseconds(),
+			probe.status, probe.proto, tls.VersionName(probe.version), tls.CipherSuiteName(probe.suite), probe.headers)
+		if err != nil {
+			t.Logf("  요청 실패: %v", err)
+			continue
+		}
+		var d struct {
+			Status     string `json:"status"`
+			Message    string `json:"message"`
+			PageNo     *int   `json:"page_no"`
+			PageCount  *int   `json:"page_count"`
+			TotalCount *int   `json:"total_count"`
+			TotalPage  *int   `json:"total_page"`
+			List       []struct {
+				StockCode string `json:"stock_code"`
+				ReportNm  string `json:"report_nm"`
+				RceptNo   string `json:"rcept_no"`
+				RceptDt   string `json:"rcept_dt"`
+			} `json:"list"`
+		}
+		if err := json.Unmarshal(body, &d); err != nil {
+			t.Logf("  본문 %d B — JSON 아님", len(body))
+			continue
+		}
+		num := func(p *int) string {
+			if p == nil {
+				return "없음"
+			}
+			b, _ := json.Marshal(*p)
+			return string(b)
+		}
+		t.Logf("  본문 %d B · status %q · message %q · page_no %s · page_count %s · total_count %s · total_page %s · 행 %d",
+			len(body), d.Status, d.Message, num(d.PageNo), num(d.PageCount), num(d.TotalCount), num(d.TotalPage), len(d.List))
+		var dts []string
+		diff := map[int]int{} // 접수일 − 접수번호 날짜(일) → 행 수
+		outside, listed, cb, badShape := 0, 0, 0, 0
+		for _, r := range d.List {
+			if len(r.RceptNo) < 8 || len(r.RceptDt) != 8 {
+				badShape++
+				continue
+			}
+			dts = append(dts, r.RceptDt)
+			a, e1 := time.Parse("20060102", r.RceptNo[:8])
+			b, e2 := time.Parse("20060102", r.RceptDt)
+			if e1 != nil || e2 != nil {
+				badShape++
+				continue
+			}
+			diff[int(b.Sub(a).Hours()/24)]++
+			if r.RceptDt < w.bgn || r.RceptDt > w.end {
+				outside++
+			}
+			if r.StockCode != "" {
+				listed++
+			}
+			if dartIsCBDecision(strings.TrimSpace(r.ReportNm)) {
+				cb++
+			}
+		}
+		if len(dts) > 0 {
+			t.Logf("  접수일 최소 %s · 최대 %s · 창 밖 접수일 %d행 · 종목코드 있는 행 %d · 전환사채권 발행결정 이름 %d행 · 모양 밖 %d행",
+				slices.Min(dts), slices.Max(dts), outside, listed, cb, badShape)
+			var ks []int
+			for k := range diff {
+				ks = append(ks, k)
+			}
+			sort.Ints(ks)
+			for _, k := range ks {
+				t.Logf("  접수일 − 접수번호 날짜 = %+d일: %d행", k, diff[k])
+			}
+		}
+		if _, err := parseDartListPage(body, 1); err != nil {
+			t.Logf("  도구 해석(parseDartListPage): 실패 — %v", err)
+		} else {
+			t.Logf("  도구 해석(parseDartListPage): 통과")
+		}
+	}
+	t.Logf("OpenDART 호출 수 %d / 상한 %d", s.c.dart.calls, s.c.dart.maxCalls)
+}

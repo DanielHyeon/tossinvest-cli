@@ -1,0 +1,4 @@
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare
+# [github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare]
+vet: ./disclosure_tls_test.go:68:34: undefined: dartTLSConfig
+rc=1

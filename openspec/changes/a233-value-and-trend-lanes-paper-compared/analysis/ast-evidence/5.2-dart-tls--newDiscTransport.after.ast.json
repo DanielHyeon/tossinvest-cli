@@ -1,0 +1,61 @@
+{
+  "file": "tools/a233-lane-paper-compare/disclosure_tls.go",
+  "source_sha256": "4f2c99be1befd8a3997c484424f7525e4c31c02082576a0c2aa5a174dbf83c54",
+  "package": "main",
+  "function": "newDiscTransport",
+  "signature": "newDiscTransport(params=0, results=1)",
+  "start": {
+    "line": 46,
+    "column": 1
+  },
+  "end": {
+    "line": 50,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 49,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 47,
+        "column": 7
+      },
+      "text": "Clone"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 48,
+        "column": 22
+      },
+      "text": "dartTLSConfig"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 47,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 48,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

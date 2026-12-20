@@ -635,6 +635,16 @@
     "reason": "OpenDART/EDGAR disclosure read with its own per-run call cap; not the broker official API (a233 design D12)"
   },
   {
+    "site": "tools/a233-lane-paper-compare/disclosure_tls.go|discHostTransport.RoundTrip|t.dart.RoundTrip",
+    "class": "external-data",
+    "reason": "OpenDART disclosure read — host-pinned TLS transport under discClient's per-run call cap; not the broker official API (a233 design D10 150)"
+  },
+  {
+    "site": "tools/a233-lane-paper-compare/disclosure_tls.go|discHostTransport.RoundTrip|t.rest.RoundTrip",
+    "class": "external-data",
+    "reason": "EDGAR disclosure read — default transport under discClient's per-run call cap; not the broker official API (a233 design D10 150)"
+  },
+  {
     "site": "tools/a233-lane-paper-compare/official.go|officialOpen|official.New",
     "class": "separate-key-readonly-capped",
     "reason": "둘째 키 · 읽기 전용 · 실행당 호출 상한 — 공유 예산 밖, a166 운영 활성화 전 재검토 (a233 design D10 143 · a166 tasks 4.2.1; check pinned shape)"

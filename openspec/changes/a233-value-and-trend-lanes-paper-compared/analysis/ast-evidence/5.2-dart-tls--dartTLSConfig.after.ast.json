@@ -1,0 +1,85 @@
+{
+  "file": "tools/a233-lane-paper-compare/disclosure_tls.go",
+  "source_sha256": "4f2c99be1befd8a3997c484424f7525e4c31c02082576a0c2aa5a174dbf83c54",
+  "package": "main",
+  "function": "dartTLSConfig",
+  "signature": "dartTLSConfig(params=0, results=1)",
+  "start": {
+    "line": 26,
+    "column": 1
+  },
+  "end": {
+    "line": 32,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 28,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 31,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 27,
+        "column": 9
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 27,
+        "column": 16
+      }
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 28,
+        "column": 20
+      },
+      "text": "tls.CipherSuites"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 29,
+        "column": 9
+      },
+      "text": "append"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 27,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 29,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

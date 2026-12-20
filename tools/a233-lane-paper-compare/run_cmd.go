@@ -91,7 +91,8 @@ func openDiscSessionD2(m Market, cacheDir string, maxCalls int, now func() time.
 	if err != nil {
 		return nil, err
 	}
-	return openDiscSession(m, cacheDir, maxCalls, key, contact, nil, now)
+	// 전송은 호스트로 갈림 — OpenDART 만 옛 암호(RSA 키 교환)를 더한 설정, EDGAR 는 Go 기본 전송(disclosure_tls.go, design D10 150).
+	return openDiscSession(m, cacheDir, maxCalls, key, contact, newDiscTransport(), now)
 }
 
 // discCapArg 는 시장별 공시 호출 상한 인자임(KR 실행은 OpenDART, US 실행은 EDGAR 만 부름 — design D12 추가).
