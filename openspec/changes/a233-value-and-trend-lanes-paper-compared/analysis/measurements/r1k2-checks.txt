@@ -1,0 +1,9 @@
+# a233 r1k2 확인 (2026-12-20, 트리 = a92f4b010 + 새 시험 파일 · 하네스 — 생산 파일 무변경)
+## 도구 패키지 시험 전건
+명령: cd tools/a233-lane-paper-compare && timeout 900 systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -json .   (-trimpath 없음)
+rc 0 · 벽시계 204 s · json 집계: 최상위 시험 pass 905 · fail 0 (시작 a92f4b010 Manager 측정 full-a92f4b010.json 같은 집계: 최상위 904 · pass 사건 1629)
+pass 사건(하위 시험 포함) 1640 · fail 0 · skip 0 · stderr 0 B — 늘어난 것 = 새 최상위 1 + 하위 10
+## go vet
+명령: 같은 상한으로 rtk proxy go vet .   → rc 0, 출력 없음
+## gofmt
+명령: rtk proxy gofmt -l .   → rc 0, 출력 없음 (양성 대조: 일부러 틀린 scratch 파일 하나는 gofmt -l 이 이름을 찍음)
