@@ -1,15 +1,15 @@
 {
   "file": "tools/a233-lane-paper-compare/backtest.go",
-  "source_sha256": "ded61a6b1e3b1815e66c130be918055ba1d950d0a7a0523a02dcfe598429dd41",
+  "source_sha256": "7d9e29257d419bf7e98d8a9873578a5c130e61de1770d343502b0e7c2c8167a0",
   "package": "main",
   "function": "Backtest",
   "signature": "Backtest(params=2, results=2)",
   "start": {
-    "line": 325,
+    "line": 323,
     "column": 1
   },
   "end": {
-    "line": 350,
+    "line": 348,
     "column": 2
   },
   "branches": [
@@ -17,7 +17,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 327,
+        "line": 325,
         "column": 2
       }
     },
@@ -25,7 +25,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 331,
+        "line": 329,
         "column": 2
       }
     },
@@ -33,7 +33,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 335,
+        "line": 333,
         "column": 2
       }
     },
@@ -41,7 +41,7 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 339,
+        "line": 337,
         "column": 2
       }
     },
@@ -49,7 +49,7 @@
       "id": "B5",
       "kind": "range",
       "at": {
-        "line": 344,
+        "line": 342,
         "column": 2
       }
     },
@@ -57,7 +57,7 @@
       "id": "B6",
       "kind": "if",
       "at": {
-        "line": 345,
+        "line": 343,
         "column": 3
       }
     }
@@ -66,35 +66,35 @@
     {
       "kind": "return",
       "at": {
-        "line": 328,
+        "line": 326,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 332,
+        "line": 330,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 336,
+        "line": 334,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 340,
+        "line": 338,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 349,
+        "line": 347,
         "column": 2
       }
     }
@@ -103,7 +103,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 326,
+        "line": 324,
         "column": 12
       },
       "text": "newBacktestWorld"
@@ -111,7 +111,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 330,
+        "line": 328,
         "column": 16
       },
       "text": "backtestWindowStart"
@@ -119,7 +119,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 334,
+        "line": 332,
         "column": 15
       },
       "text": "w.run"
@@ -127,7 +127,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 338,
+        "line": 336,
         "column": 16
       },
       "text": "backtestStats"
@@ -135,7 +135,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 342,
+        "line": 340,
         "column": 92
       },
       "text": "len"
@@ -143,7 +143,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 342,
+        "line": 340,
         "column": 121
       },
       "text": "len"
@@ -151,7 +151,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 343,
+        "line": 341,
         "column": 12
       },
       "text": "len"
@@ -159,7 +159,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 343,
+        "line": 341,
         "column": 37
       },
       "text": "backtestSortedMissing"
@@ -167,7 +167,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 345,
+        "line": 343,
         "column": 6
       },
       "text": "regimeUnjudged"
@@ -177,42 +177,42 @@
     {
       "kind": ":=",
       "at": {
-        "line": 326,
+        "line": 324,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 330,
+        "line": 328,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 334,
+        "line": 332,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 338,
+        "line": 336,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 342,
+        "line": 340,
         "column": 2
       }
     },
     {
       "kind": "++",
       "at": {
-        "line": 346,
+        "line": 344,
         "column": 4
       }
     }

@@ -1,6 +1,6 @@
 {
   "file": "tools/a233-lane-paper-compare/backtest.go",
-  "source_sha256": "ded61a6b1e3b1815e66c130be918055ba1d950d0a7a0523a02dcfe598429dd41",
+  "source_sha256": "7d9e29257d419bf7e98d8a9873578a5c130e61de1770d343502b0e7c2c8167a0",
   "package": "main",
   "function": "parsed",
   "receiver": "backtestSeries",

@@ -1,16 +1,16 @@
 {
   "file": "tools/a233-lane-paper-compare/backtest.go",
-  "source_sha256": "ded61a6b1e3b1815e66c130be918055ba1d950d0a7a0523a02dcfe598429dd41",
+  "source_sha256": "7d9e29257d419bf7e98d8a9873578a5c130e61de1770d343502b0e7c2c8167a0",
   "package": "main",
   "function": "fills",
   "receiver": "backtestWorld",
   "signature": "backtestWorld.fills(params=1, results=2)",
   "start": {
-    "line": 184,
+    "line": 185,
     "column": 1
   },
   "end": {
-    "line": 218,
+    "line": 216,
     "column": 2
   },
   "branches": [
@@ -18,7 +18,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 187,
+        "line": 188,
         "column": 2
       }
     },
@@ -26,7 +26,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 191,
+        "line": 192,
         "column": 2
       }
     },
@@ -34,7 +34,7 @@
       "id": "B3",
       "kind": "for",
       "at": {
-        "line": 198,
+        "line": 199,
         "column": 2
       }
     },
@@ -42,7 +42,7 @@
       "id": "B4",
       "kind": "range",
       "at": {
-        "line": 201,
+        "line": 202,
         "column": 2
       }
     },
@@ -50,15 +50,7 @@
       "id": "B5",
       "kind": "if",
       "at": {
-        "line": 205,
-        "column": 3
-      }
-    },
-    {
-      "id": "B6",
-      "kind": "if",
-      "at": {
-        "line": 209,
+        "line": 206,
         "column": 3
       }
     }
@@ -67,28 +59,28 @@
     {
       "kind": "return",
       "at": {
-        "line": 188,
+        "line": 189,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 192,
+        "line": 193,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 195,
+        "line": 196,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 217,
+        "line": 215,
         "column": 2
       }
     }
@@ -97,7 +89,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 185,
+        "line": 186,
         "column": 9
       },
       "text": "StandardSession"
@@ -105,7 +97,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 186,
+        "line": 187,
         "column": 12
       },
       "text": "cal.session"
@@ -113,7 +105,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 190,
+        "line": 191,
         "column": 12
       },
       "text": "time.ParseInLocation"
@@ -121,7 +113,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 195,
+        "line": 196,
         "column": 10
       },
       "text": "Format"
@@ -129,7 +121,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 195,
+        "line": 196,
         "column": 10
       },
       "text": "In"
@@ -137,7 +129,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 195,
+        "line": 196,
         "column": 10
       },
       "text": "time.Date"
@@ -145,7 +137,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 195,
+        "line": 196,
         "column": 20
       },
       "text": "d.Year"
@@ -153,7 +145,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 195,
+        "line": 196,
         "column": 30
       },
       "text": "d.Month"
@@ -161,7 +153,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 195,
+        "line": 196,
         "column": 41
       },
       "text": "d.Day"
@@ -169,7 +161,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 199,
+        "line": 200,
         "column": 13
       },
       "text": "append"
@@ -177,7 +169,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 199,
+        "line": 200,
         "column": 44
       },
       "text": "stamp"
@@ -185,7 +177,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 204,
+        "line": 205,
         "column": 8
       },
       "text": "st.upTo"
@@ -193,23 +185,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 209,
-        "column": 18
-      },
-      "text": "parseDecimal"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 209,
-        "column": 72
-      },
-      "text": "vol.Sign"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 213,
+        "line": 211,
         "column": 16
       },
       "text": "stamp"
@@ -217,7 +193,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 214,
+        "line": 212,
         "column": 16
       },
       "text": "stamp"
@@ -227,13 +203,6 @@
     {
       "kind": ":=",
       "at": {
-        "line": 185,
-        "column": 2
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
         "line": 186,
         "column": 2
       }
@@ -241,21 +210,21 @@
     {
       "kind": ":=",
       "at": {
-        "line": 190,
+        "line": 187,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 194,
+        "line": 191,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 197,
+        "line": 195,
         "column": 2
       }
     },
@@ -263,39 +232,39 @@
       "kind": ":=",
       "at": {
         "line": 198,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 199,
         "column": 6
       }
     },
     {
       "kind": "++",
       "at": {
-        "line": 198,
+        "line": 199,
         "column": 41
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 199,
+        "line": 200,
         "column": 3
       }
     },
     {
       "kind": ":=",
-      "at": {
-        "line": 202,
-        "column": 3
-      }
-    },
-    {
-      "kind": "=",
       "at": {
         "line": 203,
         "column": 3
       }
     },
     {
-      "kind": ":=",
+      "kind": "=",
       "at": {
         "line": 204,
         "column": 3
@@ -304,7 +273,7 @@
     {
       "kind": ":=",
       "at": {
-        "line": 208,
+        "line": 205,
         "column": 3
       }
     },
@@ -312,13 +281,13 @@
       "kind": ":=",
       "at": {
         "line": 209,
-        "column": 6
+        "column": 3
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 212,
+        "line": 210,
         "column": 3
       }
     }

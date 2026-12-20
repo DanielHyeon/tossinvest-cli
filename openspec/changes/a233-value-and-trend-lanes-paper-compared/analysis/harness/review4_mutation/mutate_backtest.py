@@ -14,6 +14,21 @@ _spec = importlib.util.spec_from_file_location("r4", os.path.join(os.path.dirnam
 r4 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(r4)
 
+# 변이마다 도구 시험 전체(약 4분)를 돌리면 36개에 두 시간이 넘는다. 이 목록의 need 시험은 모두 TestBacktest… 이므로 변이 · 대조군 모두
+# 백테스트 시험과 단계 입력 자리 고정 시험만 돌린다(약 2초). 시험 전체는 같은 HEAD 에서 따로 돌렸다(956 통과 · 실패 0 — 커밋 메시지).
+# 좁힌 탓에 「다른 시험도 같이 깨졌는가」 는 이 판의 출력에 안 나온다.
+RUN = "^(TestBacktest|TestR1jDayInputBuiltInOnePlace)"
+_sh = r4.sh
+
+
+def _narrow_sh(root, cmd, timeout=1200):
+    if cmd[:4] == ["go", "test", "-count=1", "-json"]:
+        cmd = cmd[:4] + ["-run", RUN] + cmd[4:]
+    return _sh(root, cmd, timeout)
+
+
+r4.sh = _narrow_sh
+
 T_FILLS = ["TestBacktestFillsFromDailyBar"]
 T_FUTURE = ["TestBacktestDayInputHasNoFuture"]
 T_CAND = ["TestBacktestCandidatesTurnDisclosureRulesOff"]
@@ -33,13 +48,13 @@ EXCLUDED = '\tp("- 뺀 규칙: 공시 기반 적정가와 상승여력 · 재무
 
 r4.M = [
     ("B01a", "tool", "backtest.go", "\t\tin.Daily[sym] = st.raw[:k:k]\n", "\t\tin.Daily[sym] = st.raw\n", T_FUTURE, "종목 입력이 D 뒤 봉을 봄"),
-    ("B01b", "tool", "backtest.go", "IndexDaily: w.index.raw[:k:k], Daily:", "IndexDaily: w.index.raw, Daily:", T_FUTURE, "지수 입력이 D 뒤 봉을 봄"),
+    ("B01b", "tool", "backtest.go", "IndexDaily: w.index.raw[:k:k], Daily:", "IndexDaily: w.index.raw[:len(w.index.raw)+0*k], Daily:", T_FUTURE, "지수 입력이 D 뒤 봉을 봄"),
     ("B02", "tool", "backtest.go", "TradingDays: w.days[: n+1 : n+1],", "TradingDays: w.days,", T_FUTURE, "거래일 목록이 D 뒤 날을 실음"),
     ("B03", "tool", "backtest.go", "\t\tb := st.raw[k-1]\n", "\t\tb := st.raw[max(k-2, 0)]\n", T_FILLS, "체결 봉을 전날 일봉에서 만듦"),
     ("B04", "tool", "backtest.go", BAR1, BAR1.replace("Close: b.Open", "Close: b.Close"), T_FILLS, "진입 봉 종가가 일봉 종가"),
     ("B05", "tool", "backtest.go", BAR2, BAR2.replace("Open: b.Open", "Open: b.Close"), T_FILLS, "둘째 봉 시가가 일봉 종가"),
     ("B06", "tool", "backtest.go", BAR2, "", T_FILLS + ["TestBacktestStopFillsAtMinOfStopAndOpen"], "둘째 봉을 안 만듦(산 날 손절 미판정)"),
-    ("B07", "tool", "backtest.go", "err == nil && vol.Sign() == 0 {\n", "false && err == nil && vol.Sign() == 0 {\n", T_FILLS, "거래량 0 날에도 봉을 만듦"),
+    ("B07", "tool", "backtest.go", BAR1 + BAR2, (BAR1 + BAR2).replace("Volume: b.Volume", "Volume: \"1\""), T_FILLS, "체결 봉에 일봉 거래량을 안 실음(거래량 0 날에도 체결이 섬)"),
     ("B08", "tool", "backtest.go", "\t\t\t\tsum = laneAPass - item7\n", "\t\t\t\tsum = laneAPass + 0*item7\n", T_CAND + ["TestBacktestLaneAEntryAtNextOpen"], "채점 합을 항목 7 에 맞추지 않음(총점이 문턱을 넘음)"),
     ("B09", "tool", "backtest.go", "value = mul(last.close, last.vol).FloatString(backtestValueDigits)", "value = mul(last.close, ratio(\"1\")).FloatString(backtestValueDigits)", T_CAND + ["TestBacktestPriorityByTradedValue"], "시가총액 칸이 거래대금이 아니라 종가"),
     ("B10", "tool", "backtest.go", "\t\tif w.m == MarketKR {\n", "\t\tif true {\n", T_CAND, "US 에 레인 B 후보를 줌"),
@@ -64,7 +79,7 @@ r4.M = [
     ("B26", "tool", "report_cmd.go", "\ts := readState(state)\n", "\ts := readState(state)\n\t_ = backtestCaps\n", T_REACH, "report 가 백테스트 선언에 닿음"),
     ("B27", "tool", "backtest.go", "\t\t\tif sig.Pass {\n", "\t\t\tif sig.Symbol != \"\" {\n", ["TestBacktestLaneBLimitFills"], "탈락한 후보를 「규칙 통과」 에 실음"),
     ("B28", "tool", "backtest.go", "if s, ok := w.stocks[p.Symbol].parsed(day); ok && len(s) > 0 {", "if s, ok := w.stocks[p.Symbol].parsed(w.days[len(w.days)-1]); ok && len(s) > 0 {", T_FUTURE, "총자산이 마지막 날 종가를 봄(D 뒤 봉)"),
-    ("B29", "tool", "backtest.go", "\t\t\trec.Equity[a.ID] = fmtMoney(w.m, b.equity)\n", "\t\t\trec.Equity[a.ID] = fmtMoney(w.m, a.cash(w.m))\n", ["TestBacktestLaneAEntryAtNextOpen"], "총자산에 보유 평가액을 안 넣음(현금만)"),
+    ("B29", "tool", "backtest.go", "\t\t\trec.Equity[a.ID] = fmtMoney(w.m, b.equity)\n", "\t\t\trec.Equity[a.ID] = fmtMoney(w.m, new(big.Rat).Add(a.cash(w.m), new(big.Rat).Mul(b.equity, new(big.Rat))))\n", ["TestBacktestLaneAEntryAtNextOpen"], "총자산에 보유 평가액을 안 넣음(현금만)"),
     ("B30", "tool", "backtest.go", "\t\tif regimeUnjudged(d.RegimeCode) {\n", "\t\tif false && regimeUnjudged(d.RegimeCode) {\n", T_RANGE, "국면 판정 불가 일수를 안 셈"),
     ("B31", "tool", "backtest.go", "\t\tif k == 0 {\n\t\t\tcontinue // 아직", "\t\tif false && k == 0 {\n\t\t\tcontinue // 아직", T_CAND, "아직 봉이 없는 종목을 후보에 넣음"),
     ("B32", "tool", "backtest.go", "Missing: backtestSortedMissing(in.Missing),", "Missing: nil,", T_RANGE + T_HEAD, "받지 못한 구간을 결과에 안 실음"),

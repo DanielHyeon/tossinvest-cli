@@ -1,15 +1,15 @@
 {
   "file": "tools/a233-lane-paper-compare/backtest.go",
-  "source_sha256": "ded61a6b1e3b1815e66c130be918055ba1d950d0a7a0523a02dcfe598429dd41",
+  "source_sha256": "7d9e29257d419bf7e98d8a9873578a5c130e61de1770d343502b0e7c2c8167a0",
   "package": "main",
   "function": "backtestWindowStart",
   "signature": "backtestWindowStart(params=2, results=2)",
   "start": {
-    "line": 294,
+    "line": 292,
     "column": 1
   },
   "end": {
-    "line": 308,
+    "line": 306,
     "column": 2
   },
   "branches": [
@@ -17,7 +17,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 295,
+        "line": 293,
         "column": 2
       }
     },
@@ -25,7 +25,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 298,
+        "line": 296,
         "column": 2
       }
     },
@@ -33,7 +33,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 302,
+        "line": 300,
         "column": 2
       }
     }
@@ -42,28 +42,28 @@
     {
       "kind": "return",
       "at": {
-        "line": 296,
+        "line": 294,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 299,
+        "line": 297,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 303,
+        "line": 301,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 307,
+        "line": 305,
         "column": 2
       }
     }
@@ -72,7 +72,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 296,
+        "line": 294,
         "column": 14
       },
       "text": "fmt.Errorf"
@@ -80,7 +80,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 298,
+        "line": 296,
         "column": 5
       },
       "text": "len"
@@ -88,7 +88,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 299,
+        "line": 297,
         "column": 14
       },
       "text": "fmt.Errorf"
@@ -96,7 +96,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 301,
+        "line": 299,
         "column": 15
       },
       "text": "time.Parse"
@@ -104,7 +104,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 301,
+        "line": 299,
         "column": 45
       },
       "text": "len"
@@ -112,7 +112,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 305,
+        "line": 303,
         "column": 11
       },
       "text": "time.Date"
@@ -120,7 +120,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 305,
+        "line": 303,
         "column": 21
       },
       "text": "last.Year"
@@ -128,7 +128,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 305,
+        "line": 303,
         "column": 34
       },
       "text": "last.Month"
@@ -136,7 +136,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 305,
+        "line": 303,
         "column": 47
       },
       "text": "time.Month"
@@ -144,7 +144,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 306,
+        "line": 304,
         "column": 9
       },
       "text": "Format"
@@ -152,7 +152,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 306,
+        "line": 304,
         "column": 9
       },
       "text": "month.AddDate"
@@ -160,7 +160,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 306,
+        "line": 304,
         "column": 29
       },
       "text": "min"
@@ -168,7 +168,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 306,
+        "line": 304,
         "column": 33
       },
       "text": "last.Day"
@@ -176,7 +176,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 306,
+        "line": 304,
         "column": 45
       },
       "text": "Day"
@@ -184,7 +184,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 306,
+        "line": 304,
         "column": 45
       },
       "text": "month.AddDate"
@@ -192,7 +192,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 307,
+        "line": 305,
         "column": 14
       },
       "text": "sort.SearchStrings"
@@ -202,21 +202,21 @@
     {
       "kind": ":=",
       "at": {
-        "line": 301,
+        "line": 299,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 305,
+        "line": 303,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 306,
+        "line": 304,
         "column": 2
       }
     }

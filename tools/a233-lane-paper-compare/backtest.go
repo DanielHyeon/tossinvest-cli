@@ -179,7 +179,8 @@ func (w *backtestWorld) dayInput(day string) (DayInput, error) {
 // fills 는 D 일의 체결 입력임: 종목마다 D 일 일봉(시가 O · 고가 H · 저가 L · 종가 C)을 분봉 둘로 옮김 —
 // 진입 시각 이름표 봉 = O · O · O · O, 그 다음 분 봉 = O · H · L · C. 실시간 체결 코드가 이 둘을 읽으면 D11 의 일봉 근사가 나옴
 // (시장가 진입 = 시가, 지정가 = 시가 ≤ 지정가면 시가 · 아니면 저가 ≤ 지정가면 지정가, 손절 = min(손절선, 시가), 같은 날 손절 먼저, 산 날의 고저도 잼).
-// 거래량 0 인 날 · 봉 없는 날은 봉을 만들지 않음(체결 없는 날에 체결을 만들지 않음). 값이 깨진 봉은 글자 그대로 옮겨 실시간의 결함 봉 처리를 받게 함.
+// 봉 없는 날은 봉을 만들지 않음. 거래량은 일봉 값을 그대로 실음 — 거래량 0 인 날은 실시간의 빈 봉 규칙(D4: 0거래량 봉 = 빈 봉)이 체결을 만들지 않음
+// (여기서 따로 거르지 않음 — 같은 규칙을 두 자리에 두지 않음). 값이 깨진 봉도 글자 그대로 옮겨 실시간의 결함 봉 처리를 받게 함.
 // 지수 분봉은 등락 0 인 평탄한 값 — 갭 조건은 어느 날에도 서지 않음(미적용).
 func (w *backtestWorld) fills(day string) (MinuteFills, error) {
 	cal := StandardSession(w.m, day)
@@ -206,9 +207,6 @@ func (w *backtestWorld) fills(day string) (MinuteFills, error) {
 			continue
 		}
 		b := st.raw[k-1]
-		if vol, err := parseDecimal("daily volume", b.Volume); err == nil && vol.Sign() == 0 {
-			continue
-		}
 		f.Stocks[sym] = []Bar{
 			{Timestamp: stamp(s.entry), Open: b.Open, High: b.Open, Low: b.Open, Close: b.Open, Volume: b.Volume},
 			{Timestamp: stamp(s.entry + 1), Open: b.Open, High: b.High, Low: b.Low, Close: b.Close, Volume: b.Volume},
