@@ -1,0 +1,6 @@
+# a233 r1k2 생산 코드 토큰 해시 (2026-12-20) — 시작 a92f4b010 ↔ 시험 커밋 88686c455
+# 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/token_hash/token_hash.py <워크트리 루트> a92f4b010 88686c455a1fb3a4f8d58898708958af171d6feb   → rc 0
+# 아래는 출력 그대로. 이 파일만 더한 다음 커밋도 같은 명령으로 잼(보고에 적음 — 이 파일은 그 커밋 안이라 그 값을 담을 수 없음).
+a92f4b0103b062faf55990bd98c11d629a39ca86 생산 .go 60 파일 · 토큰 118913 · 그 밖 비시험 파일 4 · 전체 해시 6b118d529c5c3a85978e5762f60c3ad76efb3f557fd62d8f3b260f6d92a459e5
+88686c455a1fb3a4f8d58898708958af171d6feb 생산 .go 60 파일 · 토큰 118913 · 그 밖 비시험 파일 4 · 전체 해시 6b118d529c5c3a85978e5762f60c3ad76efb3f557fd62d8f3b260f6d92a459e5
+판정: 같음 — 생산 코드 토큰 · 지시문 · 비시험 파일 바이트가 같다
