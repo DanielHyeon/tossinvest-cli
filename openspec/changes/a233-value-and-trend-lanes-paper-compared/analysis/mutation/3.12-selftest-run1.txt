@@ -1,0 +1,21 @@
+시작 2026-12-21 01:51:16 KST HEAD b688152e4ab64ad59c98e19d0e8054b140ade3e0 DISK 여유 332.2 GB 변이 15
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+S01 | tool | 하루를 덜 돎(19 거래일) | CAUGHT | 실패 3: TestSelfTestCheckRejectsBadState, TestSelfTestCommandRunsBothMarkets, TestSelfTestInStopsOnCheckFailure
+S02 | tool | US 를 건너뜀 | CAUGHT | 실패 3: TestSelfTestCheckRejectsBadState, TestSelfTestCommandRunsBothMarkets, TestSelfTestInStopsOnCheckFailure
+S03 | tool | verify 오류를 무시함 | CAUGHT | 실패 1: TestSelfTestCheckRejectsBadState
+S04 | tool | 시장별 단계 수 검사를 지움 | CAUGHT | 실패 1: TestSelfTestCheckRejectsBadState
+S05 | tool | verify 가 본 단계 수 검사를 지움(닿지 않는 방어 갈래 — 측정) | SURVIVED | rc 0
+S06 | tool | 체결 없는 계좌를 통과시킴 | CAUGHT | 실패 1: TestSelfTestRequire
+S07 | tool | B 와 B-noavg 가 같아도 통과시킴(물타기가 안 서도 통과) | CAUGHT | 실패 1: TestSelfTestRequire
+S08 | tool | 임시 폴더를 지우지 않음 | CAUGHT | 실패 2: TestSelfTestCommandRunsBothMarkets, TestSelfTestInStopsOnCheckFailure
+S09 | tool | self-test 가 기본 상태 루트(홈)를 먼저 풂 | CAUGHT | 실패 1: TestSelfTestCommandRunsBothMarkets
+S10 | tool | self-test 가 --state · --as-of 를 받음 | CAUGHT | 실패 1: TestSelfTestTakesNoArguments
+DISK 여유 332.2 GB
+S11 | tool | 리포트를 만들지 않음 | CAUGHT | 실패 2: TestSelfTestCommandRunsBothMarkets, TestSelfTestReachNoNetworkOrClock
+S12 | tool | 창 확인 칸 X 를 적지 않음 | CAUGHT | 실패 1: TestSelfTestSupplyWritesWindowStart
+S13 | tool | self-test 가 벽시계를 읽음 | CAUGHT | 실패 2: TestSelfTestReachNoNetworkOrClock, TestSelfTestSourceStaysOffline
+S14 | tool | 검사가 거절해도 PASS 줄을 냄 | CAUGHT | 실패 1: TestSelfTestInStopsOnCheckFailure
+S15 | tool | 명령이 검사를 건너뜀 | CAUGHT | 실패 2: TestSelfTestCommandRunsBothMarkets, TestSelfTestReachNoNetworkOrClock
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 02:50:36 KST DISK 여유 332.2 GB 집계 {"CAUGHT": 14, "SURVIVED": 1} git status: ''
+exit=0

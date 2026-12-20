@@ -1,0 +1,6 @@
+시작 2026-12-21 03:37:18 KST HEAD f48c4253a3fb973c07baf4470d726d8b81c6f6d5 DISK 여유 332.2 GB 변이 1
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+S05 | tool | verify 가 본 단계 수 검사를 지움(행동으로는 닿지 않는 갈래 — 구조 고정 시험이 잡아야 함) | CAUGHT | 실패 1: TestSelfTestCheckComparesVerifyCount
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 03:44:43 KST DISK 여유 332.2 GB 집계 {"CAUGHT": 1} git status: ''
+exit=0

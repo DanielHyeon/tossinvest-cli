@@ -1,0 +1,98 @@
+시작 2026-12-21 04:04:45 KST HEAD 7035bc2e1bb61ecd0662718fd0935ff18b0fead3 DISK 여유 332.2 GB 변이 85
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+F01 | tool | 하루 상한 검사 삭제 | CAUGHT | 실패 2: TestFetchGateDailyCap, TestFetchLedgerTornTail
+F02 | tool | 기존 원장 줄을 안 셈 | CAUGHT | 실패 2: TestFetchGateDailyCap, TestFetchLedgerTornTail
+F03 | tool | 다른 날짜 줄까지 셈 | CAUGHT | 실패 1: TestFetchGateDailyCap
+F04 | tool | 호출 줄을 보낸 뒤에 적음 | CAUGHT | 실패 1: TestFetchGateWritesCallBeforeSending
+F05 | tool | 원장 쓰기 실패에도 보냄 | CAUGHT | 실패 1: TestFetchGateWritesCallBeforeSending
+F06 | tool | 401 걸쇠 삭제 | CAUGHT | 실패 2: TestFetchGate401StopsEverything, TestFetchMissingReasonIsThisRuns
+F07 | tool | 토큰 실패 걸쇠 삭제(문 쪽) | CAUGHT | 실패 1: TestFetchGateTokenFailureStops
+F08a | tool | 헤더 하나 빠져도 「앎」(빠진 값을 1 로 침) | CAUGHT | 실패 4: TestFetchBuildsInputsForBacktest, TestFetchPacingUnknownLimit, TestFetchReadLimits, TestFetchRetryLadder
+F08b | tool | 음수 헤더 받음 | CAUGHT | 실패 1: TestFetchReadLimits
+F08c | tool | Limit 0 받음 | CAUGHT | 실패 1: TestFetchReadLimits
+DISK 여유 332.2 GB
+F09 | tool | 정수 아닌 헤더 받음 | CAUGHT | 실패 1: TestFetchReadLimits
+F10 | tool | 간격을 1 ÷ Limit 로 | CAUGHT | 실패 3: TestFetchPacingKnownLimit, TestFetchPacingUnknownLimit, TestFetchRetry429KnownLimit
+F11 | tool | Remaining 0 에 안 쉼 | CAUGHT | 실패 1: TestFetchPacingKnownLimit
+F12 | tool | 미상 간격 0 | CAUGHT | 실패 4: TestFetchGateCountsPerDay, TestFetchPacingUnknownLimit, TestFetchPlanFromUniverse, TestFetchRetryLadder
+F13 | tool | 미상에서 앎으로 되돌아감 | CAUGHT | 실패 2: TestFetchPacingUnknownLimit, TestFetchRetryLadder
+F14 | tool | 가장 작은 Limit 대신 마지막 Limit | CAUGHT | 실패 1: TestFetchPacingKnownLimit
+F15 | tool | Reset 만큼 안 쉼 | CAUGHT | 실패 1: TestFetchRetry429KnownLimit
+F16 | tool | 연속 429 를 세 번에서 안 멈춤(네 번째에 멈춤) | CAUGHT | 실패 1: TestFetchRetry429KnownLimit
+F17 | tool | 사다리 값 변경(60 상한 삭제) | CAUGHT | 실패 1: TestFetchRetryLadder
+F18 | tool | 사다리 끝에서 안 멈춤(세 번 더 감) | CAUGHT | 실패 1: TestFetchRetryLadder
+DISK 여유 332.2 GB
+F19 | tool | 403 멈춤을 stopped_429 로 | CAUGHT | 실패 1: TestFetchRetryLadder
+F20 | tool | 회복 뒤 간격 두 배 삭제 | 측정 — 잡힘 | 실패 2: TestFetchRetry429KnownLimit, TestFetchRetryLadder
+F21 | tool | 5xx 를 재시도 | CAUGHT | 실패 5: TestFetchDropsInputsWithoutIndex, TestFetchFailuresSkipAndStop, TestFetchLedgerTornTail, TestFetchMissingReasonIsThisRuns, TestFetchResumeSkipsLedgerPages
+F22 | tool | 연속 세 종목 실패에 안 멈춤 | CAUGHT | 실패 1: TestFetchFailuresSkipAndStop
+F23 | tool | 지수 실패에 안 멈춤 | CAUGHT | 실패 4: TestFetchDropsInputsWithoutIndex, TestFetchFailuresSkipAndStop, TestFetchGateWritesCallBeforeSending, TestFetchLedgerTornTail
+F24 | tool | 원장에 있는 쪽을 다시 요청 | CAUGHT | 실패 6: TestFetchCheckpointIntegrity, TestFetchGateDailyCap, TestFetchLedgerTornTail, TestFetchPlanFromUniverse, TestFetchRefetchedPageUsesLatestLine, TestFetchResumeSkipsLedgerPages
+F25 | tool | 해시 대조 삭제 | CAUGHT | 실패 1: TestFetchCheckpointIntegrity
+F26 | tool | 원장 줄을 파일보다 먼저 씀 | 측정 — 잡힘 | 실패 1: TestFetchCheckpointIntegrity
+F27a | tool | 다음 쪽 커서를 안 넘김(같은 실행) | 측정 — 잡힘 | 실패 21: TestFetchBuildsInputsForBacktest, TestFetchCheckpointIntegrity, TestFetchCommandGuards, TestFetchCursorMustAdvance, TestFetchDropsInputsWithoutIndex, TestFetchFailuresSkipAndStop, TestFetchGateCountsPerDay, TestFetchGateDailyCap
+F27b | tool | 다음 쪽 커서를 안 넘김(이어받기) | CAUGHT | 실패 5: TestFetchCheckpointIntegrity, TestFetchGateDailyCap, TestFetchLedgerTornTail, TestFetchRefetchedPageUsesLatestLine, TestFetchResumeSkipsLedgerPages
+DISK 여유 332.2 GB
+F28a | tool | 이력 끝 쪽 뒤에도 요청(같은 실행) | CAUGHT | 실패 13: TestFetchCheckpointIntegrity, TestFetchFailuresSkipAndStop, TestFetchGateCountsPerDay, TestFetchGateDailyCap, TestFetchIndexConflictStops, TestFetchLedgerTornTail, TestFetchPacingKnownLimit, TestFetchPacingUnknownLimit
+F28b | tool | 이력 끝 쪽 뒤에도 요청(이력이 끝난 종목을 덜 받음으로 봄) | CAUGHT | 실패 6: TestFetchCheckpointIntegrity, TestFetchPacingKnownLimit, TestFetchPacingUnknownLimit, TestFetchPageBounds, TestFetchResumeSkipsLedgerPages, TestFetchRetry429KnownLimit [panic 있음]
+F29 | tool | 쪽 수 상한 무시 | CAUGHT | 실패 1: TestFetchPageBounds
+F30 | tool | 덜 받은 종목을 실음 | 측정 — 잡힘 | 실패 3: TestFetchFailuresSkipAndStop, TestFetchMissingReasonIsThisRuns, TestFetchResumeSkipsLedgerPages
+F31 | tool | 기준일 봉을 실음 | 측정 — 잡힘 | 실패 6: TestFetchBuildsInputsForBacktest, TestFetchCheckpointIntegrity, TestFetchNoBarsBeforeAsOf, TestFetchPageBounds, TestFetchRefetchedPageUsesLatestLine, TestFetchResumeSkipsLedgerPages
+F32 | tool | missing 에서 종목 누락 | 측정 — 잡힘 | 실패 5: TestFetchBuildsInputsForBacktest, TestFetchFailuresSkipAndStop, TestFetchMissingReasonIsThisRuns, TestFetchNoBarsBeforeAsOf, TestFetchResumeSkipsLedgerPages
+F33 | tool | 지수 없이 입력을 씀 | 측정 — 잡힘 | 실패 3: TestFetchDropsInputsWithoutIndex, TestFetchFailuresSkipAndStop, TestFetchIndexConflictStops
+F34a | tool | 모드를 결과에 안 옮김 | CAUGHT | 실패 1: TestFetchBuildsInputsForBacktest
+F34b | tool | 모드를 표 머리에 안 옮김 | CAUGHT | 실패 1: TestFetchBuildsInputsForBacktest
+F35 | tool | 잠금 없이 돎 | CAUGHT | 실패 1: TestFetchCommandGuards
+DISK 여유 332.2 GB
+F36 | tool | 계획의 시장 불일치 통과 | CAUGHT | 실패 1: TestFetchCommandGuards
+F37 | tool | 경로 조각이 든 실행 id 통과 | CAUGHT | 실패 1: TestFetchCommandGuards
+F38 | tool | --root 를 줘도 홈을 읽음 | CAUGHT | 실패 1: TestFetchCommandGuards
+F39a | tool | report 가 받기 선언에 닿음 | CAUGHT | 실패 3: TestBacktestReachOffline, TestFetchReachIsSeparate, TestR1iReportVerifyCannotBeDisabled
+F39b | tool | backtest 명령이 받기 선언에 닿음 | CAUGHT | 실패 1: TestFetchReachIsSeparate
+F39c | tool | run 이 받기 선언을 가리킴 | CAUGHT | 실패 2: TestBacktestReachOffline, TestFetchReachIsSeparate
+F39d | tool | 표 만들기가 받기 선언을 가리킴 | CAUGHT | 실패 1: TestFetchReachIsSeparate
+F40 | tool | 끊긴 끝줄 조각을 안 자름 | CAUGHT | 실패 1: TestFetchLedgerTornTail
+F41 | tool | 읽히지 않는 호출 줄을 안 셈 | CAUGHT | 실패 1: TestFetchLedgerTornTail
+F42a | tool | 읽은 계획을 검사하지 않음 | CAUGHT | 실패 1: TestFetchPlanRejectsBadPlans
+DISK 여유 332.2 GB
+F42b | tool | 계획의 종목 이름에 경로 조각 통과 | CAUGHT | 실패 2: TestFetchPlanFromUniverse, TestFetchPlanRejectsBadPlans
+F42c | tool | 계획의 종목 이름으로 지수 폴더 이름 통과 | CAUGHT | 실패 1: TestFetchPlanRejectsBadPlans
+F42d | tool | 계획에 같은 종목 둘 통과 | CAUGHT | 실패 1: TestFetchPlanRejectsBadPlans
+F42e | tool | 계획의 틀린 기준일 통과 | CAUGHT | 실패 1: TestFetchPlanRejectsBadPlans
+F42f | tool | 계획의 쪽 수 0 통과 | CAUGHT | 실패 1: TestFetchPlanRejectsBadPlans
+F42g | tool | 계획의 쪽 수 초과 통과 | CAUGHT | 실패 1: TestFetchPlanRejectsBadPlans
+F42h | tool | 종목 없는 계획 통과 | CAUGHT | 실패 1: TestFetchPlanRejectsBadPlans
+F42i | tool | 이름 「.」 · 「..」 통과 | 측정 — 잡힘 | 실패 3: TestFetchCommandGuards, TestFetchPlanFromUniverse, TestFetchPlanRejectsBadPlans
+F43 | tool | 토큰 없는 2xx 발급 뒤에 걸쇠를 안 검 | CAUGHT | 실패 1: TestFetchGateTokenFailureStops
+F44 | tool | 후보군 어댑터의 상한 인자를 바꿈 | CAUGHT | 실패 3: TestFetchGateTokenFailureStops, TestFetchPlanFromUniverse, TestOfficialCallCapComesFromMaxCallsFlag
+DISK 여유 332.2 GB
+F45a | tool | 확인 불가 후보군을 계획 검사에만 맡김 | CAUGHT | 실패 1: TestFetchPlanFromUniverse
+F45b | tool | 짠 계획을 검사하지 않고 씀 | CAUGHT | 실패 1: TestFetchPlanFromUniverse
+F46 | tool | 지수 쪽이 어긋나도 종목을 받음 | CAUGHT | 실패 1: TestFetchIndexConflictStops
+F47 | tool | 기준일 앞 봉이 없는 종목을 실음 | CAUGHT | 실패 1: TestFetchNoBarsBeforeAsOf
+F48 | tool | 앞 실행의 실패 사유를 씀 | CAUGHT | 실패 1: TestFetchMissingReasonIsThisRuns
+F49 | tool | 지수 미완인데 옛 입력을 남김 | CAUGHT | 실패 1: TestFetchDropsInputsWithoutIndex
+F50a | tool | 종목 일봉 앞에서 간격을 안 지킴 | 측정 — 잡힘 | 실패 5: TestFetchPacingKnownLimit, TestFetchPacingUnknownLimit, TestFetchPlanFromUniverse, TestFetchRetry429KnownLimit, TestFetchRetryLadder
+F50b | tool | 지수 일봉 앞에서 간격을 안 지킴 | 측정 — 잡힘 | 실패 6: TestFetchGateCountsPerDay, TestFetchPacingKnownLimit, TestFetchPacingUnknownLimit, TestFetchPlanFromUniverse, TestFetchRetry429KnownLimit, TestFetchRetryLadder
+F50c | tool | 종목 목록 앞에서 간격을 안 지킴 | 측정 — 잡힘 | 실패 1: TestFetchPlanFromUniverse
+F50d | tool | 종목 상세 앞에서 간격을 안 지킴 | 측정 — 잡힘 | 실패 1: TestFetchPlanFromUniverse
+DISK 여유 332.2 GB
+F50e | tool | 시세 앞에서 간격을 안 지킴 | 측정 — 잡힘 | 실패 1: TestFetchPlanFromUniverse
+F51 | tool | 막음 시각(Reset · 백오프)을 안 봄 | 측정 — 잡힘 | 실패 3: TestFetchPacingKnownLimit, TestFetchRetry429KnownLimit, TestFetchRetryLadder
+F52 | tool | KST 자정을 넘겨도 호출 수를 0 으로 안 돌림 | CAUGHT | 실패 1: TestFetchGateCountsPerDay
+F53 | tool | 403 · 5xx 응답의 헤더로도 모드를 정함 | CAUGHT | 실패 1: TestFetchModeIgnoresErrorResponses
+F54 | tool | 걸쇠가 걸려도 보냄 | 측정 — 잡힘 | 실패 3: TestFetchGate401StopsEverything, TestFetchGateTokenFailureStops, TestFetchMissingReasonIsThisRuns
+F55a | tool | 가운데서 끊긴 실행을 안 셈 | 측정 — 잡힘 | 실패 2: TestFetchBuildsInputsForBacktest, TestFetchSummary
+F55b | tool | 마지막에 끊긴 실행을 안 셈 | CAUGHT | 실패 1: TestFetchSummary
+F57 | tool | 요약이 미상 뒤에 앎으로 되돌아감 | CAUGHT | 실패 1: TestFetchSummary
+F58 | tool | 더 작은 Limit 을 보고도 모드 줄을 안 적음 | 측정 — 잡힘 | 실패 1: TestFetchPacingKnownLimit
+F59 | tool | 이력 끝 쪽을 빈 쪽 오류로 봄 | 측정 — 잡힘 | 실패 21: TestFetchBuildsInputsForBacktest, TestFetchCheckpointIntegrity, TestFetchCommandGuards, TestFetchCursorMustAdvance, TestFetchDropsInputsWithoutIndex, TestFetchFailuresSkipAndStop, TestFetchGateCountsPerDay, TestFetchGateDailyCap
+DISK 여유 332.2 GB
+F60 | tool | 커서가 앞으로 가지 않아도 받음 | CAUGHT | 실패 1: TestFetchCursorMustAdvance
+F61 | tool | 같은 쪽을 다시 받았을 때 옛 줄을 씀 | CAUGHT | 실패 1: TestFetchRefetchedPageUsesLatestLine
+F62 | tool | 본문을 못 본 성공을 받음 | CAUGHT | 실패 1: TestFetchPageNeedsObservedBody
+F70 | census | 문의 본문을 바꾸면 census 가 막음 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/backtest_fetch_gate.go|fetchGate|RoundTrip
+F71 | census-pass | 주석만 바꾸면 census 통과(음성 대조) | PASS(기대) | 
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 04:21:24 KST DISK 여유 332.2 GB 집계 {"CAUGHT": 66, "측정 — 잡힘": 18, "PASS(기대)": 1} git status: ''
+exit=0

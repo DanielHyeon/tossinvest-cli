@@ -1,0 +1,44 @@
+시작 2026-12-21 04:05:50 KST HEAD 7035bc2e1bb61ecd0662718fd0935ff18b0fead3 DISK 여유 332.2 GB 변이 36
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+B01a | tool | 종목 입력이 D 뒤 봉을 봄 | CAUGHT | 실패 2: TestBacktestDayInputHasNoFuture, TestBacktestRejectsBadInputs
+B01b | tool | 지수 입력이 D 뒤 봉을 봄 | CAUGHT | 실패 1: TestBacktestDayInputHasNoFuture
+B02 | tool | 거래일 목록이 D 뒤 날을 실음 | CAUGHT | 실패 1: TestBacktestDayInputHasNoFuture
+B03 | tool | 체결 봉을 전날 일봉에서 만듦 | CAUGHT | 실패 6: TestBacktestFillsFromDailyBar, TestBacktestLaneAEntryAtNextOpen, TestBacktestLaneBLimitFills, TestBacktestPriorityByTradedValue, TestBacktestRejectsBadInputs, TestBacktestStopFillsAtMinOfStopAndOpen
+B04 | tool | 진입 봉 종가가 일봉 종가 | CAUGHT | 실패 4: TestBacktestAveragingSplitsBFromBNoAvg, TestBacktestFillsFromDailyBar, TestBacktestLaneAEntryAtNextOpen, TestBacktestStopFillsAtMinOfStopAndOpen
+B05 | tool | 둘째 봉 시가가 일봉 종가 | CAUGHT | 실패 2: TestBacktestFillsFromDailyBar, TestBacktestStopFillsAtMinOfStopAndOpen
+B06 | tool | 둘째 봉을 안 만듦(산 날 손절 미판정) | CAUGHT | 실패 5: TestBacktestAveragingSplitsBFromBNoAvg, TestBacktestFillsFromDailyBar, TestBacktestLaneBLimitFills, TestBacktestResultRange, TestBacktestStopFillsAtMinOfStopAndOpen
+B07 | tool | 체결 봉에 일봉 거래량을 안 실음(거래량 0 날에도 체결이 섬) | CAUGHT | 실패 1: TestBacktestFillsFromDailyBar
+B08 | tool | 채점 합을 항목 7 에 맞추지 않음(총점이 문턱을 넘음) | CAUGHT | 실패 2: TestBacktestCandidatesTurnDisclosureRulesOff, TestBacktestLaneAEntryAtNextOpen
+B09 | tool | 시가총액 칸이 거래대금이 아니라 종가 | CAUGHT | 실패 2: TestBacktestCandidatesTurnDisclosureRulesOff, TestBacktestPriorityByTradedValue
+DISK 여유 332.2 GB
+B10 | tool | US 에 레인 B 후보를 줌 | CAUGHT | 실패 3: TestBacktestCandidatesTurnDisclosureRulesOff, TestBacktestLaneAEntryAtNextOpen, TestBacktestReportHead
+B11a | tool | 기간 계산이 --months 를 안 봄(늘 1개월) | CAUGHT | 실패 3: TestBacktestCommand, TestBacktestResultRange, TestBacktestWindowStart
+B11b | tool | Backtest 가 기간을 넘기지 않음(늘 1개월) | CAUGHT | 실패 2: TestBacktestCommand, TestBacktestResultRange
+B12 | tool | 부분 매도를 완전 청산으로 셈 | CAUGHT | 실패 1: TestBacktestStats
+B13 | tool | 최대 낙폭이 고점을 안 따라감(첫날 자산이 기준) | CAUGHT | 실패 1: TestBacktestStats
+B14 | tool | 보유한 종목을 「보유 못 함」 에 셈 | CAUGHT | 실패 1: TestBacktestStats
+B15 | tool | 상한별 집계가 다른 계좌의 사건을 셈 | CAUGHT | 실패 1: TestBacktestStats
+B16a | tool | 표 머리 첫 줄이 빠짐 | CAUGHT | 실패 2: TestBacktestCommand, TestBacktestReportHead
+B16b | tool | 뺀 규칙 줄이 빠짐 | CAUGHT | 실패 1: TestBacktestReportHead
+B17 | tool | --dir 없이 다른 자리를 씀 | CAUGHT | 실패 1: TestBacktestCommand
+DISK 여유 332.2 GB
+B18 | tool | 지수 분봉이 평탄하지 않음(갭 조건이 섬) | CAUGHT | 실패 6: TestBacktestFillsFromDailyBar, TestBacktestLaneAEntryAtNextOpen, TestBacktestPriorityByTradedValue, TestBacktestRejectsBadInputs, TestBacktestResultRange, TestBacktestStopFillsAtMinOfStopAndOpen
+B19 | tool | 모든 완전 청산을 손절로 셈 | CAUGHT | 실패 1: TestBacktestStats
+B20 | tool | 보유 거래일을 청산마다 1 로 셈 | CAUGHT | 실패 1: TestBacktestStats
+B21 | tool | 추가 매수를 신규 진입으로 셈 | CAUGHT | 실패 1: TestBacktestStats
+B22 | tool | 계산이 벽시계를 읽음 | CAUGHT | 실패 1: TestBacktestReachOffline
+B23 | tool | backtest 가 기본 상태 루트(홈)를 먼저 풂 | CAUGHT | 실패 1: TestBacktestCommand
+B24 | tool | 입력 파일의 모르는 칸을 받아들임 | CAUGHT | 실패 1: TestBacktestCommand
+B25 | tool | 입력 파일의 시장이 달라도 돎 | CAUGHT | 실패 1: TestBacktestCommand
+B26 | tool | report 가 백테스트 선언에 닿음 | CAUGHT | 실패 1: TestBacktestReachOffline
+B27 | tool | 탈락한 후보를 「규칙 통과」 에 실음 | CAUGHT | 실패 1: TestBacktestLaneBLimitFills
+DISK 여유 332.2 GB
+B28 | tool | 총자산이 마지막 날 종가를 봄(D 뒤 봉) | CAUGHT | 실패 2: TestBacktestDayInputHasNoFuture, TestBacktestRejectsBadInputs
+B29 | tool | 총자산에 보유 평가액을 안 넣음(현금만) | CAUGHT | 실패 1: TestBacktestLaneAEntryAtNextOpen
+B30 | tool | 국면 판정 불가 일수를 안 셈 | CAUGHT | 실패 1: TestBacktestResultRange
+B31 | tool | 아직 봉이 없는 종목을 후보에 넣음 | CAUGHT | 실패 1: TestBacktestCandidatesTurnDisclosureRulesOff
+B32 | tool | 받지 못한 구간을 결과에 안 실음 | CAUGHT | 실패 2: TestBacktestReportHead, TestBacktestResultRange
+B33 | tool | 종목 해석을 전체 이력으로 판정(D 뒤의 결함 봉이 D 일 입력을 바꿈) | CAUGHT | 실패 1: TestBacktestRejectsBadInputs
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 04:10:49 KST DISK 여유 332.2 GB 집계 {"CAUGHT": 36} git status: ''
+exit=0

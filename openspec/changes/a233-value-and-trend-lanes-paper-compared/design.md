@@ -1877,6 +1877,7 @@
       - **파일**: 새 생산 파일 셋 — `backtest_fetch_gate.go`(문 · 간격) · `backtest_fetch.go`(계획 · 체크포인트 · 재시도 · 입력 만들기) · `backtest_fetch_cmd.go`(명령 · 잠금). 새 시험 파일 `backtest_fetch_test.go`(시험 19). 고친 생산 파일 넷 — `cli.go`(명령 분기 · 사용법 · 허용 인자) · `backtest.go`(입력 · 결과의 `sources` · `fetch` 칸과 모드 상수 — 계산이 받기 파일을 가리키지 않게 타입과 상수를 계산 쪽에 둠) · `backtest_report.go`(표 머리 「일봉 받기」 줄) · `official.go`(`rawPage` 의 본문 해석을 `officialParsePage` 로 뗌 — 받기가 저장한 바이트를 같은 함수로 다시 읽는다. 동작은 같다: 분기 9 = 3 + 6). 판정 · 원장 · 공급자 규칙 코드는 0줄이고 규칙 판은 그대로다(`2026-12-21`). `internal/official` 은 0줄.
       - **설계에 더한 것**(위 절에 없던 결정 — 모두 「모르면 멈춘다」 쪽):
         - 멈춤 사유 `stopped_universe`: 후보군이 확인 불가면 계획을 쓰지 않고 끝낸다(다음 실행이 다시 짠다). 확인 불가 후보군으로 계획을 한 번 쓰면 그 목록이 끝까지 굳는다.
+          확인된 후보군이 계획 검사를 통과하지 못해도 같은 사유로 끝낸다. 까닭은 `fail` 줄(종목 칸 없음)의 `reason` 에 남는다 — 확인 불가면 후보군이 준 사유(예: `stock_details:official_server`), 계획 검사 실패면 `bad_plan`(변이 판 뒤에 더함 — 아래 「변이 판」).
         - 토큰 발급이 2xx 인데 토큰이 없는 응답도 `stopped_token` 이다(`fetchRun.tokenFailed` — 가장 최근에 보낸 요청이 발급 POST 인데 논리 호출이 실패했으면 걸쇠). 문은 상태 코드만 보므로 이 경우를 고리 쪽에서 닫는다.
         - 끊긴 끝줄: 원장을 열 때 줄바꿈 없이 끝난 조각은 잘라낸다(두면 다음 줄이 그 조각에 붙어 두 줄을 다 잃는다). 온전한데 읽히지 않는 줄은 — 진행 원장이면 거절한다(어느 쪽을 받았는지 모름), 호출 원장이면 오늘 호출로 센다(덜 세지 않는 쪽).
         - 계획 검사(`fetchPlan.check`): 종목 이름은 폴더 이름이 되므로 `[A-Za-z0-9._-]+` 만 받고 `.` · `..` · `_index` · 같은 종목 둘을 거절한다. 기준일 · 쪽 수(1 ~ 시장의 쪽 수) · 빈 목록도 거절한다. 읽을 때와 쓸 때 같은 검사를 쓴다.
@@ -1893,8 +1894,13 @@
       - **census(a166)**: `sites.json` 에 `fetchGate.RoundTrip` 의 `g.next.RoundTrip` 한 줄(분류 `separate-key-readonly-capped`), `shapes.json` 에 그 함수의 모양. 생성 하네스 `analysis/harness/census_mutation/rebase.go.txt` 에 없는 키를 더하는 `new` 인자를 넣었다. **문의 본문을 고치면 모양을 다시 찍어야 한다.**
       - **시험에서 바로잡은 내 셈**: 지어낸 450봉(2025-09-29 ~ 2026-12-22) 가운데 기준일 2026-12-21 앞은 448봉이다(처음에 449 로 적음 — 첫 실행에서 드러나 고침).
       - **증거**: RED 기록 `analysis/tdd/3.13-red-backtest-fetch.txt`(구현 전 빌드 실패). 전후 AST `analysis/ast-evidence/3.13-fetch--*.ast.json` — 고친 함수 넷은 전후(`cli` 27 → 30 · `officialAdapter.rawPage` 9 → 3 · `Backtest` 6 → 6 · `backtestReport` 17 → 21), 새 함수 39 는 after 만(큰 것: `fetchRun.build` 23 · `fetchRun.page` 17 · `fetchGate.RoundTrip` 14 · `backtestFetchCommand` 13 · `fetchSummary` 12 · `fetchRun.fetchAll` 11 · `fetchRun.series` 10). 이 도구는 이 change 의 새 코드라 함수별 분석 번들은 not-applicable 이다(앞 묶음과 같은 처리). 변이 원장 · 다중 적대 리뷰는 비례 원칙에 따라 변이 판 + Manager 자기 검토로 갈음한다(주문 · 손절 · 원장 경로가 아니고 실시간 판정을 바꾸지 않는다).
-      - **시험**: 도구 시험 전건 최상위 975 통과 · 실패 0(앞 956 + 19), `go vet` · `gofmt -l` 깨끗, census 패키지 시험 rc 0, `openspec validate --strict` rc 0. 저장소 전체 시험 · `make gate` 는 돌리지 않았다(이 묶음에 요청 없음).
-      - **변이 판**: 목록 `analysis/harness/review4_mutation/mutate_fetch.py`(위 목록 39 를 자리별로 나눈 것 + 구현 뒤 더한 것, 모두 85). 결과는 review §79 에 적는다.
+      - **시험**: 도구 시험 전건 최상위 975 통과 · 실패 0(앞 956 + 19), `go vet` · `gofmt -l` 깨끗, census 패키지 시험 rc 0, `openspec validate --strict` rc 0. 저장소 전체 시험 · `make gate` 는 돌리지 않았다(이 묶음에 요청 없음). 변이 판 뒤(`7035bc2e1`): 986 통과 · 실패 0(975 + self-test 구조 고정 1 + 받기 10).
+      - **변이 판**: 목록 `analysis/harness/review4_mutation/mutate_fetch.py`(위 목록 39 를 자리별로 나눈 것 + 구현 뒤 더한 것, 모두 85). 결과는 review §79.
+        - 첫 판(`eebf0dbd2`): 잡힘 52 · 「측정 — 잡힘」 18 · 기대한 통과 1 · **생존 14**. 시험 19개가 구현 직후 한 번에 통과했지만 열넷은 아무 시험도 재지 않던 자리였다.
+        - 닫은 방법(`7035bc2e1`): 시험 10개를 더하고 기존 둘을 보강했다(도구 시험 986). 생산 코드는 `fetchRun.makePlan` 하나만 고쳤다(분기 8 → 9 — AST `analysis/ast-evidence/3.13-fetch-fix--*`).
+          한 조건식 `u.Status != universeStatusOK || plan.check() != nil` 의 두 항이 서로를 가렸다: 확인 불가 후보군은 종목이 늘 0 이라 계획 검사가 대신 막았고, 검사만 걸리는 입력(후보군의 글자 검사는 통과하지만 폴더 이름이 못 되는 종목 코드 `..`)은 시험에 없었다. 두 판정을 따로 세우고 `fail` 줄 사유로 갈랐다.
+        - 다시 돌린 판(`7035bc2e1`, 85개 전부): 잡힘 66 · 「측정 — 잡힘」 18 · 기대한 통과 1 · 생존 0.
+        - 따로 재지 않은 항 하나: `fetchRun.page` 의 「오류 없이 돌아왔지만 원문을 못 봤거나 상태가 2xx 밖」 가드에서 뒤 절반(상태가 2xx 밖). 공식 클라이언트는 그 경우 오류를 돌려주므로 닿지 않는 방어 갈래다. 앞 절반(원문을 못 봄)은 가짜 읽기로 쟀다.
       - **재지 않은 것**: (1) 실제 서버의 한도 헤더 · 429 · 403 응답(7.2 승인 뒤 첫 실호출에서 봄). (2) 파일 쓰기가 도중에 죽는 경우 — 임시 파일 → fsync → rename 순서는 코드에 있지만 「죽은 순간」 을 만드는 시험은 없다(끊긴 원장 끝줄은 시험함). (3) 진짜 HTTP 클라이언트의 15초 시간 제한 아래에서의 쉼(가짜 쉼으로만 잼).
       - **알려진 흠(고치지 않음)**: 덜 받은 종목의 `missing` 구간 끝은 「받은 가장 옛 봉 전날」 이다. 거래 정지가 긴 종목은 같은 쪽 수로 지수보다 더 옛날까지 닿으므로 끝 날짜가 시작 날짜(지수 첫날)보다 이를 수 있다. 그 종목이 통째로 빠지는 것은 같고 표의 구간 글자만 어색하다 — 7.2 의 실제 자료에서 나오면 그때 구간 규칙을 다시 정한다.
 

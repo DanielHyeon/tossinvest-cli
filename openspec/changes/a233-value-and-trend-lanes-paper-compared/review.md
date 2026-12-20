@@ -2432,3 +2432,89 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
   - 종결 2: 5.1 runbook · state-format 문서 마무리 · 6.1 종결 절차(origin/main 병합 → 착지 기록 → … → gate).
 - 즉 지금 순서(리뷰 넷 → gate → main 병합 승인)로는 gate 가 통과할 수 없다. tasks 5절의 옛 순서(D10 73 — 5.1 → 5.2 첫 실호출 → 리뷰 → 6.1)와도 다르다. 어느 쪽으로 갈지는 **사람 결정 대기**다.
 - 게이트를 구성하는 명령 가운데 이 change 범위에서 따로 돌린 것: 도구 시험 전건 · census 패키지 시험 · `go vet` · `gofmt -l`(§77.2) · `openspec validate --strict`(커밋 훅 — 통과). 저장소 전체 시험은 §75(`0b98b0e78`, 실패는 census 하나 — §76 에서 수리)가 마지막이고 그 뒤 다시 돌리지 않았다.
+
+## 79. 리뷰 넷 수리 · `self-test` · 백테스트(계산 · 받기) — Manager 직접 구현의 변이 판과 독립 검증(2026-12-21, 기능 브랜치 `eab1f5fd2` → `7035bc2e1`)
+
+사람 회신(2026-12-21, design D10 144)의 순서 「수리 → `self-test` · `backtest` · 5.1 문서 → 5.2 첫 실호출 승인 요청」 가운데 앞 둘을 닫은 기록이다. 구현은 Manager 가 직접 했다(사람 지시 2026-12-20). 무엇을 왜 고쳤는지는 design D10 144 ~ 148 에 있고, 여기는 **잰 것**만 적는다. 실 API 호출은 0 이다.
+
+### 79.1 커밋(전부 기능 브랜치)
+
+| 커밋 | 내용 | 생산 코드 |
+|---|---|---|
+| `6a80c96af` | 리뷰 넷 수리 묶음 1 — 「모르면 멈춘다」 여섯 자리(C1 · C2 · A① · A③ · A④ · A⑧) + 국면 판정 불가 날 추가 매수 중단(B1), 규칙 판 `2026-12-21` | 도구 14파일 |
+| `b5ba83d77` | 리뷰 넷 수리 묶음 2 — 리포트 글자 다섯 자리(C4 · C5 · C6 · C9 · 외부 d2-3) | 리포트 3파일 |
+| `9f8313f18` · `c4bcd2a35` · `899d090f0` | a166 spec 델타의 strict 경고 3건 정리(문장 그대로 자리만 나눔)와 병합 · a166 tasks 4.2.1 기록 | 0 |
+| `a54d7ec17` | 감사의견 허용 꼴 보강 — 줄바꿈은 경계가 아님(묶음 1 변이 판에서 드러난 구멍) | `opendart_audit.go` |
+| `b688152e4` | `self-test` 명령(tasks 3.12) | 새 파일 `selftest.go` · `cli.go` |
+| `c9cc0ce3e` · `c261dc8b7` | 백테스트 계산 묶음(tasks 3.13 앞 절반) · 거래량 0 검사 삭제(변이 판에서 드러남) | 새 파일 셋 · `cli.go` |
+| `eebf0dbd2` | 백테스트 일봉 받기 `backtest-fetch`(tasks 3.13 뒤 절반) | 새 파일 셋 · `cli.go` · `backtest.go` · `backtest_report.go` · `official.go` |
+| `236e1f6a5` · `58f429cd1` · `1a8c08ce5` · `ae3da91a1` · `f48c4253a` · `7035bc2e1` | 변이 판에서 살아남은 자리를 닫는 시험(마지막 것은 `fetchRun.makePlan` 수리 포함) | `backtest_fetch.go`(마지막 것만) |
+| `df871e746` | runbook 운영 절 · 상태 폴더 형식 문서(tasks 5.1 의 문서 부분) | 0 |
+
+`eab1f5fd2..7035bc2e1` 사이에 바뀐 생산 Go 는 도구 폴더(`tools/a233-lane-paper-compare`)뿐이다 — 고친 파일 19(`account_day.go` · `assemble_lanea.go` · `assemble_lanea_logic.go` · `cli.go` · `edgar.go` · `lanea.go` · `laneb.go` · `main.go` · `official.go` · `opendart_audit.go` · `regime.go` · `report.go` · `report_r1j.go` · `report_w3cc.go` · `rules_dump.go` · `run_cmd.go` · `source_record.go` · `universe.go` · `window_check.go`), 새 파일 7(`backtest.go` · `backtest_cmd.go` · `backtest_report.go` · `backtest_fetch.go` · `backtest_fetch_cmd.go` · `backtest_fetch_gate.go` · `selftest.go`), 규칙 거울 `rules/rules-2026-12-21.json`. `internal/official` · 엔진 · 주문 · 손절 · 원장 경로는 0줄이다. 그 밖에 census 고정 파일 둘(`internal/accountbudgetruntime/testdata/a166-wiring/`)과 문서가 바뀌었다.
+
+### 79.2 변이 판 — 다섯 묶음, 변이 197개
+
+틀은 `analysis/harness/review4_mutation/mutate.py` 하나다(목록만 바꿔 끼움). 판마다: 이름이 `-r4-mut` 로 끝나는 분리 워크트리 · 시작할 때 HEAD 와 깨끗한 작업 트리 단언 · 무변이 대조군 앞뒤(census + 도구 시험) · 메모리 상한 6G(`systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0`) · 변이마다 원본 바이트로 되돌린 뒤 끝에 `git status` 빈 출력 확인. 빌드 실패 · 앵커 불일치는 `INVALID` 로 찍고 잡힌 것으로 세지 않는다. 모든 판에서 대조군 앞뒤 GREEN · `exit=0` · 끝의 `git status` 빈 출력 · 디스크 여유 328 ~ 332 GB 였다. 원문은 `analysis/mutation/` 의 아래 파일이다.
+
+| 묶음(목록) | 판 · HEAD · 원문 | 결과 |
+|---|---|---|
+| 수리 묶음 1 — `mutate.py` 47 | 첫 판 `6a80c96af` — `review4-fixes-run1.txt` | 잡힘 37 · 「측정 — 잡힘」 5 · 기대한 통과 1 · **생존 4**(G08 · K06 · B07 · B08) |
+| | 다시 `1a8c08ce5`(12개: G01 ~ G09 · K06 · B07 · B08) — `review4-fixes-run2-rerun12.txt` | 잡힘 10 · 「측정 — 잡힘」 1 · **생존 1**(B07) |
+| | 다시 `ae3da91a1`(B07) — `review4-fixes-run3-rerun-b07.txt` | 잡힘 1 |
+| | 다시 `7035bc2e1`(8개: `official.go` 가 그 뒤 바뀜 — K01 · K02 · K06 · R01 ~ R03 · D01 · D02) — `review4-fixes-run4-rerun-official.txt` | 잡힘 8(04:21:41 ~ 04:44:02 KST, 대조군 앞뒤 GREEN, `exit=0`) |
+| 수리 묶음 2(리포트) — `mutate_report.py` 14 | 첫 판 `b5ba83d77` — `review4-report-run1.txt` | 잡힘 13 · `INVALID` 1(P09 — 변이가 빌드 실패) |
+| | 다시 `b5ba83d77`(P09 를 빌드되게 고쳐 씀) — `review4-report-run2-rerun-p09.txt` | 잡힘 1 |
+| `self-test` — `mutate_selftest.py` 15 | 첫 판 `b688152e4` — `3.12-selftest-run1.txt` | 잡힘 14 · **생존 1**(S05) |
+| | 다시 `f48c4253a`(S05) — `3.12-selftest-run2-rerun-s05.txt` | 잡힘 1 |
+| | 다시 `7035bc2e1`(2개: `cli.go` 가 그 뒤 바뀜 — S09 · S10) — `3.12-selftest-run3-rerun-cli.txt` | 잡힘 2 |
+| 백테스트 계산 — `mutate_backtest.py` 36 | 첫 판 `c9cc0ce3e` — `3.13-backtest-calc-run1.txt` | 잡힘 33 · `INVALID` 2(B01b · B29 — 변이가 빌드 실패) · **생존 1**(B07) |
+| | 둘째 판 `c261dc8b7`(36개 전부) — `3.13-backtest-calc-run2.txt` | 잡힘 36 |
+| | 셋째 판 `7035bc2e1`(36개 전부 — 받기 묶음이 `backtest.go` · `backtest_report.go` · `cli.go` 를 고침) — `3.13-backtest-calc-run3.txt` | 잡힘 36 |
+| 백테스트 받기 — `mutate_fetch.py` 85 | 첫 판 `eebf0dbd2` — `3.13-backtest-fetch-run1.txt` | 잡힘 52 · 「측정 — 잡힘」 18 · 기대한 통과 1 · **생존 14** |
+| | 다시 `7035bc2e1`(생존 14) — `3.13-backtest-fetch-run2-rerun14.txt` | 잡힘 14 |
+| | 다시 `7035bc2e1`(85개 전부) — `3.13-backtest-fetch-run3-full.txt` | 잡힘 66 · 「측정 — 잡힘」 18 · 기대한 통과 1 · 생존 0 |
+
+「측정 — 잡힘」 은 어느 시험이 잡을지 미리 적지 않은 변이가 시험을 실패시킨 것이다. 「기대한 통과」 는 음성 대조다(주석만 바꾸면 census 가 통과해야 한다).
+
+살아남은 21건과 닫은 방법:
+
+- **G08**(감사의견 — 「의견」 이 줄바꿈에 걸쳐도 같은 용어로 봄): 시험이 없던 것이 아니라 **생산 코드의 구멍**이었다. 「적정의견\n이 아닙니다」 꼴이 통과했다. `a54d7ec17` 에서 「줄바꿈은 허용 꼴이 아니다」 로 고치고 시험을 더했다. 판정이 조여지는 방향이고 2025 사업보고서 전수 표본에서 새로 막히는 행은 0 이다(D10 144 (가) 보강 — 다른 연도 · 반기 · 분기 보고서는 재지 않음). **사람 승인 없이 Manager 가 정한 조임이다 — 보고 항목.**
+- **K06**(토큰 발급 실패의 사유 글자): 사유를 고정하는 시험을 더함(`236e1f6a5`).
+- **B07 · B08**(국면 판정 불가 날 물타기 차단): B-noavg 는 차단 사건을 남기지 않음(`58f429cd1`) · 물타기와 레그가 같은 회차에 맞으면 차단 사건 한 줄만(`1a8c08ce5`)을 시험으로 고정했다. B07 은 한 번 더 살아남았다 — 시험 행의 종가 1051 이 레인 B 규칙에서 먼저 탈락해(`chart_above_mid`) 재려던 자리에 닿지 않았다. 1050 으로 고쳐(`ae3da91a1`) 잡혔다.
+- **S05**(`self-test` 의 「Verify 가 본 단계 수 = 합」 검사): 두 수가 같은 목록에서 나와 행동으로는 갈릴 수 없다. 구조 고정 시험 `TestSelfTestCheckComparesVerifyCount` 로 닫았다(`f48c4253a`, D10 146).
+- **백테스트 계산 B07**(거래량 0 날에도 봉을 만듦): 그 갈래는 실시간 체결 코드가 이미 같은 판정을 해서 겹친 검사였다. 검사를 지우고 일봉 거래량을 그대로 싣는다(`c261dc8b7`, D10 147).
+- **받기 14건**(F07 · F45a · F45b · F46 · F47 · F48 · F49 · F52 · F53 · F55b · F57 · F60 · F61 · F62): 시험 10개를 더하고 기존 둘을 보강했다(`7035bc2e1`). 열넷 가운데 생산 코드를 고친 것은 F45 하나다 — 한 조건식의 두 항(후보군 확인 불가 · 계획 검사 실패)이 서로를 가려 둘 다 살아남았고, 두 판정을 따로 세워 `fail` 줄 사유로 갈랐다(D10 148 「변이 판」). F07 도 같은 꼴이었다(문의 토큰 걸쇠와 고리의 `tokenFailed` 가 서로를 가림) — 문만 따로 재는 단언을 더했다. 나머지는 재는 시험이 없던 자리다: 지수 쪽 어긋남 · 기준일 앞 봉 없음 · 이번 실행의 실패 사유 · 옛 입력 삭제 · 자정 넘김 · 오류 응답의 헤더 · 요약 세기 · 커서 전진 · 다시 받은 쪽 · 원문을 못 본 성공.
+
+판을 겹쳐 돌린 사실: 수리 묶음 1 의 첫 판(약 2시간)이 도는 동안 다른 분리 워크트리에서 리포트 · `self-test` · 백테스트 계산 판을 같이 돌렸다(워크트리마다 한 판 — 사본을 나눠 쓰지 않음). 대조군은 판마다 따로 앞뒤로 돌았다.
+
+### 79.3 판 뒤에 코드가 바뀐 변이의 처리
+
+변이는 잰 HEAD 에서만 증거다. 그래서 `7035bc2e1` 에서 두 가지를 다시 쟀다.
+
+- 앵커: 다섯 목록의 변이 197개 모두 「옛 글자」 가 `7035bc2e1` 의 대상 파일에 정확히 1회 있다(스크립트로 셈 — 0회 · 2회 0건).
+- 대상 파일이 판 뒤에 바뀐 변이만 골라 다시 돌렸다(`git diff --name-only <잰 HEAD>..7035bc2e1`): 수리 묶음 1 은 `official.go` 의 8개, `self-test` 는 `cli.go` 의 2개, 백테스트 계산은 36개 전부, 받기는 85개 전부, 리포트는 0개(리포트 파일 셋이 `b5ba83d77` 뒤 안 바뀜). 감사의견 9개(G01 ~ G09)는 `opendart_audit.go` 의 마지막 변경(`a54d7ec17`) 뒤인 `1a8c08ce5` 에서 쟀다.
+- 다시 돌리지 않은 것: 수리 묶음 1 의 나머지 30개(대상 파일 열하나가 잰 HEAD 뒤 안 바뀜 — 잰 HEAD 는 `6a80c96af` 28 · `1a8c08ce5` 1(B08) · `ae3da91a1` 1(B07))와 리포트 14개. 대상 파일은 같지만 **시험 파일은 그 뒤 늘었다**(지운 시험은 없음 — 기대값을 바꾼 기존 시험은 `analysis/measurements/review4-expectation-changes.txt`). 이 44개가 지금 HEAD 에서도 잡히는지는 재지 않았다.
+
+### 79.4 Manager 독립 검증(tasks 4.3 — §77.2 에서 `self-test` 만 남았던 것)
+
+- 시험 재실행(커밋 `7035bc2e1` 직전의 작업 트리 — 생산 · 시험 파일은 그 커밋과 같음, 2026-12-21 04:00 KST 무렵): 도구 패키지 최상위 986 통과 · 실패 0(rc 0 · stderr 0바이트). `go vet` rc 0 · `gofmt -l` 빈 출력 · `internal/accountbudgetruntime` 시험 rc 0 · `openspec validate --strict` rc 0.
+- `self-test` 실제 실행(`7035bc2e1`, 스크래치에 빌드한 실행 파일 · `HOME` 빈 값 · `TMPDIR` 은 빈 스크래치 폴더 · 메모리 상한 6G): rc 0 · stderr 0바이트 · 끝난 뒤 `TMPDIR` 에 남은 것 0. 출력 원문:
+  ```
+  self-test: KR 20거래일 · 40단계
+  self-test: US 20거래일 · 40단계
+  self-test: verify 80단계 바이트 동일
+  self-test: 체결 수 KR A 2 · B 3 · B-noavg 2 / US A 2
+  self-test: report 181줄(as-of 2026-03-23)
+  self-test: PASS(외부 호출 0 · 상태 루트 미사용 · 임시 폴더 지움)
+  ```
+  입력은 기록 응답이 아니라 공급자 자리의 합성 입력이다(D10 146) — 공급자 파서 · 실제 응답 모양은 이 실행이 재지 않는다.
+- 의존성 폐포(`go list -deps ./tools/a233-lane-paper-compare`): 이 저장소 패키지는 §77.2 와 같은 열넷 + 도구 자신. 금지 목록(`internal/execgw` · `internal/journal` · `internal/flatten` · `internal/manualbuy`)은 0.
+
+### 79.5 남은 것 · 재지 않은 것
+
+- **C7(KR 접수일 `rcept_dt` 기준)은 구현하지 않았다.** 도구가 읽는 응답에 `rcept_dt` 가 없다(D10 144 (카)). 선택지 둘을 사람에게 묻는다: ① 새 호출 없이 임시 보수 규칙 「접수번호 날짜 < 판정일」 ② 회사별 공시 목록 호출로 `rcept_dt` 를 읽음(5.2 뒤). 그래서 4.1 · 4.4 는 닫지 않는다.
+- 받기: 실제 서버의 한도 헤더 · 429 · 403 응답 · 쓰는 도중 죽는 경우 · 진짜 HTTP 시간 제한 아래의 쉼은 재지 않았다(D10 148). `fetchRun.page` 의 가드 뒤 절반(상태가 2xx 밖인데 오류 없음)은 닿지 않는 방어 갈래로 두고 따로 재지 않았다.
+- 5.1 의 남은 것: 배당 출처 확정 · 배당 달력 조회(5.2 실측 뒤). runbook 의 `[확인 필요]` 값(호출 상한 · 경로 · 키 폴더).
+- 저장소 전체 시험 · `make gate` 는 이 구간에 돌리지 않았다(요청 없음 — 마지막 전체 시험은 §75 의 `0b98b0e78`). gate 는 change 를 닫을 때 돌린다(사람 결정 D10 144 결정 3).
+- 실 API 호출: 0. `backtest-fetch` 의 실제 실행은 7.2 승인 뒤, 첫 실호출은 5.2 승인 뒤다.

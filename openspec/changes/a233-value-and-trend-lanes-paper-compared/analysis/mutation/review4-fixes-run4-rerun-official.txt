@@ -1,0 +1,13 @@
+시작 2026-12-21 04:21:41 KST HEAD 7035bc2e1bb61ecd0662718fd0935ff18b0fead3 DISK 여유 332.2 GB 변이 8
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+K01 | tool | 실패한 발급을 시도 수에 세지 않음 | CAUGHT | 실패 2: TestReview4TokenExchangeFailureReason, TestReview4TokenExchangeFailureStopsRun
+K02 | tool | 발급 실패에 걸쇠를 걸지 않음 | CAUGHT | 실패 2: TestReview4TokenExchangeFailureReason, TestReview4TokenExchangeFailureStopsRun
+K06 | tool | 사유를 official_token_failed 로 바꾸지 않음(첫 판에서는 need 없는 측정 — 살아남아 사유 글자 시험을 더함) | CAUGHT | 실패 1: TestReview4TokenExchangeFailureReason
+R01 | tool | 3xx 를 일시 실패로 보지 않음(옛 규칙으로) | CAUGHT | 실패 3: TestReview4RedirectIsTransient, TestReview4RedirectStopsTheWindowAsTransient, TestReview4TokenExchangeFailureReason
+R02 | tool | 300 을 뺌(아래 경계) | CAUGHT | 실패 3: TestReview4RedirectIsTransient, TestReview4RedirectStopsTheWindowAsTransient, TestReview4TokenExchangeFailureReason
+R03 | tool | 4xx 까지 일시 실패로 넓힘(위 경계) | CAUGHT | 실패 7: TestR1jWindowEndQuestion, TestR1jWindowMarketsAreSeparate, TestReview4RedirectIsTransient, TestSupplierFillsUndecidableBranches, TestSupplierFutureDays, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseGuardsEachExcludeTheirOwnRow
+D01 | tool | 빈 날짜 검사를 지움 | CAUGHT | 실패 1: TestReview4CalendarEmptyTodayIsUndecidable
+D02 | tool | 빈 날짜를 휴장으로 답함 | CAUGHT | 실패 1: TestReview4CalendarEmptyTodayIsUndecidable
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 04:44:02 KST DISK 여유 333.5 GB 집계 {"CAUGHT": 8} git status: ''
+exit=0

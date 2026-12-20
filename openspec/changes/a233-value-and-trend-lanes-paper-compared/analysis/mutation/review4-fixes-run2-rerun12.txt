@@ -1,0 +1,18 @@
+시작 2026-12-21 02:49:48 KST HEAD 1a8c08ce5395b2254baffc5d1e1b31b4a0b35d8c DISK 여유 332.2 GB 변이 12
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+G01 | tool | 허용 꼴 검사를 지움(옛 규칙으로) | CAUGHT | 실패 12: TestDartAuditParagraphForms, TestDartAuditPassNotExactForms, TestDartAuditS6CleanDenialWindow, TestReview4EveryCleanTermIsChecked, TestReview4LineBreakThenLetterIsUnconfirmed, TestReview4NegatedCleanIsUnconfirmed, TestReview4UnknownSentenceShowsMisshapedTerm, TestW3ca4D1089TermForms
+G02 | tool | 「의견」 을 건너뛰지 않음(실제 표기 「적정의견」 이 확인 불가) | CAUGHT | 실패 76: TestAssembleLaneBFormatErrorIsolated, TestAssembleLaneBKR, TestAssembleLaneBLimitDefersCandidatesNotHeld, TestAssembleLaneBLimits, TestAssembleLaneBLogicStopFromDocuments, TestDartAuditD1076HumanFour, TestDartAuditD1076WindowStops, TestDartAuditD1076Windows
+G03 | tool | 허용 낱말 「강조사항」 삭제 | CAUGHT | 실패 5: TestDartAuditD1080Human5EmphasisNoneStaysPass, TestReportGoldenAndDeterministic, TestReview4AllowedCleanShapesPass, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+G04 | tool | 첫 「적정」 만 봄 | CAUGHT | 실패 2: TestDartAuditS6CleanDenialWindow, TestReview4EveryCleanTermIsChecked
+G05 | tool | 줄바꿈을 다시 경계로 봄(「적정의견\n이 아닙니다」 통과 — 첫 판 뒤 뒤집은 변이) | CAUGHT | 실패 2: TestDartAuditParagraphForms, TestReview4LineBreakThenLetterIsUnconfirmed
+G06 | tool | 글 끝을 허용 꼴로 보지 않음 | CAUGHT | 실패 54: TestAssembleLaneBFormatErrorIsolated, TestAssembleLaneBKR, TestAssembleLaneBLimitDefersCandidatesNotHeld, TestAssembleLaneBLimits, TestAssembleLaneBLogicStopFromDocuments, TestDartAuditD1076HumanFour, TestDartAuditD1076Windows, TestDartAuditD1080Human3RealSamplesUnchanged
+G07 | tool | 숫자를 구분 기호로 봄(「적정의견1」 통과) | CAUGHT | 실패 2: TestReview4LineBreakThenLetterIsUnconfirmed, TestReview4NegatedCleanIsUnconfirmed
+G08 | tool | 「의견」 이 줄바꿈에 걸쳐도 같은 용어로 봄(첫 판에서 생존 — 시험을 더한 뒤 need 를 채움) | CAUGHT | 실패 1: TestReview4LineBreakThenLetterIsUnconfirmed
+G09 | tool | 허용 낱말 「의견」 을 줄임 — 거울 값도 같이 바뀜(측정) | 측정 — 잡힘 | 실패 79: TestAssembleLaneBFormatErrorIsolated, TestAssembleLaneBKR, TestAssembleLaneBLimitDefersCandidatesNotHeld, TestAssembleLaneBLimits, TestAssembleLaneBLogicStopFromDocuments, TestDartAuditD1076HumanFour, TestDartAuditD1076WindowStops, TestDartAuditD1076Windows
+K06 | tool | 사유를 official_token_failed 로 바꾸지 않음(첫 판에서는 need 없는 측정 — 살아남아 사유 글자 시험을 더함) | CAUGHT | 실패 1: TestReview4TokenExchangeFailureReason
+DISK 여유 332.2 GB
+B07 | tool | 물타기 차단 뒤 레그 판정으로 내려감(레그 차단 사건이 한 줄 더 남음) | SURVIVED | rc 0
+B08 | tool | B-noavg 에도 물타기 차단 사건을 적음 | CAUGHT | 실패 1: TestReview4UnjudgedRegimeBlocksLaneBAdds
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 03:20:09 KST DISK 여유 332.2 GB 집계 {"CAUGHT": 10, "측정 — 잡힘": 1, "SURVIVED": 1} git status: ''
+exit=0

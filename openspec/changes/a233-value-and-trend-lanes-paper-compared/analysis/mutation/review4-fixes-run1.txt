@@ -1,0 +1,56 @@
+시작 2026-12-21 00:42:51 KST HEAD 6a80c96af6079434c171c61ef0c4c45ac0ac190e DISK 여유 328.8 GB 변이 47
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+G01 | tool | 허용 꼴 검사를 지움(옛 규칙으로) | CAUGHT | 실패 11: TestDartAuditParagraphForms, TestDartAuditPassNotExactForms, TestDartAuditS6CleanDenialWindow, TestReview4EveryCleanTermIsChecked, TestReview4NegatedCleanIsUnconfirmed, TestReview4UnknownSentenceShowsMisshapedTerm, TestW3ca4D1089TermForms, TestW3ca5CleanSideUnchanged
+G02 | tool | 「의견」 을 건너뛰지 않음(실제 표기 「적정의견」 이 확인 불가) | CAUGHT | 실패 76: TestAssembleLaneBFormatErrorIsolated, TestAssembleLaneBKR, TestAssembleLaneBLimitDefersCandidatesNotHeld, TestAssembleLaneBLimits, TestAssembleLaneBLogicStopFromDocuments, TestDartAuditD1076HumanFour, TestDartAuditD1076WindowStops, TestDartAuditD1076Windows
+G03 | tool | 허용 낱말 「강조사항」 삭제 | CAUGHT | 실패 5: TestDartAuditD1080Human5EmphasisNoneStaysPass, TestReportGoldenAndDeterministic, TestReview4AllowedCleanShapesPass, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+G04 | tool | 첫 「적정」 만 봄 | CAUGHT | 실패 2: TestDartAuditS6CleanDenialWindow, TestReview4EveryCleanTermIsChecked
+G05 | tool | 줄바꿈을 경계로 보지 않음 | CAUGHT | 실패 2: TestDartAuditParagraphForms, TestReview4AllowedCleanShapesPass
+G06 | tool | 글 끝을 허용 꼴로 보지 않음 | CAUGHT | 실패 54: TestAssembleLaneBFormatErrorIsolated, TestAssembleLaneBKR, TestAssembleLaneBLimitDefersCandidatesNotHeld, TestAssembleLaneBLimits, TestAssembleLaneBLogicStopFromDocuments, TestDartAuditD1076HumanFour, TestDartAuditD1076Windows, TestDartAuditD1080Human3RealSamplesUnchanged
+G07 | tool | 숫자를 구분 기호로 봄(「적정의견1」 통과) | CAUGHT | 실패 1: TestReview4NegatedCleanIsUnconfirmed
+G08 | tool | 「의견」 이 줄바꿈에 걸쳐도 같은 용어로 봄(측정) | SURVIVED | rc 0
+G09 | tool | 허용 낱말 「의견」 을 줄임 — 거울 값도 같이 바뀜(측정) | 측정 — 잡힘 | 실패 79: TestAssembleLaneBFormatErrorIsolated, TestAssembleLaneBKR, TestAssembleLaneBLimitDefersCandidatesNotHeld, TestAssembleLaneBLimits, TestAssembleLaneBLogicStopFromDocuments, TestDartAuditD1076HumanFour, TestDartAuditD1076WindowStops, TestDartAuditD1076Windows
+E01 | tool | 표지를 적지 않음 | CAUGHT | 실패 3: TestReview4DroppedLatestStopsUSLogicStop, TestReview4DroppedLatestStopsUSScore, TestReview4EdgarLatestDroppedFlag
+DISK 여유 328.4 GB
+E02 | tool | 같은 날 접수를 세지 않음(≥ → >) | CAUGHT | 실패 1: TestReview4EdgarLatestDroppedFlag
+E03 | tool | 버림 사유 「fy · fp null」 을 세지 않음 | CAUGHT | 실패 2: TestReview4DroppedLatestStopsUSScore, TestReview4EdgarLatestDroppedFlag
+E04 | tool | 버림 사유 「짝 불일치」 를 세지 않음 | CAUGHT | 실패 1: TestReview4EdgarLatestDroppedFlag
+E05 | tool | 버림 사유 「중복 주장」 을 세지 않음 | CAUGHT | 실패 2: TestReview4DroppedLatestStopsUSLogicStop, TestReview4EdgarLatestDroppedFlag
+E06 | tool | 레인 A 점수가 표지를 읽지 않음 | CAUGHT | 실패 1: TestReview4DroppedLatestStopsUSScore
+E07 | tool | 논리 손절이 표지를 읽지 않음 | CAUGHT | 실패 1: TestReview4DroppedLatestStopsUSLogicStop
+E08 | tool | 판정일 뒤 접수도 버린 것으로 셈 | CAUGHT | 실패 2: TestAssembleLaneAUSCompanyFactsAsOfViaSession, TestReview4EdgarLatestDroppedFlag
+E09 | tool | 버린 접수 가운데 가장 이른 것을 고름(측정) | 측정 — 잡힘 | 실패 1: TestReview4EdgarLatestDroppedFlag
+K01 | tool | 실패한 발급을 시도 수에 세지 않음 | CAUGHT | 실패 1: TestReview4TokenExchangeFailureStopsRun
+K02 | tool | 발급 실패에 걸쇠를 걸지 않음 | CAUGHT | 실패 1: TestReview4TokenExchangeFailureStopsRun
+DISK 여유 332.6 GB
+K03 | tool | 기록 전송이 표지를 세우지 않음 | CAUGHT | 실패 1: TestReview4TokenExchangeFailureStopsRun
+K04 | tool | run 이 표지를 어댑터에 잇지 않음 | CAUGHT | 실패 1: TestReview4TokenExchangeFailureStopsRun
+K05 | tool | GET 뒤에도 표지가 참(성공한 발급 뒤 GET 실패를 발급 실패로 셈 — 측정) | 측정 — 잡힘 | 실패 8: TestR1jWindowEndQuestion, TestR1jWindowFillInStagesKeepStoredX, TestR1jWindowMarketsAreSeparate, TestR1jWindowStopsAndResumes, TestReview4RedirectIsTransient, TestReview4RedirectStopsTheWindowAsTransient, TestRunRefusesStageOnTransientFailure, TestUnconfirmedUniverseIsRecordedNotReused
+K06 | tool | 사유를 official_token_failed 로 바꾸지 않음(측정) | SURVIVED | rc 0
+R01 | tool | 3xx 를 일시 실패로 보지 않음(옛 규칙으로) | CAUGHT | 실패 2: TestReview4RedirectIsTransient, TestReview4RedirectStopsTheWindowAsTransient
+R02 | tool | 300 을 뺌(아래 경계) | CAUGHT | 실패 2: TestReview4RedirectIsTransient, TestReview4RedirectStopsTheWindowAsTransient
+R03 | tool | 4xx 까지 일시 실패로 넓힘(위 경계) | CAUGHT | 실패 7: TestR1jWindowEndQuestion, TestR1jWindowMarketsAreSeparate, TestReview4RedirectIsTransient, TestSupplierFillsUndecidableBranches, TestSupplierFutureDays, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseGuardsEachExcludeTheirOwnRow
+R04 | tool | 창 확인이 옛 목록만 봄 | CAUGHT | 실패 1: TestReview4RedirectStopsTheWindowAsTransient
+L01 | tool | 빈 목록 검사를 지움 | CAUGHT | 실패 1: TestReview4EmptyListingIsUnconfirmed
+L02 | tool | 첫 목록이 비었을 때만 멈춤 | CAUGHT | 실패 1: TestReview4EmptyListingIsUnconfirmed
+DISK 여유 332.2 GB
+D01 | tool | 빈 날짜 검사를 지움 | CAUGHT | 실패 1: TestReview4CalendarEmptyTodayIsUndecidable
+D02 | tool | 빈 날짜를 휴장으로 답함 | CAUGHT | 실패 1: TestReview4CalendarEmptyTodayIsUndecidable
+B01 | tool | 레인 B 레그 차단을 지움 | CAUGHT | 실패 2: TestReview4UnjudgedRegimeBlocksLaneBAdds, TestUnjudgedRegimeBlocksNewOnly
+B02 | tool | 레인 B 물타기 차단을 지움 | CAUGHT | 실패 1: TestReview4UnjudgedRegimeBlocksLaneBAdds
+B03 | tool | 레인 A 역배열 차수 차단을 지움 | CAUGHT | 실패 1: TestReview4UnjudgedRegimeBlocksLaneAInverseTranche
+B04 | tool | 레그 차단 조건을 뒤집음(판정된 날을 막음) | CAUGHT | 실패 8: TestLaneBHeldPriceFailOrdersUnchanged, TestLaneBLegs, TestR1c2LegThreeBudget, TestReview4UnjudgedRegimeBlocksLaneBAdds, TestUnjudgedRegimeBlocksNewOnly, TestV3AveragingTrigger, TestV5LegOrderLeavesBaseAlone, TestV5bATRMissingSkipsLegs
+B05 | tool | 레인 B 가 판정 불가 날 매도 판정까지 건너뜀 | CAUGHT | 실패 5: TestAveragingATRUnavailable, TestReview4UnjudgedRegimeBlocksLaneBAdds, TestReview4UnjudgedRegimeKeepsSells, TestUnjudgedRegimeBlocksNewOnly, TestV5bATRMissingSkipsLegs
+B06 | tool | 레인 A 가 판정 불가 날 매도 판정까지 건너뜀 | CAUGHT | 실패 2: TestReview4UnjudgedRegimeBlocksLaneAInverseTranche, TestReview4UnjudgedRegimeKeepsSells
+B07 | tool | 물타기 차단 뒤 레그 판정으로 내려감(측정) | SURVIVED | rc 0
+B08 | tool | B-noavg 에도 물타기 차단 사건을 적음 | SURVIVED | rc 0
+DISK 여유 332.2 GB
+B09 | tool | 사유 글자를 바꿈(측정 — 글자 리터럴로 단언하는 시험이 잡아야 함) | 측정 — 잡힘 | 실패 2: TestR1iIndexDefectBlocksBuys, TestUnjudgedRegimeBlocksNewOnly
+V01 | tool | 판 글자를 앞 판으로 되돌림(측정) | 측정 — 잡힘 | 실패 6: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileKeysMatch1209, TestRulesFileMatchesCode, TestRulesPastEditionFilesKept, TestRulesStampMatchesMirrorFile
+C01 | census | 허용 목록 밖 요청 거절 삭제 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+C02 | census | 허용 주소 밖 요청 거절 삭제 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+C03 | census | 어느 경로든 POST 허용 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+C04 | census | 더한 한 줄을 지움(옛 모양 — census 는 새 모양만 받아야 함) | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+N01 | census-pass | 주석만 바꿈 — census 통과가 기대 | PASS(기대) | 
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 02:48:04 KST DISK 여유 332.2 GB 집계 {"CAUGHT": 37, "SURVIVED": 4, "측정 — 잡힘": 5, "PASS(기대)": 1} git status: ''
+exit=0

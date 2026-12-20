@@ -1,0 +1,20 @@
+시작 2026-12-21 04:01:28 KST HEAD 7035bc2e1bb61ecd0662718fd0935ff18b0fead3 DISK 여유 332.2 GB 변이 14
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+F07 | tool | 토큰 실패 걸쇠 삭제(문 쪽) | CAUGHT | 실패 1: TestFetchGateTokenFailureStops
+F45a | tool | 확인 불가 후보군을 계획 검사에만 맡김 | CAUGHT | 실패 1: TestFetchPlanFromUniverse
+F45b | tool | 짠 계획을 검사하지 않고 씀 | CAUGHT | 실패 1: TestFetchPlanFromUniverse
+F46 | tool | 지수 쪽이 어긋나도 종목을 받음 | CAUGHT | 실패 1: TestFetchIndexConflictStops
+F47 | tool | 기준일 앞 봉이 없는 종목을 실음 | CAUGHT | 실패 1: TestFetchNoBarsBeforeAsOf
+F48 | tool | 앞 실행의 실패 사유를 씀 | CAUGHT | 실패 1: TestFetchMissingReasonIsThisRuns
+F49 | tool | 지수 미완인데 옛 입력을 남김 | CAUGHT | 실패 1: TestFetchDropsInputsWithoutIndex
+F52 | tool | KST 자정을 넘겨도 호출 수를 0 으로 안 돌림 | CAUGHT | 실패 1: TestFetchGateCountsPerDay
+F53 | tool | 403 · 5xx 응답의 헤더로도 모드를 정함 | CAUGHT | 실패 1: TestFetchModeIgnoresErrorResponses
+F55b | tool | 마지막에 끊긴 실행을 안 셈 | CAUGHT | 실패 1: TestFetchSummary
+DISK 여유 332.2 GB
+F57 | tool | 요약이 미상 뒤에 앎으로 되돌아감 | CAUGHT | 실패 1: TestFetchSummary
+F60 | tool | 커서가 앞으로 가지 않아도 받음 | CAUGHT | 실패 1: TestFetchCursorMustAdvance
+F61 | tool | 같은 쪽을 다시 받았을 때 옛 줄을 씀 | CAUGHT | 실패 1: TestFetchRefetchedPageUsesLatestLine
+F62 | tool | 본문을 못 본 성공을 받음 | CAUGHT | 실패 1: TestFetchPageNeedsObservedBody
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 04:04:37 KST DISK 여유 332.2 GB 집계 {"CAUGHT": 14} git status: ''
+exit=0

@@ -1,0 +1,20 @@
+시작 2026-12-21 01:03:14 KST HEAD b5ba83d77570b0b902932f828c96eea0ef327301 DISK 여유 328.0 GB 변이 14
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+P01 | tool | 쏠림 줄이 판정 불가 날을 다시 방어로 셈 | CAUGHT | 실패 1: TestReview4RegimeLinesKeepUnjudgedApart
+P02 | tool | 성과 표가 판정 불가 날을 다시 방어 행에 넣음 | CAUGHT | 실패 1: TestReview4RegimeLinesKeepUnjudgedApart
+P03 | tool | US 의 B · B-noavg 칸을 다시 금액으로 | CAUGHT | 실패 2: TestReportGoldenAndDeterministic, TestReview4RegimePerformanceUSLaneBCells
+P04 | tool | KR 의 B · B-noavg 칸까지 해당 없음으로 | CAUGHT | 실패 3: TestReportGoldenAndDeterministic, TestReview4RegimePerformanceUSLaneBCells, TestV5dOldLedgerReportUnchanged
+P05 | tool | 갱신 못 함을 세지 않음 | CAUGHT | 실패 1: TestReview4DisclosureGapsCountOtherRecords
+P06 | tool | 모든 결측 사유를 형식 오류로 셈 | CAUGHT | 실패 1: TestReview4DisclosureGapsCountOtherRecords
+P07 | tool | 원문 없음을 세지 않음 | CAUGHT | 실패 1: TestReview4DisclosureGapsCountOtherRecords
+P08 | tool | 다른 결측 사유를 다시 「사유 기록 없음」 으로 | CAUGHT | 실패 3: TestReview4AuditUnreadNamesTheRecordedReason, TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode
+P09 | tool | audit_ 코드가 있는 기록에도 「감사 코드 없음」 을 덧붙임 | INVALID | 빌드 실패: tools/a233-lane-paper-compare/report_w3cc.go:105:6: declared and not used: coded
+P10 | tool | 하향 전 상한을 다시 국면 이름의 상한으로 | CAUGHT | 실패 1: TestReview4GapLineUsesTheAccountCap
+DISK 여유 332.6 GB
+P11 | tool | audit_ 코드 없는 기록을 못 읽음 수에서 뺌(경고를 좁힘) | CAUGHT | 실패 3: TestReview4AuditUnreadNamesTheRecordedReason, TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode
+P12 | tool | 쏠림 줄이 판정 불가 날을 두 칸에 다 셈 | CAUGHT | 실패 1: TestReview4RegimeLinesKeepUnjudgedApart
+P13 | tool | 레인 B 결측 줄의 US 를 해당 없음 대신 셈 | CAUGHT | 실패 3: TestReportGoldenAndDeterministic, TestReview4DisclosureGapsCountOtherRecords, TestV5dOldLedgerReportUnchanged
+P14 | tool | 레인 B 기록이 없는 단계를 「기록 있음 · 0건」 으로 읽음 | CAUGHT | 실패 2: TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 01:59:59 KST DISK 여유 332.2 GB 집계 {"CAUGHT": 13, "INVALID": 1} git status: ''
+exit=0

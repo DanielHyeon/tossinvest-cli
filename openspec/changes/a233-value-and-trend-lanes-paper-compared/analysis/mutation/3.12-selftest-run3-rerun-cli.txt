@@ -1,0 +1,7 @@
+시작 2026-12-21 04:05:50 KST HEAD 7035bc2e1bb61ecd0662718fd0935ff18b0fead3 DISK 여유 332.2 GB 변이 2
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+S09 | tool | self-test 가 기본 상태 루트(홈)를 먼저 풂 | CAUGHT | 실패 1: TestSelfTestCommandRunsBothMarkets
+S10 | tool | self-test 가 --state · --as-of 를 받음 | CAUGHT | 실패 1: TestSelfTestTakesNoArguments
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 04:17:32 KST DISK 여유 332.2 GB 집계 {"CAUGHT": 2} git status: ''
+exit=0
