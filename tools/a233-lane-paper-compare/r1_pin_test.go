@@ -267,6 +267,14 @@ var r1MirrorRefs = map[string][]string{
 
 	// 로트 D ③(외부 리뷰 2번 · 사람 회신 2026-12-15 「가」): 눌림 · 회복이 같은 날 겹치면 회복 — 값이 EntryRecovery.
 	"laneA.entry.pullback_and_recovery_same_day": {"EntryRecovery"},
+
+	// r1l(D10 142 — 사람 회신 2026-12-20 「넣음」): 지수 봉 구멍 문턱 셋 · 상한 사다리 · 창 확인 시간 상한(키 ↔ 선언은 analysis/measurements/r1l-key-map.txt).
+	"rule.regime.index_bar_gaps.normal_max":       {"indexGapNormalMax"},
+	"rule.regime.index_bar_gaps.downgrade_max":    {"indexGapDowngradeMax"},
+	"rule.regime.index_bar_gaps.recent_limit":     {"indexRecentGapLimit"},
+	"rule.regime.index_bar_gaps.cap_ladder":       {"gapCapLadder", "rulesNumList"},
+	"rule.regime.window_check.time_limit_seconds": {"windowTimeLimit"},
+	"rule.regime.window_check.kind":               {"ReasonIndexWindowUnverified"},
 }
 
 // r1Bind 는 지역 이름(클로저 매개변수 · now)이 가리키는 식과 그 식을 읽을 범위임.

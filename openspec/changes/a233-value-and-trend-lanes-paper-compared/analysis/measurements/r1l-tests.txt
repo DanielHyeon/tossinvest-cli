@@ -1,0 +1,25 @@
+# a233 r1l 도구 시험 전건 · vet · gofmt — 잰 트리: 작업 트리 = ⓑ 커밋 59ccebef3 의 도구 폴더(시험을 돌린 뒤 같은 바이트로 커밋 — 사이 편집 0)
+# 잰 시각: 2026-12-20 15:37:36 ~ 15:39:11 KST
+# 명령(도구 폴더에서): timeout 2400 systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -json . > test.json 2> test.err
+#   GOFLAGS: `go env GOFLAGS` = 빈 값 · 환경변수 GOFLAGS 없음 → -trimpath 없음.
+# 셈: test.json 의 Action pass/fail/skip 을 Test 이름에 「/」 가 있으면 하위로 셈(스크립트).
+
+rc 0 · 패키지 pass(Elapsed 93.939 s) · stderr 0 바이트
+최상위 PASS 907 · FAIL 0 · SKIP 0
+하위   PASS 735 · FAIL 0 · SKIP 0
+새 시험: TestR1lMirrorGapNumbers PASS · TestR1lWindowTimeLimitWholeSeconds PASS
+TestR1PinMirrorKeysReadNamedDeclarations 로그: 「잎: 선언을 읽는 172 · 손 값 99 · 합 271 · 거울 파일 271」(r1k 때 265 → 새 잎 6)
+비교: r1k2 끝 · 병합 트리 905 / 0(하위 735 / 0) → 이 로트 907(새 시험 함수 2), 하위 735 그대로.
+
+$ rtk proxy go vet .
+(출력 없음) vet rc 0
+$ rtk proxy gofmt -l .
+(출력 없음) gofmt rc 0
+
+# 골든 다시 만들기 판(절차 ④, 15:36 경): A233_WRITE_REPORT_GOLDEN=1 A233_WRITE_V5D_OLD_GOLDEN=1 … go test -count=1 -run 'TestReportGoldenAndDeterministic$|TestV5d' -v .
+#   --- PASS: TestReportGoldenAndDeterministic · TestV5dOldLedgerReportUnchanged · TestV5dReportCountsATRZeroWithMissing · TestV5dVerifyRecomputeDiffersOnlyInRecord · ok
+# RED 원문은 r1l-red.txt.
+
+# 회귀 시험 선정 근거(통합 리팩토링 가이드 2 · 3 · 9절): 바뀐 생산 파일은 오프라인 비교 도구의 rules_dump.go 하나(거울 키 · 판 글자) — 주문 · 판정 · 기록 경로와
+#   다른 패키지에 닿지 않음(토큰 해시 r1l-token-hash.txt). 그래서 도구 패키지 시험 전건 · vet · gofmt · 토큰 해시 · 거울 파일 대조 · A/B · 변이를 돌림.
+# 실행하지 않음: 저장소 전체 시험(go test ./... — 사람 원문대로 병합 트리에서, 이 로트 금지) · make gate · make sdd-check · -race · 벤치마크(동시성 · 성능 바꾸는 줄 없음) · 실 API 호출.

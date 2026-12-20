@@ -1,0 +1,28 @@
+# a233 r1l 자기 리뷰 1회 — gstack `review` 스킬(1.113.1.0, single-pass-inline 기본 — specialist 0), diff 8792244f4..59ccebef3(+ 커밋 전 analysis 산출물). 2026-12-20 15:45 ~ 15:50 KST
+# 스킬 준비 명령 출력: REVIEW_MODE single-pass-inline · DIFF_LINES 2829(그중 거울 JSON 516줄) · TEST_DIFF_LINES 128 · 활성 점검표 12항
+#   gstack-gate-diff: listed 5 · inspected 1 · RH-3? 1건 = testdata/a233-lot1b-report-golden.txt 판 줄(2026-12-20 → 2026-12-20b) — 판 올림 절차 ④ 로 시험 명령이 다시 만든 것(r1l-diff.txt), 기대값 완화 아님.
+#   gstack-approval-classes: APPROVAL_SOURCE_UNAVAILABLE(base 가 커밋 sha 라 origin/<base> 로 못 풂 — 아무것도 안 잼). 이 저장소에 .gstack/approval-classes.json 이 있는지도 보지 않음.
+#   outside voice(Codex 적대 패스): CODEX_MODE ready 였으나 돌리지 않음 — 코드를 외부로 보내는 일이고 브리프는 자기 리뷰 1회만 지시(외부 리뷰 1회는 tasks 4.x · Manager 몫). 스킬 계약에 waive 로 적음(이 세션 miss 로 셈).
+# 결과: Pre-Landing Review: No issues found. (CRITICAL 0 · INFORMATIONAL 0) · Gate edits: none — gate-diff 의 유일한 hunk 가 절차상 골든 재생성.
+#   gstack-review-log: review clean(completed) · edge-case-audit clean(in-host).
+
+## 브리프가 짚은 세 항목 — 직접 읽고 점검(diff 를 줄 단위로 읽음)
+1. 정확성
+   - 키 여섯이 D10 142 (가) · (나) 의 이름 · 자리 그대로인지: rule.regime 의 stale_trading_days 뒤 index_bar_gaps(normal_max · downgrade_max · recent_limit · cap_ladder) → window_check(time_limit_seconds · kind). 맞음 — TestR1lMirrorGapNumbers 의 잎 순서 단언이 고정.
+   - 값: 2 · 9 · 3 · [0.9, 0.7, 0.5] · 60 — 생산 선언(regime_index_guard.go:27 ~ 29 · 45, window_check.go:23)과 같음. 사다리는 선언 순서 그대로 JSON 수.
+   - time_limit_seconds = int64(windowTimeLimit / time.Second): 초 미만이 잘리는 식임 → TestR1lWindowTimeLimitWholeSeconds 로 「초로 나누어떨어짐」 을 고정(잘리면 거울과 표류 시험이 둘 다 60 이라 통과하는 구멍을 닫음 — 변이 L30 으로 잼).
+   - rulesNumList: 글자를 검사 없이 json.Number 로 넣음 — 수가 아닌 글자면 json 인코더가 「invalid number literal」 로 실패해 rulesMirror 가 오류를 돌려줌(조용히 글자를 적지 않음 — fail-closed). 빈 목록이면 null 로 찍히고 새 시험이 잡음.
+   - kind 문장: D10 142 (나) 의 뜻(실행 시간 상한 · 매수 비율 · 판정 문턱 아님 · 넘으면 멈춤 · 미완료는 index_window_unverified)을 담음. window_check.go 머리 주석(「실행마다 한 번」 · 「시간 상한(60초, 주입 시계)」 · 「멈춤(실행 오류 아님)」)과 대조함.
+2. 가드 우회
+   - 수 리터럴 0 · 글자 속 숫자 0 · 금지 호출(ratio 등) · import 허용 목록: 덤프 소스에 새 리터럴 숫자 없음, ratio 를 부르지 않음(사다리는 json.Number 변환), 새 import 없음 — TestRulesDumpHasNoRuleLiterals 통과. 가드 시험 본문 · 허용 정규식은 고치지 않음.
+   - 기존 시험 함수 본문 편집 0. 고친 시험 쪽은 패키지 수준 표 셋뿐(r1MirrorRefs 여섯 줄 · rulesNewLeaves 여섯 잎 · rulesPastEditions 한 줄).
+   - 참조 집합: cap_ladder 는 {gapCapLadder, rulesNumList} — 새 표기 함수를 r1Formatters(rulesNum · rulesDec)에 더하지 않고 참조 집합에 남김(rulesClock · rulesDebtCap 선례). 그래서 표기 함수를 바꿔치는 편집도 표가 잡음.
+   - kind 는 사유 글자를 손으로 적지 않고 ReasonIndexWindowUnverified 를 읽음(참조 집합 {ReasonIndexWindowUnverified}) — 브리프 표의 「선언 없음」 과 다름(아래 「브리프와 다르게 한 것」).
+3. 문서 불일치
+   - docs/a233-rules-editions.md 15행 · r1l-key-map.txt · rules_dump.go 주석 · D10 142 의 키 이름 · 값 · 성격 구분이 서로 같음(눈으로 대조).
+   - docs 14행(12-20 판)의 「거울에 없는 것은 이 판에서도 넣지 않았다」 는 그 판의 사실이라 그대로 둠.
+   - rules_dump.go 머리 주석(가드 설명 · 판 올림 절차 ① ~ ⑤)은 바뀐 것이 없어 그대로 — 새 묶음 바로 위 두 줄 주석으로 까닭(D10 142 · 60초의 성격)만 적음.
+
+## 처분 — 지적 0 이라 고친 것 없음. 적어 둘 관찰 하나(결함 아님 — 고치지 않음)
+- rules_dump_test.go 의 rulesMirrorOnlyKeys(비시험 코드에 거울 전용 키 이름이 나오면 실패)에 새 키 이름(index_bar_gaps · window_check · time_limit_seconds · cap_ladder)을 더하지 않았다.
+  R1m 45행(rule.* 키)도 더하지 않은 선례와 같고, 파일을 읽는 경로는 경로 글자 · embed 검사가 따로 막는다. 넓히면 「거울 키를 읽는 비시험 코드 0」 울타리가 조금 넓어진다 — 브리프 범위 밖이라 Manager 판단으로 남김.

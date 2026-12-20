@@ -1,0 +1,14 @@
+# a233 r1l 생산 코드 토큰 해시 — 시작 8792244f4 ↔ ⓑ 커밋 59ccebef3(시험 · 거울 키 · 판 올림 커밋 — 생산 · 시험 · 골든 · 문서 마지막 커밋). 2026-12-20 15:39:35 KST
+# 명령: python3 -I $C/analysis/harness/token_hash/token_hash.py <워크트리> 8792244f4 HEAD   (HEAD = 59ccebef3 — 잰 순간)
+# 도구 sha256: 4163a0659ea4ee76f66514377fc2a81769466fe4e8bfc5b3bd38780b8888ed91(r1j2 기록과 같은 도구)
+# 판정: 갈린 파일 둘 — rules_dump.go(키 여섯 · rulesNumList · 판 글자) · rules/rules-2026-12-20b.json(새 거울 파일, 비 .go 라 바이트 해시 — 옛 쪽에 없음 「-」).
+#   그 밖 생산 .go 59 파일은 파일별 토큰 해시가 같음(도구는 갈린 파일만 적음 — 적히지 않은 파일 = 같음). 토큰 수 118913 → 119030(+117, 전부 rules_dump.go).
+# 판 도장 배관 넷(state.go · run_cmd.go · verify_gate.go · rules_stamp.go)도 갈린 목록에 없음 → 파일별 토큰 해시 같음 → r1p2 · r1p3 · r1i · r1i6_mgr 변이는 다시 돌리지 않음(브리프 3.5 5번 · D10 141 (라) 선례).
+# 판정 · 주문 · 기록 경로(regime_index_guard.go · window_check.go 포함) 토큰 변화 0.
+
+8792244f46a900b2bed59cb766ebdcdb0e37a383 생산 .go 60 파일 · 토큰 118913 · 그 밖 비시험 파일 4 · 전체 해시 6b118d529c5c3a85978e5762f60c3ad76efb3f557fd62d8f3b260f6d92a459e5
+59ccebef3dd9d7636c7ce4553cc48b8cf55b0ffb 생산 .go 60 파일 · 토큰 119030 · 그 밖 비시험 파일 5 · 전체 해시 58cf5b8965bcc5d45e71062a0e2b57931c32a9f3b354c306a61db71b1dd4cc67
+갈림 rules/rules-2026-12-20b.json: - → 58b60f2a0219f93e
+갈림 rules_dump.go: ec7b2b1e297c5e8b → d1e3db7ec49c1a63
+판정: 다름 — 파일 2
+rc 1

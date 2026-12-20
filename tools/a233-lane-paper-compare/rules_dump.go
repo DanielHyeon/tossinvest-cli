@@ -28,7 +28,7 @@ import (
 // r1f_editions_test.go 의 rulesPastEditions 에 더함(지난 판 파일 바이트 고정, r1f). 표류 시험은 지금 판의 파일만 견줌.
 // 판정을 바꾸는 코드가 들어가면 거울 키가 안 바뀌어도 판 글자를 올림(D10 132 (아)) — run 의 검증 진입 조건이 갈린 단계에 찍힌 판이
 // 지금 판과 같으면 손상(state_mismatch · state_unreadable), 다르면 다른 판(state_other_edition)으로 가르기 때문임(verify_gate.go otherEditionTail).
-const rulesMirrorEdition = "2026-12-20"
+const rulesMirrorEdition = "2026-12-20b"
 
 // rulesUnity 는 단위원 1 임 — laneB.entry_discount = 1 − legDiscount(Go 는 할인 뒤 배율 0.98 로 저장) 한 곳에만 씀. 규칙 값이 아니라 산술 항등원이라 리터럴 예외 목록의 유일한 항목.
 var rulesUnity = new(big.Rat).SetInt64(1)
@@ -94,6 +94,15 @@ func rulesDec(r *big.Rat) string {
 // rulesClock 은 시장의 진입 시각 이름표를 현지 「시:분」 으로 찍음(markets 표의 entry — 현지 자정부터의 분).
 func rulesClock(m Market) string {
 	return time.Time{}.Add(time.Duration(markets[m].entry) * time.Minute).Format("15:04")
+}
+
+// rulesNumList 는 소수 글자 목록(예: 상한 사다리 gapCapLadder)을 순서 그대로 JSON 수 목록으로 찍음 — regime.table 의 max_exposure 와 같은 표기(json.Number).
+func rulesNumList(ss []string) []json.Number {
+	var out []json.Number
+	for _, s := range ss {
+		out = append(out, json.Number(s))
+	}
+	return out
 }
 
 // rulesJSONTag 는 구조체 필드의 json 태그 이름임(원장에 실제로 저장되는 필드 이름을 코드에서 읽음).
@@ -344,6 +353,20 @@ func rulesTree() rulesObj {
 				{"ma20_days", ma20Days},
 				{"ma200_days", ma200Days},
 				{"stale_trading_days", regimeStaleTradingDays},
+				// 12-15 판 뒤 생긴 이름 있는 숫자 다섯(사람 결정 D10 142 「넣음」) — 지수 봉 구멍 수 문턱 · 하향 상한 사다리.
+				// 이름에 bar 를 넣어 laneA.entry.index_gap_*(진입 가격 갭 문턱)와 섞이지 않게 함.
+				{"index_bar_gaps", rulesObj{
+					{"normal_max", indexGapNormalMax},
+					{"downgrade_max", indexGapDowngradeMax},
+					{"recent_limit", indexRecentGapLimit},
+					{"cap_ladder", rulesNumList(gapCapLadder)},
+				}},
+				// 60초는 매수 비율 · 판정 문턱이 아니라 실행 시간 상한임(사람 조건 ②) — 성격을 kind 글로 같이 적음.
+				{"window_check", rulesObj{
+					{"time_limit_seconds", int64(windowTimeLimit / time.Second)},
+					{"kind", "실행 시간 상한 — 매수 비율 · 판정 문턱이 아니라 시장마다 run 한 번의 창 확인(창 끝 물음 + 걷기)에 쓰는 시간 상한이고, 넘으면 그 실행은 더 부르지 않고 멈추며 창 확인 미완료는 " +
+						ReasonIndexWindowUnverified + " 로 남음"},
+				}},
 			}},
 			{"laneA", rulesObj{
 				{"pass_score", laneAPass},

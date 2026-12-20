@@ -18,6 +18,7 @@ var rulesPastEditions = map[string]string{
 	"2026-12-13": "391b1e9ac53721ac238d28da26523d0a220a91a146b721558f81dcb430ef2d1e",
 	"2026-12-14": "cc5e15be82ce1d6fe21fcf9af132b68e6fc4ddcb2e2fc65a347640f9ddefac1d",
 	"2026-12-15": "d42dbbc5b5724afb5a90394e4cee3a0a1b5dcb19f203037b681fa8410bcb2b52", // r1k(판 올림 2026-12-15 → 2026-12-20)에서 더함
+	"2026-12-20": "f280bc9d4fb2dc3e839e47df18219b421d3367f1a8818887f917777acc47e00d", // r1l(판 올림 2026-12-20 → 2026-12-20b)에서 더함
 }
 
 // TestRulesPastEditionFilesKept 는 ① 지금 판이 지난 판 표에 없음(판을 안 올렸거나 옛 판으로 되돌린 것을 잡음) ② 지난 판 파일마다
