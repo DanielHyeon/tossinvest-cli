@@ -327,7 +327,14 @@ type EdgarFacts struct {
 	Reports []DiscReport `json:"reports"`
 	DiscDPS
 	Notes []string `json:"notes,omitempty"` // 버린 접수번호와 이유
+	// LatestDropped 는 버린 접수(판정일까지 접수된 10-K · 10-Q 중 fy · fp null · 짝 불일치 · 같은 (회계연도, 종류) 중복 주장) 가운데 접수일이
+	// 채택한 최신 보고서(Reports 의 마지막)의 접수일 이상인 것의 접수번호임(여럿이면 접수일이 가장 늦은 것, 없으면 ""). 값이 있으면 Reports 의
+	// 마지막은 「가장 최근 공시」 가 아닐 수 있음 — 읽는 자리(레인 A 점수 · 논리 손절)가 결측 edgarMissLatestDropped 로 멈춤(리뷰 C2, 사람 결정 2026-12-21).
+	LatestDropped string `json:"latest_dropped,omitempty"`
 }
+
+// edgarMissLatestDropped 는 EdgarFacts.LatestDropped 가 있을 때 그 종목의 결측 사유임(0 · 옛 보고서로 채우지 않음).
+const edgarMissLatestDropped = "latest_report_dropped"
 
 // US 주당 배당 결측 사유(D10 44).
 const (
@@ -565,6 +572,13 @@ func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts,
 
 	var out EdgarFacts
 	byKey := map[string][]string{} // "fy kind" → 접수번호들
+	// dropped 는 버린 접수 중 접수일이 가장 늦은 것임(같은 날이면 먼저 본 것 — order · keys 가 정렬돼 있어 결정적). 판정일 뒤 접수는 버림이 아니라 아직 없는 것.
+	dropped := ""
+	drop := func(accn string) {
+		if dropped == "" || accns[accn].filed > accns[dropped].filed {
+			dropped = accn
+		}
+	}
 	for _, accn := range order {
 		a := accns[accn]
 		if a.filed > asOf {
@@ -572,11 +586,13 @@ func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts,
 		}
 		if a.fyNull || a.fp == nil {
 			out.Notes = append(out.Notes, accn+": fy or fp null")
+			drop(accn)
 			continue
 		}
 		k, ok := edgarKinds[*a.fp]
 		if !ok || k.form != a.form {
 			out.Notes = append(out.Notes, accn+": fp and form not a measured pair")
+			drop(accn)
 			continue
 		}
 		a.kind, a.quarters = k.kind, k.quarters
@@ -592,6 +608,9 @@ func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts,
 	for _, key := range keys {
 		if len(byKey[key]) > 1 {
 			out.Notes = append(out.Notes, key+": claimed by "+strings.Join(byKey[key], ", ")+" — dropped")
+			for _, accn := range byKey[key] {
+				drop(accn)
+			}
 			continue
 		}
 		accn := byKey[key][0]
@@ -626,6 +645,10 @@ func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts,
 		}
 		return kindOrder[x.Report.Kind] - kindOrder[y.Report.Kind]
 	})
+	// 채택한 최신 보고서보다 늦게(같은 날 포함 — 같은 날은 앞뒤를 가를 수 없음) 접수된 버린 접수가 있으면 표지. 채택분이 없으면 읽는 자리가 no_periodic_report 로 멈춤.
+	if n := len(out.Reports); n > 0 && dropped != "" && accns[dropped].filed >= accns[out.Reports[n-1].Report.FilingID].filed {
+		out.LatestDropped = dropped
+	}
 
 	var evidence []edgarRawFact // 단위 무관(USD · USD/shares 등) — 있는지만 셈
 	for _, c := range edgarDividendEvidence {

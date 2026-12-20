@@ -1,0 +1,15 @@
+--- FAIL: TestReview4UnjudgedRegimeBlocksLaneBAdds (0.02s)
+    review4_regime_unjudged_test.go:41: leg B: unjudged day orders [{"market":"","symbol":"","side":"buy","kind":"limit","limit":"1029","leg":2,"signal_date":""}] events null, want none and [{"market":"","kind":"leg_blocked","reason":"regime_unavailable"}]
+    review4_regime_unjudged_test.go:49: leg B: judged next orders [{"market":"","symbol":"","side":"buy","kind":"limit","limit":"1029","leg":2,"signal_date":""},{"market":"","symbol":"","side":"buy","kind":"limit","limit":"1029","leg":2,"signal_date":""}], want [{"market":"","symbol":"","side":"buy","kind":"limit","limit":"1029","leg":2,"signal_date":""}]
+    review4_regime_unjudged_test.go:41: leg B-noavg: unjudged day orders [{"market":"","symbol":"","side":"buy","kind":"limit","limit":"1029","leg":2,"signal_date":""}] events null, want none and [{"market":"","kind":"leg_blocked","reason":"regime_unavailable"}]
+    review4_regime_unjudged_test.go:49: leg B-noavg: judged next orders [{"market":"","symbol":"","side":"buy","kind":"limit","limit":"1029","leg":2,"signal_date":""},{"market":"","symbol":"","side":"buy","kind":"limit","limit":"1029","leg":2,"signal_date":""}], want [{"market":"","symbol":"","side":"buy","kind":"limit","limit":"1029","leg":2,"signal_date":""}]
+    review4_regime_unjudged_test.go:41: averaging B: unjudged day orders [{"market":"","symbol":"","side":"buy","kind":"limit","qty":"9","limit":"1029","averaging_tranche":1,"signal_date":""}] events null, want none and [{"market":"","kind":"averaging_blocked","reason":"regime_unavailable"}]
+    review4_regime_unjudged_test.go:49: averaging B: judged next orders [{"market":"","symbol":"","side":"buy","kind":"limit","qty":"9","limit":"1029","averaging_tranche":1,"signal_date":""},{"market":"","symbol":"","side":"buy","kind":"limit","qty":"9","limit":"1040","averaging_tranche":1,"signal_date":""}], want [{"market":"","symbol":"","side":"buy","kind":"limit","qty":"9","limit":"1040","averaging_tranche":1,"signal_date":""}]
+--- FAIL: TestReview4UnjudgedRegimeBlocksLaneAInverseTranche (0.01s)
+    review4_regime_unjudged_test.go:94: tranche 1 unjudged day: buys [{Market: Symbol:X Sector: Side: Kind: Budget: Qty: Limit: New:false Leg:0 AveragingTranche:0 Tranche:2 Inverse:false High52: ATR: Reason: ReduceNeed: Swallowed:<nil> SignalDate:}], want none
+    review4_regime_unjudged_test.go:100: tranche 1 unjudged day: leg_blocked [], want one X regime_unavailable
+    review4_regime_unjudged_test.go:94: tranche 2 unjudged day: buys [{Market: Symbol:X Sector: Side: Kind: Budget: Qty: Limit: New:false Leg:0 AveragingTranche:0 Tranche:3 Inverse:false High52: ATR: Reason: ReduceNeed: Swallowed:<nil> SignalDate:}], want none
+    review4_regime_unjudged_test.go:100: tranche 2 unjudged day: leg_blocked [], want one X regime_unavailable
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.039s
+FAIL

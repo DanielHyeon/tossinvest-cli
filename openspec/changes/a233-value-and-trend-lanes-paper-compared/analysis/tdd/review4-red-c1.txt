@@ -1,0 +1,19 @@
+--- FAIL: TestReview4NegatedCleanIsUnconfirmed (0.00s)
+    review4_audit_shape_test.go:29: "적정의견이 아닙니다" → pass "" "", want 확인 불가 · 낱말 없음 · audit_opinion_unrecognized
+    review4_audit_shape_test.go:29: "적정의견을 표명하지 않습니다" → pass "" "", want 확인 불가 · 낱말 없음 · audit_opinion_unrecognized
+    review4_audit_shape_test.go:29: "적정하지 않음" → pass "" "", want 확인 불가 · 낱말 없음 · audit_opinion_unrecognized
+    review4_audit_shape_test.go:29: "재무제표의 적정성에 대하여 의견을 표명하지 않습니다" → pass "" "", want 확인 불가 · 낱말 없음 · audit_opinion_unrecognized
+    review4_audit_shape_test.go:29: "적정의견 표명 보류" → pass "" "", want 확인 불가 · 낱말 없음 · audit_opinion_unrecognized
+    review4_audit_shape_test.go:29: "적정의견으로 보기 어려움" → pass "" "", want 확인 불가 · 낱말 없음 · audit_opinion_unrecognized
+    review4_audit_shape_test.go:29: "적정 여부 미정" → pass "" "", want 확인 불가 · 낱말 없음 · audit_opinion_unrecognized
+    review4_audit_shape_test.go:29: "적정의견1" → pass "" "", want 확인 불가 · 낱말 없음 · audit_opinion_unrecognized
+    review4_audit_shape_test.go:29: "적정의견 특기사항 있음" → pass "" "", want 확인 불가 · 낱말 없음 · audit_opinion_unrecognized
+--- FAIL: TestReview4EveryCleanTermIsChecked (0.00s)
+    review4_audit_shape_test.go:65: "(연결)적정의견\n(별도)적정하지 않음" → pass "", want 확인 불가
+    review4_audit_shape_test.go:65: "적정의견, 적정의견이 아닙니다" → pass "", want 확인 불가
+    review4_audit_shape_test.go:65: "적정 - 별도재무제표는 적정의견을 표명하지 않습니다" → pass "", want 확인 불가
+--- FAIL: TestReview4UnknownSentenceShowsMisshapedTerm (0.00s)
+    review4_audit_shape_test.go:75: 원문 문장 "강조사항 없음", want 「…적정의견을 표명하지 않습니다」 가 든 문장 하나
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.009s
+FAIL

@@ -1,0 +1,109 @@
+// 쓰는 법: 이 파일을 빈 폴더에 main.go 로 복사하고 go.mod(module censusrebase · go 1.25)를 둔 뒤 `go run . <저장소 루트> <파일> <수신자> <함수>`.
+// 저장소 모듈의 패키지 수를 늘리지 않으려고 .go.txt 로 둠(gen.go.txt 와 같은 까닭).
+// census 고정 파일 shapes.json 에서 a233 도구의 **이미 있는 키 하나**의 값을 지금 소스의 모양으로 바꿈(재기준화 — design D10 143 의 규칙:
+// 고정된 함수 본문을 고친 change 가 그 까닭을 design 에 적고 키 하나만 바꿈, 선례 3af104af9). 모양 글자는 census 시험 · gen.go.txt 와 같은 방법
+// (주석 없이 파싱 → Doc 제거 → format.Node). 키가 없거나 · 함수가 하나가 아니거나 · 값이 안 바뀌면 멈춤. 옛 값 · 새 값을 stdout 에 찍음(리뷰용).
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"go/ast"
+	"go/format"
+	"go/parser"
+	"go/token"
+	"os"
+	"path/filepath"
+)
+
+func enc(v any, escape bool) []byte {
+	var b bytes.Buffer
+	e := json.NewEncoder(&b)
+	e.SetEscapeHTML(escape)
+	e.SetIndent("", "  ")
+	if err := e.Encode(v); err != nil {
+		panic(err)
+	}
+	return b.Bytes()
+}
+
+func recv(f *ast.FuncDecl) string {
+	if f.Recv == nil {
+		return ""
+	}
+	switch x := f.Recv.List[0].Type.(type) {
+	case *ast.StarExpr:
+		if id, ok := x.X.(*ast.Ident); ok {
+			return id.Name
+		}
+	case *ast.Ident:
+		return x.Name
+	}
+	return "?"
+}
+
+func main() {
+	if len(os.Args) != 5 {
+		panic("usage: <저장소 루트> <파일> <수신자(없으면 \"\")> <함수>")
+	}
+	root, file, rcv, name := os.Args[1], os.Args[2], os.Args[3], os.Args[4]
+	const tool = "tools/a233-lane-paper-compare/"
+	shapesPath := filepath.Join(root, "internal/accountbudgetruntime/testdata/a166-wiring", "shapes.json")
+	raw, err := os.ReadFile(shapesPath)
+	if err != nil {
+		panic(err)
+	}
+	shapes := map[string]string{}
+	if err := json.Unmarshal(raw, &shapes); err != nil {
+		panic(err)
+	}
+	escape := true
+	if !bytes.Equal(enc(shapes, true), raw) {
+		escape = false
+		if !bytes.Equal(enc(shapes, false), raw) {
+			panic("shapes.json: 다시 찍은 바이트가 원본과 다름 — 직렬화 규칙을 모름")
+		}
+	}
+	rel := tool + file
+	key := rel + "|" + rcv + "|" + name
+	old, ok := shapes[key]
+	if !ok {
+		panic("없는 키(새 키는 gen.go.txt 의 일): " + key)
+	}
+	src, err := os.ReadFile(filepath.Join(root, rel))
+	if err != nil {
+		panic(err)
+	}
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, rel, src, 0)
+	if err != nil {
+		panic(err)
+	}
+	var shape string
+	found := 0
+	for _, d := range f.Decls {
+		fn, ok := d.(*ast.FuncDecl)
+		if !ok || fn.Body == nil || fn.Name.Name != name || recv(fn) != rcv {
+			continue
+		}
+		fn.Doc = nil
+		var b bytes.Buffer
+		if err := format.Node(&b, fset, fn); err != nil {
+			panic(err)
+		}
+		shape = b.String()
+		found++
+	}
+	if found != 1 {
+		panic(fmt.Sprintf("%s: 함수 %d개", key, found))
+	}
+	if shape == old {
+		panic("값이 그대로임 — 바꿀 것이 없음: " + key)
+	}
+	shapes[key] = shape
+	if err := os.WriteFile(shapesPath, enc(shapes, escape), 0o644); err != nil {
+		panic(err)
+	}
+	fmt.Printf("key: %s\n--- old ---\n%s\n--- new ---\n%s\n", key, old, shape)
+}

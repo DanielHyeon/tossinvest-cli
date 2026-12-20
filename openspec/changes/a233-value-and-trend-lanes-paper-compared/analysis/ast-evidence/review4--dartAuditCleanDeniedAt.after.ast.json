@@ -1,0 +1,179 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart_audit.go",
+  "source_sha256": "ddcb314f17b4370e14a645aaa604a1dea9069ca68741d47e8f677406c7ea5a42",
+  "package": "main",
+  "function": "dartAuditCleanDeniedAt",
+  "signature": "dartAuditCleanDeniedAt(params=2, results=1)",
+  "start": {
+    "line": 689,
+    "column": 1
+  },
+  "end": {
+    "line": 699,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "for",
+      "at": {
+        "line": 691,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 692,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 695,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 698,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 690,
+        "column": 7
+      }
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 691,
+        "column": 16
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 691,
+        "column": 26
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 692,
+        "column": 6
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 692,
+        "column": 20
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 693,
+        "column": 5
+      },
+      "text": "dartAuditAny"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 693,
+        "column": 18
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 693,
+        "column": 30
+      },
+      "text": "min"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 693,
+        "column": 61
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 693,
+        "column": 100
+      },
+      "text": "dartAuditDeniedAfter"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 693,
+        "column": 127
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 694,
+        "column": 6
+      },
+      "text": "dartAuditCleanShaped"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 694,
+        "column": 37
+      },
+      "text": "len"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 690,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 691,
+        "column": 6
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 691,
+        "column": 35
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

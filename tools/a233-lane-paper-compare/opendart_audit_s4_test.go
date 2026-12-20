@@ -149,7 +149,8 @@ func TestDartAuditParagraphForms(t *testing.T) {
 		word     string
 	}{
 		{"합성 문단형 적정", "(별도)적정의견\n\n" + body, DartAuditPass, ""},
-		{"합성 문단형 적정(머리말 없이 본문에 적정)", "감사인은 재무제표가 적정하게 표시되어 있다고 판단합니다. " + body, DartAuditPass, ""},
+		// D10 144 (가): 머리말 없이 본문에만 「적정하게 …」 가 있으면 허용 꼴이 아니라 확인 불가(옛 기대는 통과 — 부분 문자열 판정)
+		{"합성 문단형 적정(머리말 없이 본문에 적정)", "감사인은 재무제표가 적정하게 표시되어 있다고 판단합니다. " + body, DartAuditUnconfirmed, ""},
 		{"합성 문단형 한정(머리말)", "(별도)한정의견\n\n" + body, DartAuditNonClean, "한정"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -163,10 +164,14 @@ func TestDartAuditParagraphForms(t *testing.T) {
 
 // S3 생존 g3: 통과 표기가 「적정」 · 「적정의견」 두 꼴이 아니어도 통과(부분 문자열 판정을 못 박음 — 전부 합성).
 func TestDartAuditPassNotExactForms(t *testing.T) {
-	for _, op := range []string{"(별도)적정의견 (연결)적정의견", "적정함", "감사의견: 적정"} {
+	for _, op := range []string{"(별도)적정의견 (연결)적정의견", "감사의견: 적정"} {
 		if v := dartAuditCurrentVerdict(auditSynth(op)); v.Outcome != DartAuditPass {
 			t.Errorf("%q verdict = %+v, want pass", op, v)
 		}
+	}
+	// D10 144 (가): 「적정함」 은 허용 꼴(끝 · 「의견」 · 구분 기호 · 「강조사항」)이 아니라 확인 불가(옛 기대는 통과)
+	if v := dartAuditCurrentVerdict(auditSynth("적정함")); v.Outcome != DartAuditUnconfirmed || v.Unconfirmed != dartAuditOpinionUnknown {
+		t.Errorf("「적정함」 verdict = %+v, want 확인 불가", v)
 	}
 }
 

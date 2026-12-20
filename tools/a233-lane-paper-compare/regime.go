@@ -50,6 +50,9 @@ const (
 
 	ReasonMA200Unavailable = "ma200_unavailable"
 	ReasonRegimeBarStale   = "regime_bar_stale"
+	// ReasonRegimeUnavailable 은 국면 판정 불가 날에 주문을 안 낸 사유임: 새 포지션(not_held), 보유 종목 추가 매수(레인 B 레그 leg_blocked · 물타기
+	// averaging_blocked, 레인 A 역배열 차수 leg_blocked — 사람 결정 2026-12-21 「모르면 안 산다」, design D10 144 (사)).
+	ReasonRegimeUnavailable = "regime_unavailable"
 
 	// 20일선 아래·200일선 위 조합은 v4 규칙에 없어 사람이 중립 70% 로 정함(결정 5b, 2026-12-07). 문구는 사람 지정 그대로,
 	// 코드는 리포트가 이 조합으로 판정한 날 수를 세는 데 씀(30% 초과 시 경고).

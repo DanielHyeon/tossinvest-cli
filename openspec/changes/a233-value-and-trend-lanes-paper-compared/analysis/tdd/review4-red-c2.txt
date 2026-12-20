@@ -1,0 +1,13 @@
+--- FAIL: TestReview4EdgarLatestDroppedFlag (0.00s)
+    review4_edgar_dropped_test.go:63: fy null, filed later: latest_dropped "" reports 1, want "0000000001-26-000002" and 1
+    review4_edgar_dropped_test.go:63: fp null, filed later: latest_dropped "" reports 1, want "0000000001-26-000002" and 1
+    review4_edgar_dropped_test.go:63: fp and form not a pair, filed later: latest_dropped "" reports 1, want "0000000001-26-000002" and 1
+    review4_edgar_dropped_test.go:63: duplicate claim, filed later: latest_dropped "" reports 1, want "0000000001-26-000003" and 1
+    review4_edgar_dropped_test.go:63: filed the same day as the adopted latest: latest_dropped "" reports 1, want "0000000001-26-000002" and 1
+--- FAIL: TestReview4DroppedLatestStopsUSLogicStop (0.00s)
+    review4_edgar_dropped_test.go:94: SYNA {Symbol:SYNA Held:false Latest:2025 FY LogicStop:0x2bc72e43cb0 LogicStopFiling: LogicStopRatio: CB:[] Audit:<nil> NotJudged:[convertible_bond_ratio audit_nonclean] Missing:[] CBCovered:0} (candidate logic stop ""), want undecided with latest_report_dropped
+--- FAIL: TestReview4DroppedLatestStopsUSScore (0.02s)
+    review4_edgar_dropped_test.go:133: AAPL with a later dropped filing {Symbol:AAPL Latest:2026 FY Sector:0x2bc72b9dd00 DPSBasis:reported Score:0x2bc72ef0050 Missing:[] USEarnings:future_calendar_unconfirmed}, want no score and latest_report_dropped
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.031s
+FAIL

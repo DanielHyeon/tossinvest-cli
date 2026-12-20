@@ -654,16 +654,44 @@ func dartAuditNegated(rs []rune, nl, sp []bool, i, j int, after *dartAuditAfterW
 
 // dartAuditCleanDenied 는 「적정」 이 하나라도 「적」 부터 12자 안의 「아니 · 거절 · 표명할수없」 이나 용어 바로 뒤 「아님」 으로 부정되는지 봄(D10 80 · 85, 절 경계 없음).
 // 하나라도 부정되면 참 — 멀쩡한 「적정」 이 따로 있어도 확인 불가 쪽(「(연결)적정 (별도)적정의견이 아님」 을 통과시키지 않음).
-func dartAuditCleanDenied(rs []rune) bool {
-	return dartAuditCleanDeniedAt(rs) >= 0
+func dartAuditCleanDenied(rs []rune, nl []bool) bool {
+	return dartAuditCleanDeniedAt(rs, nl) >= 0
+}
+
+// dartAuditCleanOpinion 은 「적정」 바로 뒤에 붙어도 같은 용어로 보는 낱말임(실제 표기 「적정의견」 — 2025 전수 4,744행의 유일한 통과 표기).
+const dartAuditCleanOpinion = "의견"
+
+// dartAuditCleanTails 는 「적정」(+「의견」) 바로 뒤에 글자가 이어져도 통과로 두는 낱말임 — 지금은 「강조사항」 하나(D10 80 시험 5 「적정의견 강조사항 없음」 통과).
+// 넓히는 것은 사람 결정임: 여기에 없는 낱말로 이어지면 확인 불가(매수 차단 쪽).
+var dartAuditCleanTails = []string{"강조사항"}
+
+// dartAuditCleanShaped 는 「적정」 끝(rs[j:]) 뒤가 허용 꼴인지 봄(D10 144 (가) — 리뷰 넷의 실측 결함 「적정의견이 아닙니다」 통과).
+// 허용 꼴: 「의견」 은 있어도 없어도 되고, 그 다음이 글 끝 · 줄바꿈 · 구분 기호(글자 · 숫자가 아닌 글자 — 구두점 · 괄호 · 기호) · dartAuditCleanTails 낱말임.
+// 금지 낱말을 더하는 방식이 아님(W3c-A5 가 두 판을 버린 길): 「이 아닙니다 · 을 표명하지 않습니다 · 하지 않음 · 성에 대하여 …」 처럼 글자가 이어지면 무엇이 오든 거짓.
+// 띄어쓰기는 구분 기호가 아님(dartAuditStrip 이 지움) — 「적정의견 표명 보류」 는 「표」 가 이어진 것으로 봄. 숫자도 글자로 봄(「적정의견1」 은 모르는 꼴).
+func dartAuditCleanShaped(rs []rune, nl []bool, j int) bool {
+	if op := []rune(dartAuditCleanOpinion); j+len(op) <= len(rs) && string(rs[j:j+len(op)]) == dartAuditCleanOpinion && !slices.Contains(nl[j:j+len(op)], true) {
+		j += len(op)
+	}
+	if j >= len(rs) || nl[j] || !unicode.IsLetter(rs[j]) && !unicode.IsDigit(rs[j]) {
+		return true
+	}
+	for _, w := range dartAuditCleanTails {
+		if n := utf8.RuneCountInString(w); j+n <= len(rs) && string(rs[j:j+n]) == w {
+			return true
+		}
+	}
+	return false
 }
 
 // dartAuditCleanDeniedAt 은 부정된 첫 「적정」 의 자리(rune 위치)임, 없으면 -1 — 확인 불가의 「원문 문장」 을 그 자리에서 자르려고 둠.
-func dartAuditCleanDeniedAt(rs []rune) int {
+// 허용 꼴이 아닌 「적정」(dartAuditCleanShaped 거짓)도 같은 자리로 셈 — 부정 낱말 검사는 그대로 두고 그 위에 더함(둘 다 통과를 줄이는 쪽).
+func dartAuditCleanDeniedAt(rs []rune, nl []bool) int {
 	w := []rune(dartAuditCleanWord)
 	for i := 0; i+len(w) <= len(rs); i++ {
 		if string(rs[i:i+len(w)]) == dartAuditCleanWord &&
-			(dartAuditAny(string(rs[i:min(i+dartAuditNegationWindow, len(rs))]), dartAuditCleanNegation) || dartAuditDeniedAfter(rs, i+len(w))) {
+			(dartAuditAny(string(rs[i:min(i+dartAuditNegationWindow, len(rs))]), dartAuditCleanNegation) || dartAuditDeniedAfter(rs, i+len(w)) ||
+				!dartAuditCleanShaped(rs, nl, i+len(w))) {
 			return i
 		}
 	}
@@ -683,11 +711,11 @@ func dartAuditSentence(raw, word string) string {
 // dartAuditUnknownSentence 는 확인 불가(낱말 없음 · 「적정」 부정) 의견의 「원문 문장」 임 — 부정된 첫 「적정」 이 든 문장, 없으면 첫 문장(W3c-A 「확인 불가도 원문 문장 보존」).
 // 첫 문장은 지운 글자열의 첫 글자가 든 문장임(앞 공백 · 줄바꿈은 건너뜀). 의견이 공백뿐이면 빈 값.
 func dartAuditUnknownSentence(raw string) string {
-	rs, at, _, _ := dartAuditStrip(raw)
+	rs, at, nl, _ := dartAuditStrip(raw)
 	if len(rs) == 0 {
 		return ""
 	}
-	if i := dartAuditCleanDeniedAt(rs); i >= 0 {
+	if i := dartAuditCleanDeniedAt(rs, nl); i >= 0 {
 		return dartAuditSentenceAt(raw, rs, at, i, utf8.RuneCountInString(dartAuditCleanWord))
 	}
 	return dartAuditSentenceAt(raw, rs, at, 0, 1)
@@ -754,7 +782,7 @@ func dartAuditClassify(op *string) (out DartAuditOutcome, word, reason string) {
 		}
 	}
 	// 「적정」 이 없거나 부정되면 확인 불가(D10 80) — 부정된 「적정」 을 통과로 두면 「적정의견이 아님」 이 매수 허용으로 샘
-	if !strings.Contains(string(rs), dartAuditCleanWord) || dartAuditCleanDenied(rs) {
+	if !strings.Contains(string(rs), dartAuditCleanWord) || dartAuditCleanDenied(rs, nl) {
 		return DartAuditUnconfirmed, "", dartAuditOpinionUnknown
 	}
 	return DartAuditPass, "", ""

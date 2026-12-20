@@ -160,7 +160,8 @@ func usLaneARun(t *testing.T, gap, dropForm4 bool) ([]byte, StageAccounts, *runW
 	f.series[officialStockKey("AAPL", "1m")] = runSeries(t, "USD", append(minuteDay(t, MarketUS, d0, "1270", nil), minuteDay(t, MarketUS, d1, "1270", nil)...))
 	f.routes["/api/v1/stocks/all"] = func(q url.Values) string {
 		if q.Get("market") != "NASDAQ" {
-			return `[]`
+			// 목록은 비지 않게 둠(빈 목록은 후보군 확인 불가 — 리뷰 A④). NYSX 는 상세가 없어 후보군에 들지 않음.
+			return `[{"symbol":"NYSX","name":"n","securityType":"STOCK","isCommonShare":true,"isinCode":"X0"}]`
 		}
 		return `[{"symbol":"AAPL","name":"n","securityType":"STOCK","isCommonShare":true,"isinCode":"X"}]`
 	}

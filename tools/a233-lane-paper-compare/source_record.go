@@ -52,7 +52,13 @@ type sourceRecorder struct {
 	// origin 은 허용 기준 주소(scheme · host · port 만 봄)임. openRecordedOfficial 이 클라이언트의 BaseURL 에서 정함 — nil 이면 모든 요청 거절.
 	origin *url.URL
 	recs   []SourceRecord
+	// tokenLast 는 가장 최근에 서버로 보낸 요청이 토큰 발급 POST 였는지임(거절한 요청은 보낸 것이 아니라 바꾸지 않음). 응답 · 본문은 보지 않음 —
+	// 어댑터가 「논리 호출이 토큰 발급에서 끝났는가」 를 아는 유일한 자리(official.go errorOutcome, 리뷰 A①).
+	tokenLast bool
 }
+
+// tokenEnded 는 가장 최근에 보낸 요청이 토큰 발급 POST 였는지임.
+func (r *sourceRecorder) tokenEnded() bool { return r.tokenLast }
 
 // sameOrigin 은 요청 주소가 허용 기준 주소와 scheme · host · port 가 전부 같은지임. 포트는 글자 그대로 비교함 — 생략(기본 포트)과 명시(:443 · :80)를
 // 다른 주소로 봄: 공식 클라이언트는 요청 주소를 기준 주소 + 경로로 만들므로(client.go · token.go) 정상 요청의 포트 글자는 늘 기준 주소와 같고,
@@ -84,6 +90,7 @@ func (r *sourceRecorder) RoundTrip(req *http.Request) (*http.Response, error) {
 		}
 		return nil, fmt.Errorf("a233: %s request %s refused", req.Method, why)
 	}
+	r.tokenLast = name == "" // 여기까지 온 요청은 허용 목록 GET(name 있음) 아니면 토큰 발급 POST 뿐
 	resp, err := r.base.RoundTrip(req)
 	if err != nil || name == "" || resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return resp, err

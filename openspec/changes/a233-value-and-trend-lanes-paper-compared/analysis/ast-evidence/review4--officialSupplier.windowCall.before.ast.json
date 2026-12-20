@@ -1,0 +1,179 @@
+{
+  "file": "tools/a233-lane-paper-compare/window_check.go",
+  "source_sha256": "adcbd6d89e04b94a44b42d1d711892ccaa0fae65af95497e6a491c1a0f79c6d6",
+  "package": "main",
+  "function": "windowCall",
+  "receiver": "officialSupplier",
+  "signature": "officialSupplier.windowCall(params=1, results=3)",
+  "start": {
+    "line": 165,
+    "column": 1
+  },
+  "end": {
+    "line": 183,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "switch",
+      "at": {
+        "line": 166,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "case",
+      "at": {
+        "line": 167,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "case",
+      "at": {
+        "line": 169,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 173,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 176,
+        "column": 2
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 179,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 168,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 170,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 174,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 177,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 180,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 182,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 167,
+        "column": 7
+      },
+      "text": "Sub"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 167,
+        "column": 7
+      },
+      "text": "s.rec.now"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 169,
+        "column": 7
+      },
+      "text": "s.a.capped"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 172,
+        "column": 14
+      },
+      "text": "s.a.calendarUnlatched"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 172,
+        "column": 43
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 176,
+        "column": 5
+      },
+      "text": "s.a.AuthStopped"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 177,
+        "column": 19
+      },
+      "text": "errors.New"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 172,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

@@ -28,7 +28,7 @@ import (
 // r1f_editions_test.go 의 rulesPastEditions 에 더함(지난 판 파일 바이트 고정, r1f). 표류 시험은 지금 판의 파일만 견줌.
 // 판정을 바꾸는 코드가 들어가면 거울 키가 안 바뀌어도 판 글자를 올림(D10 132 (아)) — run 의 검증 진입 조건이 갈린 단계에 찍힌 판이
 // 지금 판과 같으면 손상(state_mismatch · state_unreadable), 다르면 다른 판(state_other_edition)으로 가르기 때문임(verify_gate.go otherEditionTail).
-const rulesMirrorEdition = "2026-12-20b"
+const rulesMirrorEdition = "2026-12-21"
 
 // rulesUnity 는 단위원 1 임 — laneB.entry_discount = 1 − legDiscount(Go 는 할인 뒤 배율 0.98 로 저장) 한 곳에만 씀. 규칙 값이 아니라 산술 항등원이라 리터럴 예외 목록의 유일한 항목.
 var rulesUnity = new(big.Rat).SetInt64(1)
@@ -442,7 +442,8 @@ func rulesTree() rulesObj {
 			{"session", rulesObj{{"auction_label_min", rulesObj{{string(MarketKR), markets[MarketKR].auctionLabelMin}}}}},
 			{"judge", rulesObj{{"weeks", judgeWeeks}, {"min_closes", judgeMinCloses}}},
 			{"dividend", rulesObj{{"us_no_dividend_fiscal_years", dividendUSNoDividendFiscalYears}}},
-			{"audit", rulesObj{{"negation_window_runes", dartAuditNegationWindow}, {"clean_term_window_runes", dartAuditCleanTermWindow}}},
+			{"audit", rulesObj{{"negation_window_runes", dartAuditNegationWindow}, {"clean_term_window_runes", dartAuditCleanTermWindow},
+				{"clean_opinion_word", dartAuditCleanOpinion}, {"clean_tail_words", dartAuditCleanTails}}},
 		}},
 		{"report", rulesObj{
 			{"prelim_weeks", prelimWeeks},

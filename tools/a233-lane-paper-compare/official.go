@@ -59,11 +59,13 @@ const (
 	officialReasonRegularMissing    = "regular_market_missing"
 	officialReasonRegularInvalid    = "regular_market_invalid"
 	officialReasonDateMismatch      = "today_date_mismatch"
+	officialReasonDateMissing       = "today_date_missing" // 달력 응답에 today.date 가 없음(빈 응답) — 휴장이 아니라 판정 불가
 	officialReasonRegularOffDate    = "regular_market_off_date"
 	officialReasonNoSessionBars     = "no_session_bars"
 	officialReasonNoBarsAsOf        = "no_bars_as_of"
 	officialReasonAuth              = "official_auth"
 	officialReasonAuthStopped       = "official_auth_stopped"
+	officialReasonTokenFailed       = "official_token_failed" // 토큰 발급 POST 가 401 · 403 밖의 이유로 실패(5xx · 4xx · 3xx · 전송 오류 · 토큰 없는 200) — 인증 걸쇠
 
 	// officialPageSize 는 한 쪽 봉 수 상한(공식 문서 max 200 — candle_reads.go·strict_minute_candles.go).
 	officialPageSize = 200
@@ -77,7 +79,8 @@ var officialKST = time.FixedZone("KST", 9*3600)
 
 // officialAdapter 는 officialReader 위의 읽기 어댑터임. attempts 는 실행 전체 HTTP 시도 수, maxAttempts 는 그 상한(생성 시 주입).
 // 시도는 공식 클라이언트의 AttemptObserver 로 셈 — 모든 읽기가 get → send → doRequest 를 거치고 doRequest 가 시도마다 관측자를 부름
-// (StrictMinuteCandles 도 바깥 관측자를 이어 부름 — strict_minute_candles.go). 토큰 교환 POST 는 관측자를 거치지 않아 세지 않음.
+// (StrictMinuteCandles 도 바깥 관측자를 이어 부름 — strict_minute_candles.go). 토큰 발급 POST 는 관측자를 거치지 않음 — 성공한 발급은 세지 않고,
+// 실패한 발급은 errorOutcome 이 시도 1로 셈(tokenEnded — 리뷰 A①).
 type officialAdapter struct {
 	r           officialReader
 	maxAttempts int
@@ -85,8 +88,11 @@ type officialAdapter struct {
 	authStopped bool // 인증 실패 걸쇠 — 한 번 걸리면 그 뒤 모든 논리 호출을 서버 요청 없이 끝냄
 	// transient 는 일시 실패 걸쇠임(첫 사유 기록). 호출 상한 · 429 · 5xx · 전송 오류 · IP 거절 · 분류 밖 오류는 다시 돌리면 받을 수 있는
 	// 실패라, 한 번만 쓰는 단계 디렉터리에 「확인 불가」로 굳히지 않고 run 이 그 단계를 쓰지 않게 함(supply_official.go supply).
-	// 4xx(401 밖) · 계약 거절은 다시 돌려도 같은 답이라 걸쇠를 걸지 않고 확인 불가 · 판정 불가로 기록함.
+	// 4xx(401 밖) · 계약 거절은 다시 돌려도 같은 답이라 걸쇠를 걸지 않고 확인 불가 · 판정 불가로 기록함. 3xx 는 일시 실패(officialTransient).
 	transient string
+	// tokenEnded 는 「가장 최근에 보낸 HTTP 요청이 토큰 발급 POST 였는가」 임(run 이 기록 전송 sourceRecorder.tokenEnded 를 이음, nil 이면 모름 = 거짓).
+	// 논리 호출이 오류로 끝났는데 마지막 요청이 토큰 POST 면 그 호출은 토큰 발급에서 끝난 것 — 발급이 됐다면 뒤에 GET 이 따라옴(client.go send).
+	tokenEnded func() bool
 }
 
 // officialTransientReasons 는 일시 실패 걸쇠를 거는 사유임(officialErrorOutcome 의 사유 문자열).
@@ -128,15 +134,35 @@ func (a *officialAdapter) blocked() (string, string) {
 
 // errorOutcome 은 officialErrorOutcome 의 분류(유일한 판정 자리)를 그대로 쓰고, 그 결과가 인증 실패면 걸쇠를 검.
 // 사람 지시: 401 즉시 멈춤, 토큰 재발급 반복 금지 — 다음 호출마다 토큰 교환 POST 를 다시 보내지 않게 함.
+// 토큰 발급에서 끝난 실패(리뷰 A①, 사람 결정 2026-12-21 「토큰 교환 실패도 호출 상한 포함 + 실행 걸쇠」)는 사유가 무엇이든(5xx · 4xx · 3xx ·
+// 전송 오류 · 토큰 없는 200) 시도 1로 세고 인증 걸쇠를 검: 발급 POST 는 관측자 밖이라 호출 상한이 못 막고, 걸쇠가 없으면 남은 논리 호출마다
+// 키 · 비밀키를 실은 POST 를 다시 보냄. 사유는 401 · 403 이면 official_auth 그대로, 그 밖은 official_token_failed.
 func (a *officialAdapter) errorOutcome(err error) (string, string) {
 	st, reason := officialErrorOutcome(err)
+	if a.tokenEnded != nil && a.tokenEnded() {
+		a.attempts++
+		a.authStopped = true
+		if reason != officialReasonAuth {
+			st, reason = officialStatusUnconfirmed, officialReasonTokenFailed
+		}
+	}
 	if reason == officialReasonAuth {
 		a.authStopped = true
 	}
-	if officialTransientReasons[reason] {
+	if officialTransient(reason) {
 		a.latchTransient(reason)
 	}
 	return st, reason
+}
+
+// officialRedirectReason 은 3xx 응답의 사유 글자임(officialErrorOutcome 의 official_api_<code>).
+var officialRedirectReason = regexp.MustCompile(`^official_api_3[0-9]{2}$`)
+
+// officialTransient 는 사유가 일시 실패(걸쇠를 걸어 그 단계를 쓰지 않음)인지임 — 판정 한 곳(errorOutcome 과 창 확인 windowCall 이 같이 씀).
+// 3xx: 도구는 리다이렉트를 따라가지 않으므로(run_cmd.go openRecordedOfficial, r1d2) 3xx 는 물은 것의 답이 아니라 길 안내임 — 점검 · 주소 이전처럼
+// 다시 돌리면 받을 수 있는 실패로 보고, 한 번만 쓰는 단계에 「확인 불가」 로 굳히지 않음(리뷰 A③, 사람 결정 2026-12-21). 사유 글자는 그대로.
+func officialTransient(reason string) bool {
+	return officialTransientReasons[reason] || officialRedirectReason.MatchString(reason)
 }
 
 // capped 는 상한에 닿았는지임. 닿았으면 다음 논리 호출을 하지 않고 확인 불가로 끝냄(0 으로 채우지 않음).
@@ -621,6 +647,11 @@ func (a *officialAdapter) Calendar(ctx context.Context, country, date string) (o
 	if err != nil {
 		st, reason := a.errorOutcome(err)
 		return officialCalendarResult{Status: st, Reason: reason}, nil
+	}
+	if resp.Today.Date == "" {
+		// today.date 가 없는 응답(빈 본문 {} 포함)은 「다른 날짜를 답함 = 휴장」 이 아님 — 휴장으로 읽으면 지난 거래일을 휴장으로 건너뜀
+		// (supply_official.go calendar 가 Holiday 로 적음). 판정 불가로 둠(리뷰 A⑧, 사람 결정 2026-12-21). 불일치 검사보다 앞.
+		return officialCalendarResult{Status: officialStatusUndecidable, Reason: officialReasonDateMissing}, nil
 	}
 	if resp.Today.Date != date {
 		return officialCalendarResult{Status: officialStatusClosed, Reason: officialReasonDateMismatch}, nil

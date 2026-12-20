@@ -373,6 +373,10 @@ func (a *Account) laneASignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 				// 논리 손절 판정 불가(사람 원문 D10 114 ②): 차수 주문을 내지 않고 Tranche 도 그대로(단계 소비 없음) — 돌파가 맞은 회차에만 사유를 남김
 				// (ATR 결측 때 레인 B 레그와 같은 규칙: EventLegBlocked). 다음 회차에 판정이 돌아오고 돌파가 다시 서면 같은 차수 주문.
 				log.event(a, m, p.Symbol, EventLegBlocked, ReasonLogicalUnjudgeable, "")
+			case c.unjudged:
+				// 국면 판정 불가 날(사람 결정 2026-12-21 B1 「모르면 안 산다」 — 새 포지션만 막던 것을 역배열 2 · 3차로 넓힘): 위와 같은 규칙으로
+				// 차수 주문 없음 · Tranche 그대로 · 돌파가 맞은 회차에만 사유. 논리 손절 판정 불가 가드 뒤에 둠(그 가드의 시험이 그 가드를 재게).
+				log.event(a, m, p.Symbol, EventLegBlocked, ReasonRegimeUnavailable, "")
 			default:
 				buys = append(buys, Order{Market: m, Symbol: p.Symbol, Sector: p.Sector, Side: SideBuy, Kind: OrderEntry,
 					Budget: fmtMoney(m, floorTo(mul(mul(stockMax, oneThird), b.equity), moneyUnit[m])), Tranche: p.Tranche + 1, SignalDate: c.in.Date})
@@ -387,7 +391,7 @@ func (a *Account) laneASignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 			continue
 		}
 		if c.unjudged {
-			log.event(a, m, sig.Symbol, EventNotHeld, "regime_unavailable", "") // 데이터 결손 국면: 새 포지션 주문 없음
+			log.event(a, m, sig.Symbol, EventNotHeld, ReasonRegimeUnavailable, "") // 데이터 결손 국면: 새 포지션 주문 없음
 			continue
 		}
 		if st, ok := a.stopRecord(m, sig.Symbol); ok {

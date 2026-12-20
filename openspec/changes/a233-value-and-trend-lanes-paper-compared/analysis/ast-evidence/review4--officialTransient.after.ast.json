@@ -1,0 +1,38 @@
+{
+  "file": "tools/a233-lane-paper-compare/official.go",
+  "source_sha256": "23def8d941d1ba251137e25bcff6e14ab6b75c40bd25a369bd13a97b18382a1d",
+  "package": "main",
+  "function": "officialTransient",
+  "signature": "officialTransient(params=1, results=1)",
+  "start": {
+    "line": 164,
+    "column": 1
+  },
+  "end": {
+    "line": 166,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 165,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 165,
+        "column": 45
+      },
+      "text": "officialRedirectReason.MatchString"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

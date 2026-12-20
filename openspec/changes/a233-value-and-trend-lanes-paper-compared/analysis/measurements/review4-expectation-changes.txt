@@ -1,0 +1,338 @@
+# review4-expectation-changes — 리뷰 넷 수리(design D10 144)가 기대값 · 픽스처를 바꾼 기존 시험(2026-12-21, Manager)
+# 까닭 없이 통과시키려고 바꾼 것이 아님을 남기는 기록이다. 아래 원문은 `git diff eab1f5fd2 -- <기존 시험 파일>` 그대로다(새 시험 파일 넷은 빼고).
+#
+# 1) 감사의견 허용 꼴(D10 144 (가)) — 옛 기대 「통과」 → 새 기대 「확인 불가」 로 뒤집힌 것은 전부 지어낸 문장 픽스처다
+#    (2025 전수의 통과 표기는 「적정의견」 하나 — w3cd-real-opinion-census.txt — 이고 그것은 그대로 통과).
+#    - opendart_audit_s4_test.go: 문단형 「…적정하게 표시되어 있다고 판단합니다」 · 「적정함」.
+#    - s6_audit_clause_test.go: 창 경계 시험의 운반 꼴을 구분 기호 뒤로 옮김(「적정.」+글자 — 글자가 용어에 바로 이어지면 창과 무관하게 확인 불가라
+#      창이 판정을 가르는지 못 잼) · 「적정의견 없음」 · 「적정하지 않음」 → 확인 불가, 「적정의견. 강조사항 없음」 은 통과.
+#    - w3ca4_test.go: 「적정의견 없음」 · 「적정의견 해당 없음」 → 확인 불가.
+#    - w3ca5_test.go: 다섯 꼴 → 확인 불가(「한정」 쪽 예외가 번져서가 아니라 「적정」 뒤가 허용 꼴이 아니라서), 「적정감사의견…」 18자 꼴 → 확인 불가.
+#    - w3ca_test.go: 운반 문장 「적정의견입니다.」 → 「적정의견.」(그 시험이 재는 것은 「한정」 쪽 — 운반 문장이 확인 불가가 되면 재려던 것을 못 잼),
+#      「적정의견입니다. …(별도)」 확인 불가 행 추가, 이중 부정 「적정의견을 표명하지 않을 수 없었습니다」 → 확인 불가.
+# 2) 국면 판정 불가 날의 추가 매수(D10 144 (사)) — 사람 결정이 옛 규칙을 뒤집음.
+#    - account_fill_test.go `TestUnjudgedRegimeBlocksNewOnly`: 옛 기대 「L 레그 2 주문 1건」 → 주문 0 · 사건 `leg_blocked regime_unavailable` · 단계 미소비.
+#    - account_v2_test.go `humanDay` 픽스처: 지수 30봉 → 거래일 · 지수 230일. 옛 픽스처는 200봉 미만이라 우연히 판정 불가 날이었고,
+#      이 도우미를 쓰는 `TestV2HumanStopFour` 는 물타기를 재는 시험이라 국면이 판정되는 날이어야 한다(기대값은 안 바꿈).
+# 3) 빈 종목 목록(D10 144 (마)) — run_w2b_test.go · run_w2c_test.go 의 US 실행 픽스처가 NYSE 목록을 빈 배열로 두던 것을
+#    상세 없는 더미 한 행(`NYSX`)으로 바꿈. 그 시험들이 재는 것(실적 구간 · Form 4 · 건너뛴 날 · 달력 실패 · 리포트 머리 줄)의 기대값은 안 바꿈.
+# 4) 규칙 판 올림(D10 144 (아)) — r1_pin_test.go · rules_dump_test.go(거울 키 목록에 두 키) · r1f_editions_test.go(지난 판 표에 12-20b) ·
+#    testdata/a233-lot1b-report-golden.txt 2행(판 줄).
+#
+diff --git a/tools/a233-lane-paper-compare/account_fill_test.go b/tools/a233-lane-paper-compare/account_fill_test.go
+index cfb60036f..78b22d7b9 100644
+--- a/tools/a233-lane-paper-compare/account_fill_test.go
++++ b/tools/a233-lane-paper-compare/account_fill_test.go
+@@ -314,7 +314,9 @@ func TestRegimeReduceAfterReasonSells(t *testing.T) {
+ }
+ 
+ // TestUnjudgedRegimeBlocksNewOnly 는 spec 「데이터 결손으로 판정 불가인 날」임(사람 결정): 200봉 미만 국면은 악화로 세지 않아
+-// 축소 매도가 없고, 새 포지션 주문은 A·B 모두 만들지 않음(regime_unavailable). 기존 B 보유분의 레그 추가는 방어일 규칙대로 남음.
++// 축소 매도가 없고, 새 포지션 주문은 A·B 모두 만들지 않음(regime_unavailable). 기존 B 보유분의 레그 추가도 서지 않음 —
++// 옛 기대(「레그 추가는 방어일 규칙대로 남음」, L 레그 2 주문 1건)를 사람 결정 2026-12-21(리뷰 B1 「추가 매수도 모두 중단」, design D10 144 (사))이 뒤집음.
++// 이름의 「NewOnly」 는 옛 규칙 때 것임(변이 기록들이 이 이름을 인용해 그대로 둠).
+ func TestUnjudgedRegimeBlocksNewOnly(t *testing.T) {
+ 	days := tradingDays(t, "2025-01-01", 300)
+ 	sc := scenario{m: MarketKR, days: days, index: dailyFor(t, MarketKR, days[101:], risingIndex(199)), daily: map[string][]DailyBar{
+@@ -354,11 +356,15 @@ func TestUnjudgedRegimeBlocksNewOnly(t *testing.T) {
+ 	if err := b.laneBSignals(c, evalLaneB(c), &blog); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if len(b.Orders) != 1 || b.Orders[0].Symbol != "L" || b.Orders[0].Leg != 2 {
+-		t.Errorf("B orders %+v, want only the L leg 2 add", b.Orders)
++	if len(b.Orders) != 0 {
++		t.Errorf("B orders %+v, want none (no new entry and no leg add on an unjudged day)", b.Orders)
+ 	}
+-	if e := blog.Events; len(e) != 1 || e[0].Symbol != "N" || e[0].Kind != EventNotHeld || e[0].Reason != "regime_unavailable" {
+-		t.Errorf("B events %+v, want N not_held regime_unavailable", e)
++	if e := blog.Events; len(e) != 2 || e[0].Symbol != "L" || e[0].Kind != EventLegBlocked || e[0].Reason != "regime_unavailable" ||
++		e[1].Symbol != "N" || e[1].Kind != EventNotHeld || e[1].Reason != "regime_unavailable" {
++		t.Errorf("B events %+v, want L leg_blocked and N not_held, both regime_unavailable", e)
++	}
++	if p := b.Positions[0]; p.Legs != 1 || p.LastLegDate != days[290] {
++		t.Errorf("B position %+v, want the leg step unspent", p)
+ 	}
+ }
+ 
+diff --git a/tools/a233-lane-paper-compare/account_v2_test.go b/tools/a233-lane-paper-compare/account_v2_test.go
+index 417de2012..38f831052 100644
+--- a/tools/a233-lane-paper-compare/account_v2_test.go
++++ b/tools/a233-lane-paper-compare/account_v2_test.go
+@@ -3,6 +3,7 @@ package main
+ import (
+ 	"fmt"
+ 	"math/big"
++	"slices"
+ 	"strings"
+ 	"testing"
+ )
+@@ -43,10 +44,15 @@ func humanPos(entryATR string) Position {
+ 
+ // humanDay 는 계좌 B 가 pos 를 든 채 D 를 맞는 입력임: 일봉 30개 모두 TR = tr(저가 140,000 · 고가 140,000 + tr · 종가 145,000 → ATR14 = tr),
+ // D 일봉 종가만 closeD(D 의 TR 도 tr). D 분봉은 140,000 으로 채우고 bars 를 덮음.
++// 거래일 · 지수는 D 까지 230일(국면이 판정되는 날 — 200봉 미만이면 판정 불가라 물타기 주문이 안 섬, 리뷰 B1 · design D10 144 (사)). 종목 봉은 마지막 30일.
+ func humanDay(t *testing.T, pos Position, tr int, closeD string, bars map[string]Bar) (Ledger, DayInput, MinuteFills) {
+ 	t.Helper()
+ 	days := tradingDays(t, "2026-01-01", 30)
+ 	d := days[len(days)-1]
++	all := daysEnding(t, d, 230)
++	if !slices.Equal(all[200:], days) {
++		t.Fatalf("fixture: the last 30 of the 230-day calendar are not the stock days")
++	}
+ 	specs := make([]dspec, len(days))
+ 	for i := range specs {
+ 		specs[i] = dspec{"145000", fmt.Sprint(140000 + tr), "140000", "145000", "1000"}
+@@ -56,7 +62,7 @@ func humanDay(t *testing.T, pos Position, tr int, closeD string, bars map[string
+ 	off := RegimeResult{Regime: RegimeOffense}
+ 	l.Progress[MarketKR] = MarketProgress{Date: days[len(days)-2], Stage: StageDone, Regime: off, LastJudged: off}
+ 	l.Accounts[1].Positions = []Position{pos}
+-	in := DayInput{Market: MarketKR, Date: d, TradingDays: days, IndexDaily: dailyFor(t, MarketKR, days, risingIndex(len(days))),
++	in := DayInput{Market: MarketKR, Date: d, TradingDays: all, IndexDaily: dailyFor(t, MarketKR, all, risingIndex(len(all))),
+ 		Daily: map[string][]DailyBar{"S": dailyFor(t, MarketKR, days, specs)}, CandidatesB: []CandidateB{candB("S", "0.9")}}
+ 	fills := fillsFor(MarketKR, d, minuteDay(t, MarketKR, d, "2500", nil), map[string][]Bar{"S": minuteDay(t, MarketKR, d, "140000", bars)})
+ 	return l, in, fills
+diff --git a/tools/a233-lane-paper-compare/opendart_audit_s4_test.go b/tools/a233-lane-paper-compare/opendart_audit_s4_test.go
+index 7bd4943a3..23b0b8300 100644
+--- a/tools/a233-lane-paper-compare/opendart_audit_s4_test.go
++++ b/tools/a233-lane-paper-compare/opendart_audit_s4_test.go
+@@ -149,7 +149,8 @@ func TestDartAuditParagraphForms(t *testing.T) {
+ 		word     string
+ 	}{
+ 		{"합성 문단형 적정", "(별도)적정의견\n\n" + body, DartAuditPass, ""},
+-		{"합성 문단형 적정(머리말 없이 본문에 적정)", "감사인은 재무제표가 적정하게 표시되어 있다고 판단합니다. " + body, DartAuditPass, ""},
++		// D10 144 (가): 머리말 없이 본문에만 「적정하게 …」 가 있으면 허용 꼴이 아니라 확인 불가(옛 기대는 통과 — 부분 문자열 판정)
++		{"합성 문단형 적정(머리말 없이 본문에 적정)", "감사인은 재무제표가 적정하게 표시되어 있다고 판단합니다. " + body, DartAuditUnconfirmed, ""},
+ 		{"합성 문단형 한정(머리말)", "(별도)한정의견\n\n" + body, DartAuditNonClean, "한정"},
+ 	} {
+ 		t.Run(tc.name, func(t *testing.T) {
+@@ -163,11 +164,15 @@ func TestDartAuditParagraphForms(t *testing.T) {
+ 
+ // S3 생존 g3: 통과 표기가 「적정」 · 「적정의견」 두 꼴이 아니어도 통과(부분 문자열 판정을 못 박음 — 전부 합성).
+ func TestDartAuditPassNotExactForms(t *testing.T) {
+-	for _, op := range []string{"(별도)적정의견 (연결)적정의견", "적정함", "감사의견: 적정"} {
++	for _, op := range []string{"(별도)적정의견 (연결)적정의견", "감사의견: 적정"} {
+ 		if v := dartAuditCurrentVerdict(auditSynth(op)); v.Outcome != DartAuditPass {
+ 			t.Errorf("%q verdict = %+v, want pass", op, v)
+ 		}
+ 	}
++	// D10 144 (가): 「적정함」 은 허용 꼴(끝 · 「의견」 · 구분 기호 · 「강조사항」)이 아니라 확인 불가(옛 기대는 통과)
++	if v := dartAuditCurrentVerdict(auditSynth("적정함")); v.Outcome != DartAuditUnconfirmed || v.Unconfirmed != dartAuditOpinionUnknown {
++		t.Errorf("「적정함」 verdict = %+v, want 확인 불가", v)
++	}
+ }
+ 
+ // S3 생존 g4: 당기 표지가 기간 이름 끝에 있지 않아도 당기 행(전부 합성 — 표본 기간 이름은 전부 「(당기)」 로 끝남).
+diff --git a/tools/a233-lane-paper-compare/r1_pin_test.go b/tools/a233-lane-paper-compare/r1_pin_test.go
+index d55243881..bc5824542 100644
+--- a/tools/a233-lane-paper-compare/r1_pin_test.go
++++ b/tools/a233-lane-paper-compare/r1_pin_test.go
+@@ -251,6 +251,8 @@ var r1MirrorRefs = map[string][]string{
+ 	"rule.dividend.us_no_dividend_fiscal_years": {"dividendUSNoDividendFiscalYears"},
+ 	"rule.audit.negation_window_runes":          {"dartAuditNegationWindow"},
+ 	"rule.audit.clean_term_window_runes":        {"dartAuditCleanTermWindow"},
++	"rule.audit.clean_opinion_word":             {"dartAuditCleanOpinion"},
++	"rule.audit.clean_tail_words":               {"dartAuditCleanTails"},
+ 	"report.prelim_weeks":                       {"prelimWeeks"},
+ 	"report.neutral_warn.over_num":              {"reportNeutralWarnOverNum"},
+ 	"report.neutral_warn.over_den":              {"reportNeutralWarnOverDen"},
+diff --git a/tools/a233-lane-paper-compare/r1f_editions_test.go b/tools/a233-lane-paper-compare/r1f_editions_test.go
+index 509910b91..b87dbf7c8 100644
+--- a/tools/a233-lane-paper-compare/r1f_editions_test.go
++++ b/tools/a233-lane-paper-compare/r1f_editions_test.go
+@@ -15,10 +15,11 @@ import (
+ // rulesPastEditions 는 지난 판 → 그 파일 바이트의 sha256 전문임(docs/a233-rules-editions.md 판 표와 같은 값).
+ // 판을 올리면 바로 앞 판(올리기 전의 rulesMirrorEdition)을 이 표에 더함 — 안 더하면 아래 시험의 「표에 없는 파일」 이 실패함.
+ var rulesPastEditions = map[string]string{
+-	"2026-12-13": "391b1e9ac53721ac238d28da26523d0a220a91a146b721558f81dcb430ef2d1e",
+-	"2026-12-14": "cc5e15be82ce1d6fe21fcf9af132b68e6fc4ddcb2e2fc65a347640f9ddefac1d",
+-	"2026-12-15": "d42dbbc5b5724afb5a90394e4cee3a0a1b5dcb19f203037b681fa8410bcb2b52", // r1k(판 올림 2026-12-15 → 2026-12-20)에서 더함
+-	"2026-12-20": "f280bc9d4fb2dc3e839e47df18219b421d3367f1a8818887f917777acc47e00d", // r1l(판 올림 2026-12-20 → 2026-12-20b)에서 더함
++	"2026-12-13":  "391b1e9ac53721ac238d28da26523d0a220a91a146b721558f81dcb430ef2d1e",
++	"2026-12-14":  "cc5e15be82ce1d6fe21fcf9af132b68e6fc4ddcb2e2fc65a347640f9ddefac1d",
++	"2026-12-15":  "d42dbbc5b5724afb5a90394e4cee3a0a1b5dcb19f203037b681fa8410bcb2b52", // r1k(판 올림 2026-12-15 → 2026-12-20)에서 더함
++	"2026-12-20":  "f280bc9d4fb2dc3e839e47df18219b421d3367f1a8818887f917777acc47e00d", // r1l(판 올림 2026-12-20 → 2026-12-20b)에서 더함
++	"2026-12-20b": "58b60f2a0219f93ea5d14e0727e60ea3773f21d069524be720f9274c4670fe62", // 리뷰 넷 수리(판 올림 2026-12-20b → 2026-12-21, D10 144)에서 더함
+ }
+ 
+ // TestRulesPastEditionFilesKept 는 ① 지금 판이 지난 판 표에 없음(판을 안 올렸거나 옛 판으로 되돌린 것을 잡음) ② 지난 판 파일마다
+diff --git a/tools/a233-lane-paper-compare/rules_dump_test.go b/tools/a233-lane-paper-compare/rules_dump_test.go
+index 3db644814..512982438 100644
+--- a/tools/a233-lane-paper-compare/rules_dump_test.go
++++ b/tools/a233-lane-paper-compare/rules_dump_test.go
+@@ -418,6 +418,7 @@ var rulesNewLeaves = []string{
+ 	"rule.score.debt_low", "rule.score.yield_high", "rule.earnings.window_trading_days", "rule.form4.window_days", "rule.form4.cluster_min",
+ 	"rule.universe.top.KR", "rule.universe.top.US", "rule.minute.gap_proxy_max_offset_min", "rule.session.auction_label_min.KR", "rule.judge.weeks",
+ 	"rule.judge.min_closes", "rule.dividend.us_no_dividend_fiscal_years", "rule.audit.negation_window_runes", "rule.audit.clean_term_window_runes",
++	"rule.audit.clean_opinion_word", "rule.audit.clean_tail_words",
+ 	"report.prelim_weeks", "report.neutral_warn.over_num", "report.neutral_warn.over_den", "report.neutral_warn.rule",
+ 	"report.target_deep.high52_ratio",
+ 	"seed.cash.KR", "seed.cash.US",
+diff --git a/tools/a233-lane-paper-compare/run_w2b_test.go b/tools/a233-lane-paper-compare/run_w2b_test.go
+index 4803541f2..75e48f3a4 100644
+--- a/tools/a233-lane-paper-compare/run_w2b_test.go
++++ b/tools/a233-lane-paper-compare/run_w2b_test.go
+@@ -160,7 +160,8 @@ func usLaneARun(t *testing.T, gap, dropForm4 bool) ([]byte, StageAccounts, *runW
+ 	f.series[officialStockKey("AAPL", "1m")] = runSeries(t, "USD", append(minuteDay(t, MarketUS, d0, "1270", nil), minuteDay(t, MarketUS, d1, "1270", nil)...))
+ 	f.routes["/api/v1/stocks/all"] = func(q url.Values) string {
+ 		if q.Get("market") != "NASDAQ" {
+-			return `[]`
++			// 목록은 비지 않게 둠(빈 목록은 후보군 확인 불가 — 리뷰 A④). NYSX 는 상세가 없어 후보군에 들지 않음.
++			return `[{"symbol":"NYSX","name":"n","securityType":"STOCK","isCommonShare":true,"isinCode":"X0"}]`
+ 		}
+ 		return `[{"symbol":"AAPL","name":"n","securityType":"STOCK","isCommonShare":true,"isinCode":"X"}]`
+ 	}
+diff --git a/tools/a233-lane-paper-compare/run_w2c_test.go b/tools/a233-lane-paper-compare/run_w2c_test.go
+index 9f1185271..08daf3b8c 100644
+--- a/tools/a233-lane-paper-compare/run_w2c_test.go
++++ b/tools/a233-lane-paper-compare/run_w2c_test.go
+@@ -220,7 +220,8 @@ func usSkipWorld(t *testing.T) (*runWorld, []string) {
+ 	f.series[officialStockKey("NVDA", "1d")] = runSeries(t, "USD", dailyAsBars(dailyFor(t, MarketUS, all, laneAPullback(262))))
+ 	f.routes["/api/v1/stocks/all"] = func(q url.Values) string {
+ 		if q.Get("market") != "NASDAQ" {
+-			return `[]`
++			// 목록은 비지 않게 둠(빈 목록은 후보군 확인 불가 — 리뷰 A④). NYSX 는 상세가 없어 후보군에 들지 않음.
++			return `[{"symbol":"NYSX","name":"n","securityType":"STOCK","isCommonShare":true,"isinCode":"X0"}]`
+ 		}
+ 		return `[{"symbol":"AAPL","name":"n","securityType":"STOCK","isCommonShare":true,"isinCode":"X1"},{"symbol":"NVDA","name":"n","securityType":"STOCK","isCommonShare":true,"isinCode":"X2"}]`
+ 	}
+diff --git a/tools/a233-lane-paper-compare/s6_audit_clause_test.go b/tools/a233-lane-paper-compare/s6_audit_clause_test.go
+index ee04af884..1abdbdb60 100644
+--- a/tools/a233-lane-paper-compare/s6_audit_clause_test.go
++++ b/tools/a233-lane-paper-compare/s6_audit_clause_test.go
+@@ -245,15 +245,17 @@ func TestDartAuditS6FormatChars(t *testing.T) {
+ func TestDartAuditS6CleanDenialWindow(t *testing.T) {
+ 	g := func(n int) string { return strings.Repeat("가", n) }
+ 	for _, w := range []string{"아니", "거절"} {
+-		s6Want(t, "적정"+g(8)+w, DartAuditUnconfirmed, "", dartAuditOpinionUnknown) // 11~12자째
+-		s6Want(t, "적정"+g(9)+w, DartAuditPass, "", "")                             // 12~13자째(창에 반만)
+-		for _, sep := range []string{".", ")", "\n", "…", "(연결)", "（별도）"} {       // 절 경계 · NFKC 가 만드는 마침표 · 범위 표지를 넘어도 부정
++		// D10 144 (가): 글자가 바로 이어지면 허용 꼴이 아니라 창과 무관하게 확인 불가 — 창 경계는 구분 기호 「.」 뒤에서 잼(허용 꼴이라 창만 판정을 가름)
++		s6Want(t, "적정."+g(7)+w, DartAuditUnconfirmed, "", dartAuditOpinionUnknown) // 11~12자째
++		s6Want(t, "적정."+g(8)+w, DartAuditPass, "", "")                             // 12~13자째(창에 반만)
++		s6Want(t, "적정"+g(9)+w, DartAuditUnconfirmed, "", dartAuditOpinionUnknown)  // 옛 기대는 통과(창 밖) — 이제 「적정가…」 가 허용 꼴이 아님
++		for _, sep := range []string{".", ")", "\n", "…", "(연결)", "（별도）"} {        // 절 경계 · NFKC 가 만드는 마침표 · 범위 표지를 넘어도 부정
+ 			s6Want(t, "적정"+sep+w, DartAuditUnconfirmed, "", dartAuditOpinionUnknown) // 「적정의견\n거절」 은 「의견거절」 이 먼저 잡으므로 「의견」 을 뺌
+ 		}
+ 	}
+ 	s6Want(t, "적정(연결)이 아님", DartAuditUnconfirmed, "", dartAuditOpinionUnknown)
+ 	// D10 85 의 2: 「아님」 은 용어(· 범위 표지 · 조사 하나) 바로 뒤일 때만 — 12자 창 · 마침표 · 닫는 괄호 너머는 지우지 않음(W3c-A 가 뒤집음)
+-	for _, op := range []string{"적정" + g(8) + "아님", "적정.아님", "적정)아님", "적정…아님"} {
++	for _, op := range []string{"적정." + g(7) + "아님", "적정.아님", "적정)아님", "적정…아님"} { // 첫 꼴은 D10 144 (가)로 「.」 을 끼움(옛 꼴 「적정가…아님」 은 이제 확인 불가)
+ 		s6Want(t, op, DartAuditPass, "", "")
+ 	}
+ 	for _, op := range []string{"적정아님", "적정\n아님", "적정(연결)아님", "적정（별도）아님", "적정의견(별도)가 아님"} {
+@@ -261,9 +263,10 @@ func TestDartAuditS6CleanDenialWindow(t *testing.T) {
+ 	}
+ 	// 한 「적정」 이라도 부정되면 확인 불가(다른 「적정」 이 멀쩡해도)
+ 	s6Want(t, "(연결)적정의견\n(별도)적정의견이 아님", DartAuditUnconfirmed, "", dartAuditOpinionUnknown)
+-	// 「없 · 않」 은 「적정」 을 지우지 않음
+-	s6Want(t, "적정의견 없음", DartAuditPass, "", "")
+-	s6Want(t, "적정하지 않음", DartAuditPass, "", "")
++	// 「없 · 않」 은 부정 낱말이 아니지만(구분 기호 뒤면 통과), 용어에 글자로 이어 붙으면 허용 꼴이 아니라 확인 불가(D10 144 (가) — 옛 기대는 둘 다 통과)
++	s6Want(t, "적정의견. 강조사항 없음", DartAuditPass, "", "")
++	s6Want(t, "적정의견 없음", DartAuditUnconfirmed, "", dartAuditOpinionUnknown)
++	s6Want(t, "적정하지 않음", DartAuditUnconfirmed, "", dartAuditOpinionUnknown)
+ }
+ 
+ // S5 Manager 생존 m4(review §33): 앞 창 낱말은 「면제」 두 글자 통째 — 「면」 만 있으면 지우지 않음.
+diff --git a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+index 60c0e67b5..7af213dea 100644
+--- a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
++++ b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+@@ -1,5 +1,5 @@
+ # a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2026-02-26 (관측 시작 2026-02-24, 마지막 상태 2026-02-26 — 두 시장 중 이른 쪽, 0주)
+-규칙 판 — 기록: 2026-12-20b (sha256 58b60f2a0219) 단계 12
++규칙 판 — 기록: 2026-12-21 (sha256 b6e2f0c92d4f) 단계 12
+ 
+ ## 한계 — 먼저 읽을 것
+ 
+diff --git a/tools/a233-lane-paper-compare/w3ca4_test.go b/tools/a233-lane-paper-compare/w3ca4_test.go
+index 43ec993bf..7440dffd1 100644
+--- a/tools/a233-lane-paper-compare/w3ca4_test.go
++++ b/tools/a233-lane-paper-compare/w3ca4_test.go
+@@ -74,10 +74,11 @@ func TestW3ca4D1089TermForms(t *testing.T) {
+ 	for _, op := range []string{"한정의견 강조사항 없음", "한정의견 - 강조사항 없음", "한정의견 강조사항 아님"} {
+ 		w3ca4Fire(t, op, true)
+ 	}
+-	// 예외는 「한정」 쪽에만 — 「적정」 쪽 용어 바로 뒤 「없음」 · 「해당없음」 은 「적정」 을 부정하지 않음(판정 그대로 통과)
++	// 예외는 「한정」 쪽에만 — 「적정」 쪽 용어 바로 뒤 「없음」 · 「해당없음」 은 통과도 비적정도 아닌 확인 불가
++	// (D10 144 (가): 허용 꼴이 아님 — 옛 기대는 통과. 「적정의견이 없다」 로도 읽히는 꼴이라 매수 허용으로 두지 않음)
+ 	for _, op := range []string{"적정의견 없음", "적정의견 해당 없음"} {
+-		if o, _, _ := dartAuditClassify(&op); o != DartAuditPass {
+-			t.Errorf("%q → %s, want pass", op, o)
++		if o, _, _ := dartAuditClassify(&op); o != DartAuditUnconfirmed {
++			t.Errorf("%q → %s, want unconfirmed", op, o)
+ 		}
+ 	}
+ }
+diff --git a/tools/a233-lane-paper-compare/w3ca5_test.go b/tools/a233-lane-paper-compare/w3ca5_test.go
+index b43eb312d..fcd9570ab 100644
+--- a/tools/a233-lane-paper-compare/w3ca5_test.go
++++ b/tools/a233-lane-paper-compare/w3ca5_test.go
+@@ -57,7 +57,14 @@ func TestW3ca5DoubleNegationAniHal(t *testing.T) {
+ // TestW3ca5CleanSideUnchanged 는 예외 넷 · 「을 · 를」 이 「적정」 쪽에 번지지 않음을 고정함 — 출처: 브리프 「「한정」 쪽에만」 · 「「적정」 판정 전부 건드리지 않음」.
+ // 「적정」 쪽 용어 바로 뒤 낱말은 「아님」 하나 · 조사는 「이 가 은 는 도」 그대로라 아래는 전부 A4 와 같은 통과.
+ func TestW3ca5CleanSideUnchanged(t *testing.T) {
+-	for _, op := range []string{"적정의견 없습니다", "적정의견 해당사항 없음", "적정의견을 표명하지 않았습니다", "적정의견을 내지 않았습니다", "적정의견을 아님", "적정의견(별도)를 아님"} {
++	// D10 144 (가): 아래 다섯은 「한정」 쪽 예외가 번져서가 아니라 「적정」 뒤가 허용 꼴이 아니라서 확인 불가(옛 기대는 통과) — 비적정은 여전히 아님
++	for _, op := range []string{"적정의견 없습니다", "적정의견 해당사항 없음", "적정의견을 표명하지 않았습니다", "적정의견을 내지 않았습니다", "적정의견을 아님"} {
++		if o, _, _ := dartAuditClassify(&op); o != DartAuditUnconfirmed {
++			t.Errorf("%q → %s, want unconfirmed", op, o)
++		}
++	}
++	// 범위 표지가 바로 붙은 꼴은 허용 꼴(구분 기호)이고 조사 「를」 은 「적정」 쪽 조사가 아니라 「아님」 이 안 걸림 — A4 와 같은 통과
++	if op := "적정의견(별도)를 아님"; true {
+ 		if o, _, _ := dartAuditClassify(&op); o != DartAuditPass {
+ 			t.Errorf("%q → %s, want pass", op, o)
+ 		}
+@@ -101,9 +108,10 @@ func TestW3ca5ReviewGaps(t *testing.T) {
+ 	} {
+ 		w3ca4Fire(t, op, false)
+ 	}
+-	// 「적정」 쪽 창 17 의 위쪽 경계 — 18자 꼴의 「아님」 은 창 밖이라 「적정」 이 남아 통과(19 로 늘면 확인 불가로 바뀜)
++	// 「적정」 쪽 창 17 의 위쪽 경계였던 18자 꼴 — D10 144 (가)부터 「적정감사의견」 이 허용 꼴이 아니라(「감」 이 이어짐) 창과 무관하게 확인 불가(옛 기대는 통과).
++	// 허용 꼴로는 18 · 19자 꼴을 만들 수 없어(「의견」 2 + 범위 표지 4의 배수 + 조사 1 + 「아님」 2) 창 17 ~ 19 는 판정이 같음.
+ 	op := "적정감사의견(연결)(별도)(연결)아님"
+-	if o, _, _ := dartAuditClassify(&op); o != DartAuditPass {
+-		t.Errorf("%q → %s, want pass", op, o)
++	if o, _, _ := dartAuditClassify(&op); o != DartAuditUnconfirmed {
++		t.Errorf("%q → %s, want unconfirmed", op, o)
+ 	}
+ }
+diff --git a/tools/a233-lane-paper-compare/w3ca_test.go b/tools/a233-lane-paper-compare/w3ca_test.go
+index 1e52a9b47..8811cfc57 100644
+--- a/tools/a233-lane-paper-compare/w3ca_test.go
++++ b/tools/a233-lane-paper-compare/w3ca_test.go
+@@ -382,8 +382,8 @@ func TestW3caAuditLS1Assembly(t *testing.T) {
+ 	}{
+ 		{"double negation fires", w3caAuditBody(t, corp, rcept, "제10기(당기)", "감사범위 제한으로 한정감사의견을 표명하지 않을 수 없었습니다."), true, LogicStopAuditNonClean, "", "한정",
+ 			"감사범위 제한으로 한정감사의견을 표명하지 않을 수 없었습니다"},
+-		{"negated term form passes", w3caAuditBody(t, corp, rcept, "제10기(당기)", "적정의견입니다. 감사범위는 한정 의견이 아님"), false, "", "", "", ""},
+-		{"detached scope mark passes (S6 n3)", w3caAuditBody(t, corp, rcept, "제10기(당기)", "적정의견입니다. 감사범위가 한정되지 않습니다(별도)"), false, "", "", "", ""},
++		{"negated term form passes", w3caAuditBody(t, corp, rcept, "제10기(당기)", "적정의견. 감사범위는 한정 의견이 아님"), false, "", "", "", ""},
++		{"detached scope mark passes (S6 n3)", w3caAuditBody(t, corp, rcept, "제10기(당기)", "적정의견. 감사범위가 한정되지 않습니다(별도)"), false, "", "", "", ""},
+ 		{"full-width current mark", w3caAuditBody(t, corp, rcept, "제10기（당기）", "의견거절"), true, LogicStopAuditNonClean, "", "의견거절", "의견거절"},
+ 		{"unconfirmed keeps the holding", w3caAuditBody(t, corp, rcept, "제10기(당기)", "의견 미기재"), false, "<undecided>", dartAuditOpinionUnknown, "", "의견 미기재"},
+ 		{"filed after the stage day", w3caAuditBody(t, corp, "20261201000100", "제10기(당기)", "의견거절"), false, "<undecided>", "audit_filed_after_stage", "", ""},
+@@ -473,8 +473,10 @@ func TestW3caAuditParserEdges(t *testing.T) {
+ 		op   string
+ 		want DartAuditOutcome
+ 	}{
+-		{"적정의견입니다. 감사범위가 한정되지 않습니다(별도)", DartAuditPass},
+-		{"적정의견입니다. 감사범위가 한정되지 않습니다 (연결)", DartAuditPass},
++		// 운반 문장을 「적정의견입니다.」 → 「적정의견.」 으로 바꿈(D10 144 (가) — 「입니다」 가 이어지면 허용 꼴이 아니라 확인 불가, 이 시험이 재는 것은 「한정」 쪽)
++		{"적정의견. 감사범위가 한정되지 않습니다(별도)", DartAuditPass},
++		{"적정의견. 감사범위가 한정되지 않습니다 (연결)", DartAuditPass},
++		{"적정의견입니다. 감사범위가 한정되지 않습니다(별도)", DartAuditUnconfirmed},
+ 		{"적정(연결), 한정(별도) - 강조사항 없음", DartAuditNonClean},
+ 	} {
+ 		if out, _, _ := dartAuditClassify(&c.op); out != c.want {
+@@ -581,7 +583,7 @@ func TestW3caD1085S6Four(t *testing.T) {
+ 		// 4
+ 		{"적정의견을 표명할 수 없음", DartAuditUnconfirmed},
+ 		{"적정감사의견을 표명할 수 없었습니다", DartAuditUnconfirmed},
+-		{"적정의견을 표명하지 않을 수 없었습니다", DartAuditPass},
++		{"적정의견을 표명하지 않을 수 없었습니다", DartAuditUnconfirmed}, // D10 144 (가) — 이중 부정(뜻은 긍정)도 허용 꼴이 아니라 확인 불가(옛 기대는 통과, D10 85 의 4)
+ 	} {
+ 		if out, _, _ := dartAuditClassify(&c.op); out != c.want {
+ 			t.Errorf("%q: %s, want %s", c.op, out, c.want)

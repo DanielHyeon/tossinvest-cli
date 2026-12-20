@@ -382,8 +382,8 @@ func TestW3caAuditLS1Assembly(t *testing.T) {
 	}{
 		{"double negation fires", w3caAuditBody(t, corp, rcept, "제10기(당기)", "감사범위 제한으로 한정감사의견을 표명하지 않을 수 없었습니다."), true, LogicStopAuditNonClean, "", "한정",
 			"감사범위 제한으로 한정감사의견을 표명하지 않을 수 없었습니다"},
-		{"negated term form passes", w3caAuditBody(t, corp, rcept, "제10기(당기)", "적정의견입니다. 감사범위는 한정 의견이 아님"), false, "", "", "", ""},
-		{"detached scope mark passes (S6 n3)", w3caAuditBody(t, corp, rcept, "제10기(당기)", "적정의견입니다. 감사범위가 한정되지 않습니다(별도)"), false, "", "", "", ""},
+		{"negated term form passes", w3caAuditBody(t, corp, rcept, "제10기(당기)", "적정의견. 감사범위는 한정 의견이 아님"), false, "", "", "", ""},
+		{"detached scope mark passes (S6 n3)", w3caAuditBody(t, corp, rcept, "제10기(당기)", "적정의견. 감사범위가 한정되지 않습니다(별도)"), false, "", "", "", ""},
 		{"full-width current mark", w3caAuditBody(t, corp, rcept, "제10기（당기）", "의견거절"), true, LogicStopAuditNonClean, "", "의견거절", "의견거절"},
 		{"unconfirmed keeps the holding", w3caAuditBody(t, corp, rcept, "제10기(당기)", "의견 미기재"), false, "<undecided>", dartAuditOpinionUnknown, "", "의견 미기재"},
 		{"filed after the stage day", w3caAuditBody(t, corp, "20261201000100", "제10기(당기)", "의견거절"), false, "<undecided>", "audit_filed_after_stage", "", ""},
@@ -473,8 +473,10 @@ func TestW3caAuditParserEdges(t *testing.T) {
 		op   string
 		want DartAuditOutcome
 	}{
-		{"적정의견입니다. 감사범위가 한정되지 않습니다(별도)", DartAuditPass},
-		{"적정의견입니다. 감사범위가 한정되지 않습니다 (연결)", DartAuditPass},
+		// 운반 문장을 「적정의견입니다.」 → 「적정의견.」 으로 바꿈(D10 144 (가) — 「입니다」 가 이어지면 허용 꼴이 아니라 확인 불가, 이 시험이 재는 것은 「한정」 쪽)
+		{"적정의견. 감사범위가 한정되지 않습니다(별도)", DartAuditPass},
+		{"적정의견. 감사범위가 한정되지 않습니다 (연결)", DartAuditPass},
+		{"적정의견입니다. 감사범위가 한정되지 않습니다(별도)", DartAuditUnconfirmed},
 		{"적정(연결), 한정(별도) - 강조사항 없음", DartAuditNonClean},
 	} {
 		if out, _, _ := dartAuditClassify(&c.op); out != c.want {
@@ -581,7 +583,7 @@ func TestW3caD1085S6Four(t *testing.T) {
 		// 4
 		{"적정의견을 표명할 수 없음", DartAuditUnconfirmed},
 		{"적정감사의견을 표명할 수 없었습니다", DartAuditUnconfirmed},
-		{"적정의견을 표명하지 않을 수 없었습니다", DartAuditPass},
+		{"적정의견을 표명하지 않을 수 없었습니다", DartAuditUnconfirmed}, // D10 144 (가) — 이중 부정(뜻은 긍정)도 허용 꼴이 아니라 확인 불가(옛 기대는 통과, D10 85 의 4)
 	} {
 		if out, _, _ := dartAuditClassify(&c.op); out != c.want {
 			t.Errorf("%q: %s, want %s", c.op, out, c.want)

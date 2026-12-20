@@ -1,0 +1,30 @@
+{
+  "file": "tools/a233-lane-paper-compare/source_record.go",
+  "source_sha256": "07aab3b18d67c428f5b5929affa590f3245be982fd57f2dcbbfa143fbbfe60b7",
+  "package": "main",
+  "function": "tokenEnded",
+  "receiver": "sourceRecorder",
+  "signature": "sourceRecorder.tokenEnded(params=0, results=1)",
+  "start": {
+    "line": 61,
+    "column": 1
+  },
+  "end": {
+    "line": 61,
+    "column": 66
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 61,
+        "column": 46
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

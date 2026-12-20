@@ -57,7 +57,14 @@ func TestW3ca5DoubleNegationAniHal(t *testing.T) {
 // TestW3ca5CleanSideUnchanged 는 예외 넷 · 「을 · 를」 이 「적정」 쪽에 번지지 않음을 고정함 — 출처: 브리프 「「한정」 쪽에만」 · 「「적정」 판정 전부 건드리지 않음」.
 // 「적정」 쪽 용어 바로 뒤 낱말은 「아님」 하나 · 조사는 「이 가 은 는 도」 그대로라 아래는 전부 A4 와 같은 통과.
 func TestW3ca5CleanSideUnchanged(t *testing.T) {
-	for _, op := range []string{"적정의견 없습니다", "적정의견 해당사항 없음", "적정의견을 표명하지 않았습니다", "적정의견을 내지 않았습니다", "적정의견을 아님", "적정의견(별도)를 아님"} {
+	// D10 144 (가): 아래 다섯은 「한정」 쪽 예외가 번져서가 아니라 「적정」 뒤가 허용 꼴이 아니라서 확인 불가(옛 기대는 통과) — 비적정은 여전히 아님
+	for _, op := range []string{"적정의견 없습니다", "적정의견 해당사항 없음", "적정의견을 표명하지 않았습니다", "적정의견을 내지 않았습니다", "적정의견을 아님"} {
+		if o, _, _ := dartAuditClassify(&op); o != DartAuditUnconfirmed {
+			t.Errorf("%q → %s, want unconfirmed", op, o)
+		}
+	}
+	// 범위 표지가 바로 붙은 꼴은 허용 꼴(구분 기호)이고 조사 「를」 은 「적정」 쪽 조사가 아니라 「아님」 이 안 걸림 — A4 와 같은 통과
+	if op := "적정의견(별도)를 아님"; true {
 		if o, _, _ := dartAuditClassify(&op); o != DartAuditPass {
 			t.Errorf("%q → %s, want pass", op, o)
 		}
@@ -101,9 +108,10 @@ func TestW3ca5ReviewGaps(t *testing.T) {
 	} {
 		w3ca4Fire(t, op, false)
 	}
-	// 「적정」 쪽 창 17 의 위쪽 경계 — 18자 꼴의 「아님」 은 창 밖이라 「적정」 이 남아 통과(19 로 늘면 확인 불가로 바뀜)
+	// 「적정」 쪽 창 17 의 위쪽 경계였던 18자 꼴 — D10 144 (가)부터 「적정감사의견」 이 허용 꼴이 아니라(「감」 이 이어짐) 창과 무관하게 확인 불가(옛 기대는 통과).
+	// 허용 꼴로는 18 · 19자 꼴을 만들 수 없어(「의견」 2 + 범위 표지 4의 배수 + 조사 1 + 「아님」 2) 창 17 ~ 19 는 판정이 같음.
 	op := "적정감사의견(연결)(별도)(연결)아님"
-	if o, _, _ := dartAuditClassify(&op); o != DartAuditPass {
-		t.Errorf("%q → %s, want pass", op, o)
+	if o, _, _ := dartAuditClassify(&op); o != DartAuditUnconfirmed {
+		t.Errorf("%q → %s, want unconfirmed", op, o)
 	}
 }

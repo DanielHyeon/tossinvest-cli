@@ -1,0 +1,72 @@
+key: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+--- old ---
+func (r *sourceRecorder) RoundTrip(req *http.Request) (*http.Response, error) {
+	name := ""
+	if req.Method == http.MethodGet {
+		name = officialEndpointName(req.URL.Path)
+	}
+	why := ""
+	switch {
+	case name == "" && !(req.Method == http.MethodPost && req.URL.Path == officialTokenPath):
+		why = "outside the read allow list"
+	case !r.sameOrigin(req.URL):
+		why = "outside the allowed origin"
+	}
+	if why != "" {
+
+		if req.Body != nil {
+			req.Body.Close()
+		}
+		return nil, fmt.Errorf("a233: %s request %s refused", req.Method, why)
+	}
+	resp, err := r.base.RoundTrip(req)
+	if err != nil || name == "" || resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return resp, err
+	}
+	body, err := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if err != nil {
+
+		return nil, err
+	}
+	sum := sha256.Sum256(body)
+	r.recs = append(r.recs, SourceRecord{Endpoint: name, FetchedAt: r.now().UTC().Format(time.RFC3339Nano), SHA256: hex.EncodeToString(sum[:])})
+	resp.Body = io.NopCloser(bytes.NewReader(body))
+	return resp, nil
+}
+--- new ---
+func (r *sourceRecorder) RoundTrip(req *http.Request) (*http.Response, error) {
+	name := ""
+	if req.Method == http.MethodGet {
+		name = officialEndpointName(req.URL.Path)
+	}
+	why := ""
+	switch {
+	case name == "" && !(req.Method == http.MethodPost && req.URL.Path == officialTokenPath):
+		why = "outside the read allow list"
+	case !r.sameOrigin(req.URL):
+		why = "outside the allowed origin"
+	}
+	if why != "" {
+
+		if req.Body != nil {
+			req.Body.Close()
+		}
+		return nil, fmt.Errorf("a233: %s request %s refused", req.Method, why)
+	}
+	r.tokenLast = name == ""
+	resp, err := r.base.RoundTrip(req)
+	if err != nil || name == "" || resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return resp, err
+	}
+	body, err := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if err != nil {
+
+		return nil, err
+	}
+	sum := sha256.Sum256(body)
+	r.recs = append(r.recs, SourceRecord{Endpoint: name, FetchedAt: r.now().UTC().Format(time.RFC3339Nano), SHA256: hex.EncodeToString(sum[:])})
+	resp.Body = io.NopCloser(bytes.NewReader(body))
+	return resp, nil
+}

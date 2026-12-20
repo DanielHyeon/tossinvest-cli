@@ -181,6 +181,11 @@ func laneALogicUS(ctx context.Context, ds *discSession, ciks map[string]int, sym
 		rec.Missing = append(rec.Missing, "no_periodic_report")
 		return rec, nil
 	}
+	if ef.LatestDropped != "" {
+		// 더 늦게 접수된 보고서를 해석이 버림 — 아래 last 는 최신이 아닐 수 있어 ① 을 판정하지 않음(판정 불가, 리뷰 C2). 점수(assemble_lanea.go)와 같은 판정.
+		rec.Missing = append(rec.Missing, edgarMissLatestDropped)
+		return rec, nil
+	}
 	last := ef.Reports[len(ef.Reports)-1].Report // parseEdgarFacts 가 (회계연도, 종류) 순으로 정렬함
 	rec.Latest = fmt.Sprintf("%d %s", last.FiscalYear, last.Kind)
 	reports := make([]ValReport, 0, len(ef.Reports))

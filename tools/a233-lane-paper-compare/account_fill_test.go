@@ -314,7 +314,9 @@ func TestRegimeReduceAfterReasonSells(t *testing.T) {
 }
 
 // TestUnjudgedRegimeBlocksNewOnly 는 spec 「데이터 결손으로 판정 불가인 날」임(사람 결정): 200봉 미만 국면은 악화로 세지 않아
-// 축소 매도가 없고, 새 포지션 주문은 A·B 모두 만들지 않음(regime_unavailable). 기존 B 보유분의 레그 추가는 방어일 규칙대로 남음.
+// 축소 매도가 없고, 새 포지션 주문은 A·B 모두 만들지 않음(regime_unavailable). 기존 B 보유분의 레그 추가도 서지 않음 —
+// 옛 기대(「레그 추가는 방어일 규칙대로 남음」, L 레그 2 주문 1건)를 사람 결정 2026-12-21(리뷰 B1 「추가 매수도 모두 중단」, design D10 144 (사))이 뒤집음.
+// 이름의 「NewOnly」 는 옛 규칙 때 것임(변이 기록들이 이 이름을 인용해 그대로 둠).
 func TestUnjudgedRegimeBlocksNewOnly(t *testing.T) {
 	days := tradingDays(t, "2025-01-01", 300)
 	sc := scenario{m: MarketKR, days: days, index: dailyFor(t, MarketKR, days[101:], risingIndex(199)), daily: map[string][]DailyBar{
@@ -354,11 +356,15 @@ func TestUnjudgedRegimeBlocksNewOnly(t *testing.T) {
 	if err := b.laneBSignals(c, evalLaneB(c), &blog); err != nil {
 		t.Fatal(err)
 	}
-	if len(b.Orders) != 1 || b.Orders[0].Symbol != "L" || b.Orders[0].Leg != 2 {
-		t.Errorf("B orders %+v, want only the L leg 2 add", b.Orders)
+	if len(b.Orders) != 0 {
+		t.Errorf("B orders %+v, want none (no new entry and no leg add on an unjudged day)", b.Orders)
 	}
-	if e := blog.Events; len(e) != 1 || e[0].Symbol != "N" || e[0].Kind != EventNotHeld || e[0].Reason != "regime_unavailable" {
-		t.Errorf("B events %+v, want N not_held regime_unavailable", e)
+	if e := blog.Events; len(e) != 2 || e[0].Symbol != "L" || e[0].Kind != EventLegBlocked || e[0].Reason != "regime_unavailable" ||
+		e[1].Symbol != "N" || e[1].Kind != EventNotHeld || e[1].Reason != "regime_unavailable" {
+		t.Errorf("B events %+v, want L leg_blocked and N not_held, both regime_unavailable", e)
+	}
+	if p := b.Positions[0]; p.Legs != 1 || p.LastLegDate != days[290] {
+		t.Errorf("B position %+v, want the leg step unspent", p)
 	}
 }
 

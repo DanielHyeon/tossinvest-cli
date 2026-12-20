@@ -418,6 +418,7 @@ var rulesNewLeaves = []string{
 	"rule.score.debt_low", "rule.score.yield_high", "rule.earnings.window_trading_days", "rule.form4.window_days", "rule.form4.cluster_min",
 	"rule.universe.top.KR", "rule.universe.top.US", "rule.minute.gap_proxy_max_offset_min", "rule.session.auction_label_min.KR", "rule.judge.weeks",
 	"rule.judge.min_closes", "rule.dividend.us_no_dividend_fiscal_years", "rule.audit.negation_window_runes", "rule.audit.clean_term_window_runes",
+	"rule.audit.clean_opinion_word", "rule.audit.clean_tail_words",
 	"report.prelim_weeks", "report.neutral_warn.over_num", "report.neutral_warn.over_den", "report.neutral_warn.rule",
 	"report.target_deep.high52_ratio",
 	"seed.cash.KR", "seed.cash.US",

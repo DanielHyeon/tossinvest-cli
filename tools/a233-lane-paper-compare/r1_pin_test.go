@@ -251,6 +251,8 @@ var r1MirrorRefs = map[string][]string{
 	"rule.dividend.us_no_dividend_fiscal_years": {"dividendUSNoDividendFiscalYears"},
 	"rule.audit.negation_window_runes":          {"dartAuditNegationWindow"},
 	"rule.audit.clean_term_window_runes":        {"dartAuditCleanTermWindow"},
+	"rule.audit.clean_opinion_word":             {"dartAuditCleanOpinion"},
+	"rule.audit.clean_tail_words":               {"dartAuditCleanTails"},
 	"report.prelim_weeks":                       {"prelimWeeks"},
 	"report.neutral_warn.over_num":              {"reportNeutralWarnOverNum"},
 	"report.neutral_warn.over_den":              {"reportNeutralWarnOverDen"},

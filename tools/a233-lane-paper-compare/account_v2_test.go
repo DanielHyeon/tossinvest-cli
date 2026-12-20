@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -43,10 +44,15 @@ func humanPos(entryATR string) Position {
 
 // humanDay 는 계좌 B 가 pos 를 든 채 D 를 맞는 입력임: 일봉 30개 모두 TR = tr(저가 140,000 · 고가 140,000 + tr · 종가 145,000 → ATR14 = tr),
 // D 일봉 종가만 closeD(D 의 TR 도 tr). D 분봉은 140,000 으로 채우고 bars 를 덮음.
+// 거래일 · 지수는 D 까지 230일(국면이 판정되는 날 — 200봉 미만이면 판정 불가라 물타기 주문이 안 섬, 리뷰 B1 · design D10 144 (사)). 종목 봉은 마지막 30일.
 func humanDay(t *testing.T, pos Position, tr int, closeD string, bars map[string]Bar) (Ledger, DayInput, MinuteFills) {
 	t.Helper()
 	days := tradingDays(t, "2026-01-01", 30)
 	d := days[len(days)-1]
+	all := daysEnding(t, d, 230)
+	if !slices.Equal(all[200:], days) {
+		t.Fatalf("fixture: the last 30 of the 230-day calendar are not the stock days")
+	}
 	specs := make([]dspec, len(days))
 	for i := range specs {
 		specs[i] = dspec{"145000", fmt.Sprint(140000 + tr), "140000", "145000", "1000"}
@@ -56,7 +62,7 @@ func humanDay(t *testing.T, pos Position, tr int, closeD string, bars map[string
 	off := RegimeResult{Regime: RegimeOffense}
 	l.Progress[MarketKR] = MarketProgress{Date: days[len(days)-2], Stage: StageDone, Regime: off, LastJudged: off}
 	l.Accounts[1].Positions = []Position{pos}
-	in := DayInput{Market: MarketKR, Date: d, TradingDays: days, IndexDaily: dailyFor(t, MarketKR, days, risingIndex(len(days))),
+	in := DayInput{Market: MarketKR, Date: d, TradingDays: all, IndexDaily: dailyFor(t, MarketKR, all, risingIndex(len(all))),
 		Daily: map[string][]DailyBar{"S": dailyFor(t, MarketKR, days, specs)}, CandidatesB: []CandidateB{candB("S", "0.9")}}
 	fills := fillsFor(MarketKR, d, minuteDay(t, MarketKR, d, "2500", nil), map[string][]Bar{"S": minuteDay(t, MarketKR, d, "140000", bars)})
 	return l, in, fills

@@ -1,0 +1,42 @@
+--- FAIL: TestReview4EmptyListingIsUnconfirmed (0.00s)
+    review4_official_guard_test.go:42: NYSE []: universe {Status:ok Reason: Built:2025-10-27 FetchedAt: Basis:순위 = 발행주식수 × 조회 시점 현재가, 시총 값은 D일 종가로 재계산 Listed:2 Members:[{Symbol:BBB SharesOutstanding:10}] DetailsUnconfirmed:[] PriceUnconfirmed:[]} missing [BND] err <nil>, want unconfirmed NYSE:empty_listing with no members
+    review4_official_guard_test.go:42: NASDAQ []: universe {Status:ok Reason: Built:2025-10-27 FetchedAt: Basis:순위 = 발행주식수 × 조회 시점 현재가, 시총 값은 D일 종가로 재계산 Listed:1 Members:[{Symbol:AAA SharesOutstanding:1000}] DetailsUnconfirmed:[] PriceUnconfirmed:[]} missing [] err <nil>, want unconfirmed NASDAQ:empty_listing with no members
+--- FAIL: TestReview4CalendarEmptyTodayIsUndecidable (0.01s)
+    review4_official_guard_test.go:68: KR 2026-12-04 = {Status:closed Reason:today_date_mismatch Day:{Date: RegularStart:0001-01-01 00:00:00 +0000 UTC RegularEnd:0001-01-01 00:00:00 +0000 UTC PreviousBusinessDay: NextBusinessDay:}}, want undecidable/today_date_missing
+    review4_official_guard_test.go:68: KR 2026-12-07 = {Status:closed Reason:today_date_mismatch Day:{Date: RegularStart:0001-01-01 00:00:00 +0000 UTC RegularEnd:0001-01-01 00:00:00 +0000 UTC PreviousBusinessDay: NextBusinessDay:}}, want undecidable/today_date_missing
+    review4_official_guard_test.go:68: US 2026-12-08 = {Status:closed Reason:today_date_mismatch Day:{Date: RegularStart:0001-01-01 00:00:00 +0000 UTC RegularEnd:0001-01-01 00:00:00 +0000 UTC PreviousBusinessDay: NextBusinessDay:}}, want undecidable/today_date_missing
+    review4_official_guard_test.go:77: run rc 1 err "a233-lane-paper-compare: a233: KR 2025-10-27 is not a trading day (calendar today is another date) (HTTP attempts 3)\n", want the day undecidable (today_date_missing), not a holiday
+--- FAIL: TestReview4RedirectIsTransient (0.33s)
+    review4_official_guard_test.go:108: 300: rc 0 err "" stage written true, want rc 1 with "transient failure (official_api_300)" and no stage
+    review4_official_guard_test.go:108: 302: rc 0 err "" stage written true, want rc 1 with "transient failure (official_api_302)" and no stage
+    review4_official_guard_test.go:108: 399: rc 0 err "" stage written true, want rc 1 with "transient failure (official_api_399)" and no stage
+--- FAIL: TestReview4RedirectStopsTheWindowAsTransient (0.06s)
+    review4_official_guard_test.go:130: stdout "run: 규칙 판 2026-12-20b (sha256 58b60f2a0219)\nrun: KR 2025-10-27 fills 씀\nrun: 창 확인 KR — 걸음 55 · 확인한 가장 이른 날 2025-09-01 · 창의 가장 오래된 봉 2025-04-11 · 창 200봉 가운데 57번째 봉까지 · 구멍 0 · 창 끝 물음 답함 · 멈춘 이유 달력 비정상\nrun: HTTP 시도 62 / 상한 5000\n", want the window stopped with 일시 실패
+--- FAIL: TestReview4TokenExchangeFailureStopsRun (0.09s)
+    --- FAIL: TestReview4TokenExchangeFailureStopsRun/token_500 (0.01s)
+        review4_official_guard_test.go:182: rc 1 err "a233-lane-paper-compare: a233: KR 2025-10-27 fills input: a233: official API transient failure (official_server) — stage not written, rerun later (HTTP attempts 4)\n", want the run stopped on the auth latch
+        review4_official_guard_test.go:188: err "a233-lane-paper-compare: a233: KR 2025-10-27 fills input: a233: official API transient failure (official_server) — stage not written, rerun later (HTTP attempts 4)\n", want (HTTP attempts 5) — the failed exchange counts as one attempt
+    --- FAIL: TestReview4TokenExchangeFailureStopsRun/token_400 (0.02s)
+        review4_official_guard_test.go:182: rc 0 err "", want the run stopped on the auth latch
+        review4_official_guard_test.go:185: token POSTs 2 GETs 5, want exactly 1 POST and 4 GETs (no call after the failed exchange)
+        review4_official_guard_test.go:188: err "", want (HTTP attempts 5) — the failed exchange counts as one attempt
+        review4_official_guard_test.go:191: stage written after a failed token exchange
+    --- FAIL: TestReview4TokenExchangeFailureStopsRun/token_302 (0.02s)
+        review4_official_guard_test.go:182: rc 0 err "", want the run stopped on the auth latch
+        review4_official_guard_test.go:185: token POSTs 2 GETs 5, want exactly 1 POST and 4 GETs (no call after the failed exchange)
+        review4_official_guard_test.go:188: err "", want (HTTP attempts 5) — the failed exchange counts as one attempt
+        review4_official_guard_test.go:191: stage written after a failed token exchange
+    --- FAIL: TestReview4TokenExchangeFailureStopsRun/token_429 (0.01s)
+        review4_official_guard_test.go:182: rc 1 err "a233-lane-paper-compare: a233: KR 2025-10-27 fills input: a233: official API transient failure (official_rate_limited) — stage not written, rerun later (HTTP attempts 4)\n", want the run stopped on the auth latch
+        review4_official_guard_test.go:188: err "a233-lane-paper-compare: a233: KR 2025-10-27 fills input: a233: official API transient failure (official_rate_limited) — stage not written, rerun later (HTTP attempts 4)\n", want (HTTP attempts 5) — the failed exchange counts as one attempt
+    --- FAIL: TestReview4TokenExchangeFailureStopsRun/token_200_without_a_token (0.01s)
+        review4_official_guard_test.go:182: rc 1 err "a233-lane-paper-compare: a233: KR 2025-10-27 fills input: a233: official API transient failure (official_server) — stage not written, rerun later (HTTP attempts 4)\n", want the run stopped on the auth latch
+        review4_official_guard_test.go:188: err "a233-lane-paper-compare: a233: KR 2025-10-27 fills input: a233: official API transient failure (official_server) — stage not written, rerun later (HTTP attempts 4)\n", want (HTTP attempts 5) — the failed exchange counts as one attempt
+    --- FAIL: TestReview4TokenExchangeFailureStopsRun/token_transport_error (0.01s)
+        review4_official_guard_test.go:182: rc 1 err "a233-lane-paper-compare: a233: KR 2025-10-27 fills input: a233: official API transient failure (official_transport) — stage not written, rerun later (HTTP attempts 4)\n", want the run stopped on the auth latch
+        review4_official_guard_test.go:188: err "a233-lane-paper-compare: a233: KR 2025-10-27 fills input: a233: official API transient failure (official_transport) — stage not written, rerun later (HTTP attempts 4)\n", want (HTTP attempts 5) — the failed exchange counts as one attempt
+    --- FAIL: TestReview4TokenExchangeFailureStopsRun/token_401 (0.01s)
+        review4_official_guard_test.go:188: err "a233-lane-paper-compare: a233: KR 2025-10-27 fills input: a233: official API auth failed — stage not written (HTTP attempts 4)\n", want (HTTP attempts 5) — the failed exchange counts as one attempt
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.491s
+FAIL

@@ -176,7 +176,7 @@ func (s *officialSupplier) windowCall(date string) (officialCalendarResult, stri
 	if s.a.AuthStopped() {
 		return res, "", errors.New("a233: official API auth failed — stage not written")
 	}
-	if officialTransientReasons[res.Reason] || res.Reason == officialReasonCallCap {
+	if officialTransient(res.Reason) || res.Reason == officialReasonCallCap {
 		return res, windowStopTransient, nil
 	}
 	return res, "", nil

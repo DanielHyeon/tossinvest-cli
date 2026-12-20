@@ -22,7 +22,7 @@ type dayCtx struct {
 	marks      map[string]*big.Rat // D 이하 마지막 종가 — 신호 단계 평가 가격(거래정지 등으로 D 봉이 없는 보유 종목도 평가해 다른 종목 매도를 막지 않음)
 	regime     RegimeResult        // D 마감 국면
 	worsened   bool                // 마지막으로 판정된 국면보다 한 단계 이상 악화
-	unjudged   bool                // 데이터 결손(낡은 봉·200봉 미만)으로 판정 불가 — 악화로 세지 않고 새 포지션을 만들지 않음
+	unjudged   bool                // 데이터 결손(낡은 봉·200봉 미만·지수 봉 구멍 등)으로 판정 불가 — 악화로 세지 않고 새 포지션·보유 종목 추가 매수를 만들지 않음(매도는 그대로, D10 144 (사))
 	prevRegime string              // 악화 비교의 기준(마지막으로 판정된 국면, 없으면 "")
 	prevCode   string              // 마지막으로 판정된 국면의 코드 — 이전 상한(accountCap, US 레인 A 는 코드로 갈림)을 다시 내려고 실음(D10 108 2번)
 	invalid    map[string]string   // 일봉 해석 실패 종목 → 오류 문구(비보유·대기 주문 없는 종목만 여기 남음, SignalPhase 가 확인)

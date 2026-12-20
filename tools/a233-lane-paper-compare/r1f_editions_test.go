@@ -15,10 +15,11 @@ import (
 // rulesPastEditions 는 지난 판 → 그 파일 바이트의 sha256 전문임(docs/a233-rules-editions.md 판 표와 같은 값).
 // 판을 올리면 바로 앞 판(올리기 전의 rulesMirrorEdition)을 이 표에 더함 — 안 더하면 아래 시험의 「표에 없는 파일」 이 실패함.
 var rulesPastEditions = map[string]string{
-	"2026-12-13": "391b1e9ac53721ac238d28da26523d0a220a91a146b721558f81dcb430ef2d1e",
-	"2026-12-14": "cc5e15be82ce1d6fe21fcf9af132b68e6fc4ddcb2e2fc65a347640f9ddefac1d",
-	"2026-12-15": "d42dbbc5b5724afb5a90394e4cee3a0a1b5dcb19f203037b681fa8410bcb2b52", // r1k(판 올림 2026-12-15 → 2026-12-20)에서 더함
-	"2026-12-20": "f280bc9d4fb2dc3e839e47df18219b421d3367f1a8818887f917777acc47e00d", // r1l(판 올림 2026-12-20 → 2026-12-20b)에서 더함
+	"2026-12-13":  "391b1e9ac53721ac238d28da26523d0a220a91a146b721558f81dcb430ef2d1e",
+	"2026-12-14":  "cc5e15be82ce1d6fe21fcf9af132b68e6fc4ddcb2e2fc65a347640f9ddefac1d",
+	"2026-12-15":  "d42dbbc5b5724afb5a90394e4cee3a0a1b5dcb19f203037b681fa8410bcb2b52", // r1k(판 올림 2026-12-15 → 2026-12-20)에서 더함
+	"2026-12-20":  "f280bc9d4fb2dc3e839e47df18219b421d3367f1a8818887f917777acc47e00d", // r1l(판 올림 2026-12-20 → 2026-12-20b)에서 더함
+	"2026-12-20b": "58b60f2a0219f93ea5d14e0727e60ea3773f21d069524be720f9274c4670fe62", // 리뷰 넷 수리(판 올림 2026-12-20b → 2026-12-21, D10 144)에서 더함
 }
 
 // TestRulesPastEditionFilesKept 는 ① 지금 판이 지난 판 표에 없음(판을 안 올렸거나 옛 판으로 되돌린 것을 잡음) ② 지난 판 파일마다

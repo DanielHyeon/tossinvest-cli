@@ -245,15 +245,17 @@ func TestDartAuditS6FormatChars(t *testing.T) {
 func TestDartAuditS6CleanDenialWindow(t *testing.T) {
 	g := func(n int) string { return strings.Repeat("가", n) }
 	for _, w := range []string{"아니", "거절"} {
-		s6Want(t, "적정"+g(8)+w, DartAuditUnconfirmed, "", dartAuditOpinionUnknown) // 11~12자째
-		s6Want(t, "적정"+g(9)+w, DartAuditPass, "", "")                             // 12~13자째(창에 반만)
-		for _, sep := range []string{".", ")", "\n", "…", "(연결)", "（별도）"} {       // 절 경계 · NFKC 가 만드는 마침표 · 범위 표지를 넘어도 부정
+		// D10 144 (가): 글자가 바로 이어지면 허용 꼴이 아니라 창과 무관하게 확인 불가 — 창 경계는 구분 기호 「.」 뒤에서 잼(허용 꼴이라 창만 판정을 가름)
+		s6Want(t, "적정."+g(7)+w, DartAuditUnconfirmed, "", dartAuditOpinionUnknown) // 11~12자째
+		s6Want(t, "적정."+g(8)+w, DartAuditPass, "", "")                             // 12~13자째(창에 반만)
+		s6Want(t, "적정"+g(9)+w, DartAuditUnconfirmed, "", dartAuditOpinionUnknown)  // 옛 기대는 통과(창 밖) — 이제 「적정가…」 가 허용 꼴이 아님
+		for _, sep := range []string{".", ")", "\n", "…", "(연결)", "（별도）"} {        // 절 경계 · NFKC 가 만드는 마침표 · 범위 표지를 넘어도 부정
 			s6Want(t, "적정"+sep+w, DartAuditUnconfirmed, "", dartAuditOpinionUnknown) // 「적정의견\n거절」 은 「의견거절」 이 먼저 잡으므로 「의견」 을 뺌
 		}
 	}
 	s6Want(t, "적정(연결)이 아님", DartAuditUnconfirmed, "", dartAuditOpinionUnknown)
 	// D10 85 의 2: 「아님」 은 용어(· 범위 표지 · 조사 하나) 바로 뒤일 때만 — 12자 창 · 마침표 · 닫는 괄호 너머는 지우지 않음(W3c-A 가 뒤집음)
-	for _, op := range []string{"적정" + g(8) + "아님", "적정.아님", "적정)아님", "적정…아님"} {
+	for _, op := range []string{"적정." + g(7) + "아님", "적정.아님", "적정)아님", "적정…아님"} { // 첫 꼴은 D10 144 (가)로 「.」 을 끼움(옛 꼴 「적정가…아님」 은 이제 확인 불가)
 		s6Want(t, op, DartAuditPass, "", "")
 	}
 	for _, op := range []string{"적정아님", "적정\n아님", "적정(연결)아님", "적정（별도）아님", "적정의견(별도)가 아님"} {
@@ -261,9 +263,10 @@ func TestDartAuditS6CleanDenialWindow(t *testing.T) {
 	}
 	// 한 「적정」 이라도 부정되면 확인 불가(다른 「적정」 이 멀쩡해도)
 	s6Want(t, "(연결)적정의견\n(별도)적정의견이 아님", DartAuditUnconfirmed, "", dartAuditOpinionUnknown)
-	// 「없 · 않」 은 「적정」 을 지우지 않음
-	s6Want(t, "적정의견 없음", DartAuditPass, "", "")
-	s6Want(t, "적정하지 않음", DartAuditPass, "", "")
+	// 「없 · 않」 은 부정 낱말이 아니지만(구분 기호 뒤면 통과), 용어에 글자로 이어 붙으면 허용 꼴이 아니라 확인 불가(D10 144 (가) — 옛 기대는 둘 다 통과)
+	s6Want(t, "적정의견. 강조사항 없음", DartAuditPass, "", "")
+	s6Want(t, "적정의견 없음", DartAuditUnconfirmed, "", dartAuditOpinionUnknown)
+	s6Want(t, "적정하지 않음", DartAuditUnconfirmed, "", dartAuditOpinionUnknown)
 }
 
 // S5 Manager 생존 m4(review §33): 앞 창 낱말은 「면제」 두 글자 통째 — 「면」 만 있으면 지우지 않음.

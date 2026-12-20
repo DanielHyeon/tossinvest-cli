@@ -31,6 +31,9 @@ var universeTop = map[Market]int{MarketKR: 200, MarketUS: 500}
 // universeListings 는 시장별로 읽는 종목 목록임(design D3 — KR KOSPI, US NYSE · NASDAQ).
 var universeListings = map[Market][]string{MarketKR: {"KOSPI"}, MarketUS: {"NYSE", "NASDAQ"}}
 
+// universeReasonEmptyListing 은 종목 목록 하나가 0행일 때의 후보군 확인 불가 사유임(<목록>:empty_listing).
+const universeReasonEmptyListing = "empty_listing"
+
 // universeSymbolPattern 은 StockDetails 가 받는 종목 글자임(a235 stockDetailSymbolPattern 과 같은 계약 문자열).
 // 밖의 종목 하나가 200 종목 묶음 전체를 요청 전 거절로 만들지 않게 미리 골라 확인 불가로 둠.
 var universeSymbolPattern = regexp.MustCompile(`^[A-Za-z0-9.\-]+$`)
@@ -78,6 +81,11 @@ func (a *officialAdapter) buildUniverse(ctx context.Context, m Market, day strin
 		}
 		if st != officialStatusOK {
 			return fail(listing + ":" + reason)
+		}
+		if len(rows) == 0 {
+			// 빈 배열(0행): 그 시장 목록이 정말 비었는지 브로커가 덜 준 것인지 가를 수 없음 — 남은 목록만으로 순위를 매기지 않음(리뷰 A④, 사람 결정 2026-12-21).
+			// null 은 공식 클라이언트가 먼저 거절함(listed_stocks_reads.go).
+			return fail(listing + ":" + universeReasonEmptyListing)
 		}
 		for _, row := range rows {
 			if seen[row.Symbol] {

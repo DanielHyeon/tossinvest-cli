@@ -220,7 +220,8 @@ func usSkipWorld(t *testing.T) (*runWorld, []string) {
 	f.series[officialStockKey("NVDA", "1d")] = runSeries(t, "USD", dailyAsBars(dailyFor(t, MarketUS, all, laneAPullback(262))))
 	f.routes["/api/v1/stocks/all"] = func(q url.Values) string {
 		if q.Get("market") != "NASDAQ" {
-			return `[]`
+			// 목록은 비지 않게 둠(빈 목록은 후보군 확인 불가 — 리뷰 A④). NYSX 는 상세가 없어 후보군에 들지 않음.
+			return `[{"symbol":"NYSX","name":"n","securityType":"STOCK","isCommonShare":true,"isinCode":"X0"}]`
 		}
 		return `[{"symbol":"AAPL","name":"n","securityType":"STOCK","isCommonShare":true,"isinCode":"X1"},{"symbol":"NVDA","name":"n","securityType":"STOCK","isCommonShare":true,"isinCode":"X2"}]`
 	}

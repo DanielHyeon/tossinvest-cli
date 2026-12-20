@@ -74,10 +74,11 @@ func TestW3ca4D1089TermForms(t *testing.T) {
 	for _, op := range []string{"한정의견 강조사항 없음", "한정의견 - 강조사항 없음", "한정의견 강조사항 아님"} {
 		w3ca4Fire(t, op, true)
 	}
-	// 예외는 「한정」 쪽에만 — 「적정」 쪽 용어 바로 뒤 「없음」 · 「해당없음」 은 「적정」 을 부정하지 않음(판정 그대로 통과)
+	// 예외는 「한정」 쪽에만 — 「적정」 쪽 용어 바로 뒤 「없음」 · 「해당없음」 은 통과도 비적정도 아닌 확인 불가
+	// (D10 144 (가): 허용 꼴이 아님 — 옛 기대는 통과. 「적정의견이 없다」 로도 읽히는 꼴이라 매수 허용으로 두지 않음)
 	for _, op := range []string{"적정의견 없음", "적정의견 해당 없음"} {
-		if o, _, _ := dartAuditClassify(&op); o != DartAuditPass {
-			t.Errorf("%q → %s, want pass", op, o)
+		if o, _, _ := dartAuditClassify(&op); o != DartAuditUnconfirmed {
+			t.Errorf("%q → %s, want unconfirmed", op, o)
 		}
 	}
 }

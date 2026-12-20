@@ -237,6 +237,13 @@ func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 			if a.ID == AccountB {
 				log.event(a, m, p.Symbol, EventAveragingBlocked, ReasonAvgTriggerNotBelow, "")
 			}
+		} else if closeD.Cmp(trig) <= 0 && c.unjudged {
+			// 국면 판정 불가 날: 물타기 주문 없음(사람 결정 2026-12-21 B1 — 새 포지션만 막던 것을 추가 매수 전부로 넓힘). 단계 소비 없음(Tranches 그대로).
+			// 사유는 B 만(B-noavg 는 물타기 단계 자체가 없음), 조건이 닿은 회차에만. 레그 판정으로 내려가지 않음 — 판정된 날의 물타기 갈래와 같음.
+			if a.ID == AccountB {
+				log.event(a, m, p.Symbol, EventAveragingBlocked, ReasonRegimeUnavailable, "")
+			}
+			continue
 		} else if closeD.Cmp(trig) <= 0 {
 			// 발동가 = 직전 매수 체결가 − 1.5 × 당일 ATR_eff 를 가격 단위로 반올림(0.5 는 짝수 쪽 — 사람 시험값 142,896), 경계 포함(D10 77 · 78 · 83).
 			// 1.5 × ATR 이 직전 매수가보다 크면 발동가가 음수라 반올림이 틀릴 수 있으나 종가는 언제나 양수(parsePrice)라 발동하지 않음 — 결과는 같음.
@@ -245,7 +252,10 @@ func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 			}
 			continue
 		}
-		if legDue {
+		if legDue && c.unjudged {
+			// 국면 판정 불가 날: 레그 2 · 3 주문 없음(사람 결정 2026-12-21 B1). Legs · 직전 레그가 · 일을 안 바꿈 — 판정이 돌아온 회차에 같은 레그가 다시 섬.
+			log.event(a, m, p.Symbol, EventLegBlocked, ReasonRegimeUnavailable, "")
+		} else if legDue {
 			buys = append(buys, Order{Market: m, Symbol: p.Symbol, Sector: p.Sector, Side: SideBuy, Kind: OrderLimit,
 				Budget: fmtMoney(m, floorTo(mul(legBudget, b.equity), moneyUnit[m])), Limit: fmtPrice(m, floorTo(mul(closeD, legDiscount), priceUnit[m])),
 				Leg: p.Legs + 1, SignalDate: c.in.Date})
@@ -260,7 +270,7 @@ func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 			continue
 		}
 		if c.unjudged {
-			log.event(a, m, sig.Symbol, EventNotHeld, "regime_unavailable", "") // 데이터 결손 국면: 새 포지션 주문 없음
+			log.event(a, m, sig.Symbol, EventNotHeld, ReasonRegimeUnavailable, "") // 데이터 결손 국면: 새 포지션 주문 없음
 			continue
 		}
 		if c.worsened {

@@ -222,6 +222,7 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 		return err
 	}
 	a := newOfficialAdapter(r, maxCalls)
+	a.tokenEnded = rec.tokenEnded // 토큰 발급에서 끝난 실패를 어댑터가 알게 함(시도 수 + 인증 걸쇠 — official.go errorOutcome)
 	// failed 는 호출 뒤 실패에 시도 수를 붙이고, 호출 상한에 닿았으면 다음 행동을 알려 줌(결정 A — 상한 수치는 실행하는 사람이 정함).
 	// 공시 상한은 단계를 버리지 않으므로(D10 72 — 남은 종목 refresh_deferred) 여기 오지 않음: 「올려 다시 실행」 문구는 단계 미기록 경로(공식 상한)에만 둠.
 	failed := func(err error) error {
