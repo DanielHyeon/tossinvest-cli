@@ -1,0 +1,29 @@
+시작 2026-12-21 07:53:19 KST HEAD f0e1d9b8bef13a827805957038c5404db2a1488e DISK 여유 333.4 GB 변이 22
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+X01 | tool | RSA 키 교환 넷을 뺌(기본 목록만) | CAUGHT | 실패 3: TestDartTLSKeepsDefaults, TestDartTLSReachesRSAOnlyServer, TestDiscSessionD2UsesHostTransport
+X02 | tool | 넷 가운데 하나(AES_128_CBC_SHA)를 뺌 | CAUGHT | 실패 3: TestDartTLSKeepsDefaults, TestDartTLSReachesRSAOnlyServer, TestDiscSessionD2UsesHostTransport
+X03 | tool | 기본 목록(ECDHE)을 버리고 RSA 넷만 줌 | CAUGHT | 실패 1: TestDartTLSKeepsDefaults
+X04 | tool | 인증서 검증을 끔 | CAUGHT | 실패 2: TestDartTLSKeepsDefaults, TestDiscSessionD2UsesHostTransport
+X05 | tool | 최소 TLS 판을 1.0 으로 낮춤 | CAUGHT | 실패 1: TestDartTLSKeepsDefaults
+X06 | tool | 목록에 3DES 를 더함 | CAUGHT | 실패 1: TestDartTLSKeepsDefaults
+X07 | tool | OpenDART 호스트를 기본 전송으로 보냄(뒤바꿈) | CAUGHT | 실패 1: TestDiscHostTransportRoutes
+X08 | tool | 모든 호스트를 OpenDART 전송으로 보냄 | CAUGHT | 실패 1: TestDiscHostTransportRoutes
+X09 | tool | 호스트 정확 일치 대신 끝 글자 일치(하위 도메인도 OpenDART 전송) | CAUGHT | 실패 1: TestDiscHostTransportRoutes
+X10 | tool | 생산 공시 세션이 새 전송을 안 씀(기본 전송) | CAUGHT | 실패 1: TestDiscSessionD2UsesHostTransport
+DISK 여유 333.0 GB
+X11 | tool | EDGAR 도 옛 암호를 허용한 전송으로 보냄 | CAUGHT | 실패 1: TestDiscSessionD2UsesHostTransport
+X12 | tool | OpenDART 전송에 TLS 설정을 안 넣음 | CAUGHT | 실패 1: TestDiscSessionD2UsesHostTransport
+Y01 | tool | 엄격 판정 < 를 <= 로(되돌림) | CAUGHT | 실패 4: TestAssembleLaneAKRAsOfBoundary, TestAssembleLaneAKRCarryOverSurvivors, TestC7FiledBeforeBoundary, TestC7SharesWaitOneDay
+Y09 | tool | 엄격 판정이 짧은 접수번호를 접수됨으로 침 | CAUGHT | 실패 1: TestC7FiledBeforeBoundary
+Y02 | tool | 정기보고서 자리가 느슨한 판정을 씀 | CAUGHT | 실패 1: TestAssembleLaneAKRAsOfBoundary
+Y03 | tool | 배당 자리가 느슨한 판정을 씀 | CAUGHT | 실패 1: TestAssembleLaneAKRCarryOverSurvivors
+Y04 | tool | 주식 총수 자리가 느슨한 판정을 씀 | CAUGHT | 실패 1: TestC7SharesWaitOneDay
+Y05 | tool | 감사의견 자리가 엄격 판정을 씀(당일 비적정을 하루 늦게 봄) | CAUGHT | 실패 2: TestC7BrakeDocsSameDay, TestW3ca6FiledAfterStageReread
+Y06 | tool | 전환사채 상세 자리가 엄격 판정을 씀 | CAUGHT | 실패 1: TestC7BrakeDocsSameDay
+Y07 | tool | 전환사채 보류 행 자리가 엄격 판정을 씀 | CAUGHT | 실패 1: TestC7BrakeDocsSameDay
+DISK 여유 333.0 GB
+Y08 | tool | 전환사채 단위 세기 자리가 엄격 판정을 씀 | CAUGHT | 실패 1: TestC7BrakeDocsSameDay
+Y10 | tool | 판 글자를 앞 판으로 되돌림 | CAUGHT | 실패 2: TestReportGoldenAndDeterministic, TestRulesPastEditionFilesKept
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 08:46:30 KST DISK 여유 333.0 GB 집계 {"CAUGHT": 22} git status: ''
+exit=0

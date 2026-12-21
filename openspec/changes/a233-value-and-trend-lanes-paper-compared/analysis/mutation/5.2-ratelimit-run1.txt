@@ -1,0 +1,16 @@
+시작 2026-12-21 08:46:43 KST HEAD b0b3ca6dec3e72a0168077aad34a901a9b88467f DISK 여유 333.0 GB 변이 10
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+Q01 | tool | 문에서 429 가드를 뺌(429 뒤에도 보냄) | CAUGHT | 실패 5: TestOfficialRateLimitGuardOrder, TestOfficialRateLimitStopsFurtherCalls, TestOfficialServerErrorThenRateLimitStops, TestOfficialUnlatchedCalendarRestoresRateLimit, TestRunStopsAfterFirstRateLimit
+Q02 | tool | 429 를 받아도 깃발을 세우지 않음 | CAUGHT | 실패 4: TestOfficialRateLimitStopsFurtherCalls, TestOfficialServerErrorThenRateLimitStops, TestOfficialUnlatchedCalendarRestoresRateLimit, TestRunStopsAfterFirstRateLimit
+Q03 | tool | 5xx 에도 깃발(5xx 뒤에도 멈춤) | CAUGHT | 실패 3: TestOfficialServerErrorDoesNotLatch, TestOfficialServerErrorThenRateLimitStops, TestReview4EmptyListingIsUnconfirmed
+Q04 | tool | 일시 실패 전체에 깃발 | CAUGHT | 실패 3: TestOfficialServerErrorDoesNotLatch, TestOfficialServerErrorThenRateLimitStops, TestReview4EmptyListingIsUnconfirmed
+Q05 | tool | 첫 일시 실패가 429 일 때만 깃발(5xx 뒤 429 는 안 멈춤) | CAUGHT | 실패 1: TestOfficialServerErrorThenRateLimitStops
+Q06 | tool | 막힌 호출의 사유를 call_cap 으로 | CAUGHT | 실패 4: TestOfficialRateLimitGuardOrder, TestOfficialRateLimitStopsFurtherCalls, TestOfficialServerErrorThenRateLimitStops, TestOfficialUnlatchedCalendarRestoresRateLimit
+Q07 | tool | 429 가드를 인증 걸쇠 앞으로 | CAUGHT | 실패 1: TestOfficialRateLimitGuardOrder
+Q08 | tool | 429 가드를 상한 검사 앞으로 | CAUGHT | 실패 1: TestOfficialRateLimitGuardOrder
+Q09 | tool | 창 확인 호출이 429 깃발을 되돌리지 않음 | INVALID | 빌드 실패: tools/a233-lane-paper-compare/official.go:707:10: declared and not used: limited
+Q10 | tool | 창 확인 호출이 깃발을 늘 거짓으로 되돌림 | INVALID | 빌드 실패: tools/a233-lane-paper-compare/official.go:707:10: declared and not used: limited
+DISK 여유 333.0 GB
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 09:09:06 KST DISK 여유 333.0 GB 집계 {"CAUGHT": 8, "INVALID": 2} git status: ''
+exit=0

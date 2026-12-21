@@ -1,0 +1,7 @@
+시작 2026-12-21 09:31:33 KST HEAD b0b3ca6dec3e72a0168077aad34a901a9b88467f DISK 여유 333.0 GB 변이 2
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+Q09 | tool | 창 확인 호출이 429 깃발을 되돌리지 않음 | CAUGHT | 실패 2: TestOfficialUnlatchedCalendarRestoresRateLimit, TestR1jWindowLeavesTheRunAdapterUnlatched
+Q10 | tool | 창 확인 호출이 깃발을 늘 거짓으로 되돌림 | CAUGHT | 실패 1: TestOfficialUnlatchedCalendarRestoresRateLimit
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 09:44:31 KST DISK 여유 333.0 GB 집계 {"CAUGHT": 2} git status: ''
+exit=0

@@ -1,0 +1,38 @@
+KR 전환사채 목록 표본 호출 2회 — 실측 기록
+사람 승인: 2026-12-21 「KR 표본 호출 2회: 승인 — OpenDART TLS 수리(①번) 반영 뒤, 전환사채 목록 3개월 창 1쪽 1회 + 12개월 창 1회」
+커밋: f0e1d9b8b(분리 워크트리 a233-cb-sample — 끝난 뒤 제거, git status 빈 출력 확인). go1.26.5. GODEBUG 없음(env -u GODEBUG).
+실행기: analysis/harness/kr_cb_list_sample/(시험 하나 — 세션 상한 2). 호출 수: OpenDART 2 / 상한 2. 그 밖의 실 API 호출 0.
+찍지 않은 것: 회사 이름 · 종목코드 · 법인코드 · 접수번호 · 키.
+
+읽은 것
+1. 호스트 한정 TLS 설정(design D10 150)이 실제 서버에 붙는다: 두 호출 다 HTTP 200 · TLS 1.2 · 암호 TLS_RSA_WITH_AES_128_GCM_SHA256 · HTTP/1.1.
+   (2026-12-09 실측은 Go 기본 설정이 handshake failure 였다 — 이번에는 기본 설정으로 다시 불러 보지 않았다. 호출 2회가 승인 범위다.)
+2. 3개월 창(가장 최근 20260921 ~ 20261221) 1쪽: status 000 · page_count 100 · total_count 2327 · total_page 24 · 100행. 도구 해석 통과.
+   접수일은 전부 창 안. 이 창 하나에 24쪽이므로 12개월(창 4개)은 대략 100쪽 안팎이다(나머지 세 창은 재지 않았다 — 추정).
+3. 12개월 창 그대로: HTTP 200 인데 본문 status 100 · message 「corp_code가 없는 경우 검색기간은 3개월만 가능합니다.」 — 오류다(빈 응답 · 잘린 응답이 아님).
+   → 창 나누기 상수(dartCBListWindowMonths = 3)를 12 로 되돌릴 수 없다(D10 84 의 물음에 대한 답).
+4. 응답 헤더 이름에 호출 한도 헤더가 없다(Cache-Control · Content-Type · Date · Expires · Pragma · Set-Cookie).
+5. 접수일 − 접수번호 날짜(100행): +0일 98 · +1일 1 · +3일 1. +3일 행이 주말을 낀 것인지는 확인하지 못했다(날짜 · 요일을 찍지 않았다).
+   → 「접수번호 날짜 < 단계 날짜」(D10 151)가 미래 정보를 막으려면 「접수일이 접수번호 날짜의 다음 거래일을 넘지 않는다」 가 참이어야 한다.
+     +3일 행이 금 → 월이면 참이고, 평일 사이의 +3일이면 거짓이다. 이 표본으로는 가르지 못한다.
+
+---- 실행 출력 원문 ----
+시작 2026-12-21 07:53:49 KST
+=== RUN   TestZZCBListSample
+    zz_cb_list_sample_test.go:77: 단계 날짜 2026-12-21 · 12개월 창 20251221 ~ 20261221 · 3개월 창 4개: [[20260921 20261221] [20260620 20260920] [20260319 20260619] [20251221 20260318]]
+    zz_cb_list_sample_test.go:87: ① 3개월 창(가장 최근) 20260921 ~ 20261221: 걸린 시간 247ms · HTTP 200 · HTTP/1.1 · TLS TLS 1.2 · 암호 TLS_RSA_WITH_AES_128_GCM_SHA256 · 응답 헤더 이름 [Cache-Control Content-Type Date Expires Pragma Set-Cookie]
+    zz_cb_list_sample_test.go:118:   본문 24373 B · status "000" · message "정상" · page_no 1 · page_count 100 · total_count 2327 · total_page 24 · 행 100
+    zz_cb_list_sample_test.go:147:   접수일 최소 20261216 · 최대 20261221 · 창 밖 접수일 0행 · 종목코드 있는 행 88 · 전환사채권 발행결정 이름 7행 · 모양 밖 0행
+    zz_cb_list_sample_test.go:155:   접수일 − 접수번호 날짜 = +0일: 98행
+    zz_cb_list_sample_test.go:155:   접수일 − 접수번호 날짜 = +1일: 1행
+    zz_cb_list_sample_test.go:155:   접수일 − 접수번호 날짜 = +3일: 1행
+    zz_cb_list_sample_test.go:161:   도구 해석(parseDartListPage): 통과
+    zz_cb_list_sample_test.go:87: ② 12개월 창 그대로 20251221 ~ 20261221: 걸린 시간 14ms · HTTP 200 · HTTP/1.1 · TLS TLS 1.2 · 암호 TLS_RSA_WITH_AES_128_GCM_SHA256 · 응답 헤더 이름 [Cache-Control Content-Type Date Expires Pragma Set-Cookie]
+    zz_cb_list_sample_test.go:118:   본문 99 B · status "100" · message "corp_code가 없는 경우 검색기간은 3개월만 가능합니다." · page_no 없음 · page_count 없음 · total_count 없음 · total_page 없음 · 행 0
+    zz_cb_list_sample_test.go:159:   도구 해석(parseDartListPage): 실패 — list: json shape
+    zz_cb_list_sample_test.go:164: OpenDART 호출 수 2 / 상한 2
+--- PASS: TestZZCBListSample (2.26s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	2.268s
+rc=0
+끝 2026-12-21 07:53:52 KST
