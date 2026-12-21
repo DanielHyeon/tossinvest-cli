@@ -1,0 +1,46 @@
+# a233 5.2 — US 첫 실호출 1단계(2026-12-21, 사람 승인 창 17:30 ~ 22:30 KST)
+# 2단계는 돌리지 않음 — 기준(1단계 429 0번 · remaining 최솟값 ≥ limit 의 절반) 미달. 키 폴더 · 시험용 폴더 경로는 가림.
+
+## 1. 실행 출력(원문)
+시작 2026-12-21 17:30:23 KST HEAD 5d633c67ea3981891f43b211c1251a6f659d4649 걸음 step1 --max-calls 30 --max-edgar-calls 1
+$ go run ./tools/a233-lane-paper-compare run --market US --date 2026-12-18 --config-dir <둘째 키 폴더> --max-calls 30 --max-edgar-calls 1 --disclosure-cache <시험용>/disclosure-cache --state <시험용>/state
+run: 규칙 판 2026-12-21b (sha256 cda07ce2571d)
+run: US 2026-12-18 fills 씀
+a233-lane-paper-compare: a233: US 2026-12-18 signals input: a233: official API transient failure (official_rate_limited) — stage not written, rerun later (HTTP attempts 6) (전송 계측 — GET 응답 200×5 429×1 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 6 / 6 · limit 1 · remaining 최소 0 · reset 최대 1) (disclosure HTTP attempts 0)
+exit status 1
+rc=1
+끝 2026-12-21 17:30:24 KST 걸린 시간 1.3초(빌드 포함)
+
+## 2. 체결 단계 inputs.json 의 sources(끝점 · 받은 시각 UTC · sha256 앞 12자)
+official/candles 2026-12-21T08:30:23.54103217Z 8a9ede7dd66b
+official/candles 2026-12-21T08:30:23.683299637Z ec20a5f83600
+official/market-calendar 2026-12-21T08:30:23.814025977Z 6a11213a3007
+official/candles 2026-12-21T08:30:23.969239614Z 32e41900c895
+
+## 3. 시험용 상태 폴더의 파일
+<시험용>/state/days/US/2026-12-18/fills/accounts.json
+<시험용>/state/days/US/2026-12-18/fills/inputs.json
+<시험용>/state/days/US/2026-12-18/fills/signals.json
+
+## 4. 측정 항목 세기(analysis/harness/first_run_count/count.py — rc 0)
+상태 폴더 <시험용>/state — JSON 파일 3개
+봉 | days/US/2026-12-18/fills/inputs.json | day/index_daily | 전체 250 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 | days/US/2026-12-18/fills/inputs.json | fills/Index | 전체 200 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+---- 합계 ----
+봉 합계 | day/index_daily | 전체 250 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | fills/Index | 전체 200 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+사유 합계 | cvbd_detail_incomplete | 값 0
+사유 합계 | cvbd_held_unconfirmed | 값 0
+사유 합계 | index_recent_gaps_over_limit | 값 0
+
+## 5. report · verify(외부 호출 0)
+report --as-of 2026-12-18: rc 0 · 146줄(관측 0일 — 신호 단계가 없어 표는 비어 있음)
+verify: rc 0 · verify: 1 단계 바이트 동일
+
+## 6. 읽은 것
+- 서버로 간 GET 6회: 200×5 · 429×1. 429 뒤 도구는 더 보내지 않았다(HTTP attempts 6 = 응답 6). 토큰 발급 0(캐시된 토큰) · 401 0 · 전송 오류 0.
+- 한도 헤더는 6 응답 모두에서 읽혔다. 계측 줄의 limit 는 「가장 최근에 읽힌 값」(run_meter.go) = 1 — 429 응답의 값이다. remaining 최소 0 · reset 최대 1.
+- 체결 단계의 4회(candles 3 · market-calendar 1)는 0.43초 안에 모두 200 이었다. 신호 단계의 2회 가운데 둘째가 429 다.
+- 429 를 준 끝점은 이 기록으로 알 수 없다(계측 줄이 끝점별로 나누지 않고, 쓰지 않은 단계의 sources 는 남지 않음).
+- 걸린 시간 1.3초(빌드 포함). EDGAR · OpenDART 호출 0(disclosure HTTP attempts 0). 창 확인은 걷지 않았다(마지막 단계가 쓰이지 않음).
+- 측정 항목: 시가 · 종가가 고저 밖인 봉 0 / 450(지수 일봉 250 · 지수 분봉 200) · index_recent_gaps_over_limit 0 · cvbd_detail_incomplete 0 · cvbd_held_unconfirmed 0(뒤 둘은 KR 레인 B 전용 — US 에는 해당 없음). 종목 봉은 0개라 종목 쪽은 재지 못했다.

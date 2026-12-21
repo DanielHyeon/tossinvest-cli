@@ -1947,6 +1947,13 @@
       - **시험**(먼저 씀 — RED `analysis/tdd/5.2-ratelimit-stop-red.txt`: 빌드 실패, 그리고 상수 · 깃발 칸만 넣은 상태의 행동 실패 — 실행 시험에서 `429×2`): `TestOfficialRateLimitStopsFurtherCalls`(429 뒤 달력 · 일봉 · 분봉이 요청 0 · 서버가 회복돼도 안 보냄 · 인증 걸쇠 거짓 · 걸쇠 사유 그대로) · `TestOfficialServerErrorThenRateLimitStops`(5xx 는 계속 감 · 5xx 뒤 429 도 멈춤) · `TestOfficialRateLimitGuardOrder`(인증 → 상한 → 429) · `TestOfficialUnlatchedCalendarRestoresRateLimit`(창 확인 호출의 되돌림 양쪽) · `TestRunStopsAfterFirstRateLimit`(실행 전체 — 계측 줄 `429×1`, 「상한을 올려 다시 실행」 안내 없음). 도구 시험 최상위 1001 통과 · 실패 0(996 + 5), `go vet` rc 0 · `gofmt -l` 빈 출력 · census 패키지 ok. AST: `blocked` 분기 2 → 3 · return 3 → 4, `errorOutcome` 분기 4 → 5, `calendarUnlatched` 분기 0 → 0(`analysis/ast-evidence/5.2-ratelimit-stop--*`).
       - **변이 판**: 목록 `analysis/harness/review4_mutation/mutate_ratelimit.py` 10개(시험을 쓰기 전에 정함 — `analysis/tdd/5.2-ratelimit-stop-mutation-list.txt`). 결과는 review §81.
       - **재지 않은 것**: 실제 서버의 429 응답(헤더 · 본문 모양)과 그 뒤의 동작. 가짜 서버로만 쟀다.
+154. **US 첫 실호출 1단계 실측 — 여섯째 요청에서 429, 2단계는 하지 않음(2026-12-21 17:30 KST, Manager 직접)**. 원문 `analysis/measurements/5.2-us-first-run-step1.txt`. HEAD `5d633c67e`.
+      - **실측**: `run --market US --date 2026-12-18 --max-calls 30 --max-edgar-calls 1`. 체결 단계는 쓰였다(요청 4 — 봉 3 · 달력 1, 0.43초 안에 모두 200). 신호 단계의 둘째 요청이 429 였다. 계측 줄: `GET 응답 200×5 429×1 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 6 / 6 · limit 1 · remaining 최소 0 · reset 최대 1`. rc 1 · 1.3초(빌드 포함).
+      - **2단계 기준(D10 153) 판정**: 미달. 429 가 1번이고 `remaining` 최솟값 0 은 `limit` 1 의 절반보다 작다. 2단계(`--max-calls 2000`)는 돌리지 않았다.
+      - **D10 153 의 수리가 실제 서버에서 동작함**: 429 뒤 서버로 간 요청이 0 이다(HTTP attempts 6 = 응답 6). 신호 단계는 쓰이지 않았고 사유는 `official_rate_limited` 다.
+      - **뜻**: 429 를 준 묶음의 `X-RateLimit-Limit` 는 1(초당 1회)이다. `run` 에는 호출 간격이 없어서(「한도 실측과 간격」 절) 그 묶음의 요청 둘이 1초 안에 나가면 늘 429 다. 지금 `run` 은 US 신호 단계를 끝낼 수 없다.
+      - **모르는 것**: 429 를 준 끝점(계측 줄이 끝점별로 나누지 않고, 쓰지 않은 단계의 출처 기록은 남지 않음). 다른 묶음(봉 · 달력)의 한도 값(계측의 `limit` 는 가장 최근 값 하나). 종목 봉 쪽 측정 항목(종목 봉 0개).
+      - **다음(사람 결정 대기)**: `run` 에 호출 간격을 넣는 수리(받기 도구의 문 `fetchGate` 와 같은 규칙 — 한도 헤더를 읽어 2초 ÷ 가장 작은 `Limit`, 못 읽으면 1초, `remaining` 0 이면 `reset` 초 쉼)와 계측 줄을 끝점별로 나누기. 판정 불변. 다시 부르는 것은 새 승인이다.
 
 
 ## D12. `run` 배선 — 로트 분할과 기술 결정(Manager, 2026-12-07)
