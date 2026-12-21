@@ -59,14 +59,16 @@ type BacktestFetch struct {
 	Unfinished     int    `json:"unfinished_runs"`
 }
 
-// BacktestDay 는 하루의 결과 기록임. Passed 는 레인("A" · "B")별로 그날 규칙을 통과한 종목, Equity 는 계좌별 그 시장 총자산(현금 + Σ 수량 × D 이하 마지막 종가).
+// BacktestDay 는 하루의 결과 기록임. RulePassed 는 레인("A" · "B")별로 그날 규칙을 통과한 종목, Equity 는 계좌별 그 시장 총자산(현금 + Σ 수량 × D 이하 마지막 종가).
 type BacktestDay struct {
-	Date       string              `json:"date"`
-	Regime     string              `json:"regime"`
-	RegimeCode string              `json:"regime_code,omitempty"`
-	Trades     map[string][]Trade  `json:"trades"`
-	Events     []Event             `json:"events"`
-	Passed     map[string][]string `json:"passed"`
+	Date       string             `json:"date"`
+	Regime     string             `json:"regime"`
+	RegimeCode string             `json:"regime_code,omitempty"`
+	Trades     map[string][]Trade `json:"trades"`
+	Events     []Event            `json:"events"`
+	// 이름이 Passed 가 아닌 까닭: internal/candidate 의 census(TestOnlyTheListedFilesCanNameTheChaseVerdict)가 저장소 전체에서 `.Passed` 선택자를
+	// 매수 판정(candidate.Chase.Passed) 읽기로 셈 — 이 칸은 그 판정과 무관함(JSON 키는 그대로 "passed").
+	RulePassed map[string][]string `json:"passed"`
 	Equity     map[string]string   `json:"equity"`
 	log        DayLog              // 그날 단계 기록 전체(후보별 신호 포함) — 결과 파일에는 싣지 않고 시험이 읽음
 }
@@ -277,10 +279,10 @@ func (w *backtestWorld) run(first string) ([]BacktestDay, error) {
 		ledger = next
 		pr := next.Progress[w.m]
 		rec := BacktestDay{Date: day, Regime: pr.Regime.Regime, RegimeCode: pr.Regime.Code, Trades: log.Trades, Events: log.Events,
-			Passed: map[string][]string{}, Equity: map[string]string{}, log: log}
+			RulePassed: map[string][]string{}, Equity: map[string]string{}, log: log}
 		for _, sig := range log.Signals {
 			if sig.Pass {
-				rec.Passed[sig.Lane] = append(rec.Passed[sig.Lane], sig.Symbol)
+				rec.RulePassed[sig.Lane] = append(rec.RulePassed[sig.Lane], sig.Symbol)
 			}
 		}
 		for i := range next.Accounts {

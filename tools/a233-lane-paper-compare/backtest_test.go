@@ -272,8 +272,8 @@ func TestBacktestLaneBLimitFills(t *testing.T) {
 		if n := len(run[1].Trades[AccountA]); n != 0 {
 			t.Errorf("%s: account A traded %d times on a lane B symbol", c.name, n)
 		}
-		if !slices.Equal(run[0].Passed["B"], []string{"S"}) || len(run[0].Passed["A"]) != 0 {
-			t.Errorf("%s: passed on D0 = %v, want S in lane B only (lane A rejects it — a rejected candidate is not listed)", c.name, run[0].Passed)
+		if !slices.Equal(run[0].RulePassed["B"], []string{"S"}) || len(run[0].RulePassed["A"]) != 0 {
+			t.Errorf("%s: passed on D0 = %v, want S in lane B only (lane A rejects it — a rejected candidate is not listed)", c.name, run[0].RulePassed)
 		}
 	}
 }
@@ -314,8 +314,8 @@ func TestBacktestPriorityByTradedValue(t *testing.T) {
 			t.Errorf("%s D1 entries = %d, want %d", sym, n, want)
 		}
 	}
-	if !slices.Equal(run[0].Passed["A"], []string{"P1", "P2", "P3"}) {
-		t.Errorf("passed lane A on D0 = %v, want all three (the cap, not the rule, held P1 back)", run[0].Passed["A"])
+	if !slices.Equal(run[0].RulePassed["A"], []string{"P1", "P2", "P3"}) {
+		t.Errorf("passed lane A on D0 = %v, want all three (the cap, not the rule, held P1 back)", run[0].RulePassed["A"])
 	}
 	limited := slices.ContainsFunc(run[0].Events, func(e Event) bool {
 		return e.Account == AccountA && e.Symbol == "P1" && e.Kind == EventNotHeld && e.Reason == "daily_new_buy_limit"
@@ -550,7 +550,7 @@ func TestBacktestStats(t *testing.T) {
 		return map[string]string{AccountA: a, AccountB: "50", AccountBNoAvg: "50"}
 	}
 	days := []BacktestDay{
-		{Date: "2025-01-30", Equity: eq("100"), Passed: passed,
+		{Date: "2025-01-30", Equity: eq("100"), RulePassed: passed,
 			Events: []Event{ev(AccountA, "R", EventNotHeld, "daily_new_buy_limit"), ev(AccountB, "S", EventHeld, "qty_zero:stock_cap"),
 				ev(AccountA, "S", EventHeld, ReasonLimitNotReached), ev(AccountA, "T", EventHeld, "qty_zero:gap_regime_cap"), ev(AccountA, "T", EventHeld, "qty_zero:cash_floor"),
 				ev(AccountA, "P", EventNotHeld, "daily_new_buy_limit")}},
@@ -576,14 +576,14 @@ func TestBacktestStats(t *testing.T) {
 	if a.MaxDrawdown != "0.2500" || a.PeakDay != "2025-01-31" || a.TroughDay != "2025-02-03" {
 		t.Errorf("A max drawdown %s (%s → %s), want 0.2500 from 2025-01-31 to 2025-02-03", a.MaxDrawdown, a.PeakDay, a.TroughDay)
 	}
-	if a.Passed != 5 || a.NeverHeld != 3 || a.Other != 1 {
-		t.Errorf("A passed %d never held %d other %d, want 5 3 1", a.Passed, a.NeverHeld, a.Other)
+	if a.RulePassed != 5 || a.NeverHeld != 3 || a.Other != 1 {
+		t.Errorf("A passed %d never held %d other %d, want 5 3 1", a.RulePassed, a.NeverHeld, a.Other)
 	}
 	if want := map[string]int{"daily_new_buy_limit": 1, "stock_cap": 0, "cash_floor": 1, "regime_cap": 1}; !maps.Equal(a.Blocked, want) {
 		t.Errorf("A blocked = %v, want %v (P was held — its event does not count; S's stock_cap event belongs to B)", a.Blocked, want)
 	}
 	b := stats[1]
-	if b.Opens != 0 || b.Closes != 0 || b.MaxDrawdown != "0.0000" || b.PeakDay != "" || b.Passed != 1 || b.NeverHeld != 1 || b.Blocked["stock_cap"] != 1 || b.Other != 0 {
+	if b.Opens != 0 || b.Closes != 0 || b.MaxDrawdown != "0.0000" || b.PeakDay != "" || b.RulePassed != 1 || b.NeverHeld != 1 || b.Blocked["stock_cap"] != 1 || b.Other != 0 {
 		t.Errorf("B stats = %+v, want no trades, no drawdown, one never-held symbol blocked by stock_cap", b)
 	}
 	us, err := backtestStats(MarketUS, []BacktestDay{{Date: "2025-01-30", Equity: map[string]string{AccountA: "100.00"}}})

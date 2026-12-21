@@ -39,7 +39,7 @@ func backtestCapOf(e Event) string {
 //   - StopCloses = 완전 청산을 만든 체결이 가격 손절(stop)인 수.
 //   - Months = 돌린 날짜 범위에 든 서로 다른 달 수.
 //   - MaxDrawdown = 일별 총자산이 지나온 고점에서 가장 깊이 내려간 비율(PeakDay → TroughDay, 낙폭이 없으면 두 날짜가 빔).
-//   - Passed = 규칙을 한 번이라도 통과한 종목 수, NeverHeld = 그중 이 계좌가 한 번도 보유하지 못한 종목 수.
+//   - RulePassed = 규칙을 한 번이라도 통과한 종목 수, NeverHeld = 그중 이 계좌가 한 번도 보유하지 못한 종목 수.
 //   - Blocked = 보유하지 못한 종목을 막은 상한별 종목 수(한 종목이 여러 상한에 막혔으면 상한마다 셈), Other = 어느 상한에도 막힌 적 없는 종목 수.
 type BacktestAccountStats struct {
 	Account     string         `json:"account"`
@@ -51,7 +51,7 @@ type BacktestAccountStats struct {
 	MaxDrawdown string         `json:"max_drawdown"`
 	PeakDay     string         `json:"peak_day,omitempty"`
 	TroughDay   string         `json:"trough_day,omitempty"`
-	Passed      int            `json:"passed"`
+	RulePassed  int            `json:"passed"`
 	NeverHeld   int            `json:"never_held"`
 	Blocked     map[string]int `json:"blocked"`
 	Other       int            `json:"other"`
@@ -75,7 +75,7 @@ func backtestStats(m Market, days []BacktestDay) ([]BacktestAccountStats, error)
 		peak, worst := new(big.Rat), new(big.Rat)
 		peakDay := ""
 		for i, d := range days {
-			for _, sym := range d.Passed[laneOf(id)] {
+			for _, sym := range d.RulePassed[laneOf(id)] {
 				passed[sym] = true
 			}
 			for _, tr := range d.Trades[id] {
@@ -111,7 +111,7 @@ func backtestStats(m Market, days []BacktestDay) ([]BacktestAccountStats, error)
 			}
 		}
 		st.MaxDrawdown = worst.FloatString(4)
-		st.Passed = len(passed)
+		st.RulePassed = len(passed)
 		blocked := map[string]map[string]bool{}
 		for _, d := range days {
 			for _, e := range d.Events {
@@ -243,7 +243,7 @@ func backtestReport(res BacktestResult) string {
 		case !ok:
 			continue
 		}
-		p("| %s | %d | %d | %d | %d | %d | %d | %d |", id, a.Passed, a.NeverHeld,
+		p("| %s | %d | %d | %d | %d | %d | %d | %d |", id, a.RulePassed, a.NeverHeld,
 			a.Blocked["daily_new_buy_limit"], a.Blocked["stock_cap"], a.Blocked["cash_floor"], a.Blocked["regime_cap"], a.Other)
 	}
 	p("")
