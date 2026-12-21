@@ -21,6 +21,8 @@
    명령의 전체 범위를 실행 전에 확인한다.
    검증하지 않은 전체 범위를 PASS로 보고하지 않는다. 상세 완료·archive 조건은 WORKFLOW를 따른다.
 
+코드 작성·수정 및 리팩토링 전에 [TossOS 통합 리팩토링 가이드](docs/engineering/TossOS_Integrated_Refactoring_Guide.md)에서 해당 언어와 아키텍처 절을 읽고, 변경 범위에 맞는 회귀 시험을 선정한다. 저장소의 안전 규칙과 승인된 OpenSpec 절차를 우선한다.
+
 개발 안전 불변식은 승인 없는 LIVE 주문 금지, 토글 OFF upstream 보존, 손절·비상 청산 즉시성 보존,
 공식 Open API 주문 경로, 운영 토글 사람 승인이다. skill·기억·그래프는 이 승인 범위를 넓히지 않는다.
 

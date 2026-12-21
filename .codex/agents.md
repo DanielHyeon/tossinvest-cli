@@ -4,6 +4,8 @@
 상세 개발 절차의 단일 정본은 `docs/WORKFLOW.md`이며 개발 작업 전에 반드시 읽는다.
 
 <!-- SDD_SHARED_START -->
+코드 작성·수정 및 리팩토링 전에 [TossOS 통합 리팩토링 가이드](../docs/engineering/TossOS_Integrated_Refactoring_Guide.md)에서 해당 언어와 아키텍처 절을 읽고, 변경 범위에 맞는 회귀 시험을 선정한다. 저장소의 안전 규칙과 승인된 OpenSpec 절차를 우선한다.
+
 ## 필수 개발 규칙
 
 1. **YAGNI (You Aren't Gonna Need It)**
