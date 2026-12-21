@@ -1,0 +1,44 @@
+시작 2026-12-21 21:22:28 KST — 간격 수리가 고친 파일(source_record.go · run_cmd.go)을 겨냥한 기존 변이 17개를 c909438b1 에서 다시
+## mutate.py K03 K04 K05 C01 C02 C03 C04 N01
+시작 2026-12-21 21:22:28 KST HEAD c909438b180c85eeeb6dffa9c848566e87f7dd89 DISK 여유 332.9 GB 변이 8
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+K03 | tool | 기록 전송이 표지를 세우지 않음 | CAUGHT | 실패 2: TestFetchGateTokenFailureStops, TestReview4TokenExchangeFailureStopsRun
+K04 | tool | run 이 표지를 어댑터에 잇지 않음 | CAUGHT | 실패 1: TestReview4TokenExchangeFailureStopsRun
+K05 | tool | GET 뒤에도 표지가 참(성공한 발급 뒤 GET 실패를 발급 실패로 셈 — 측정) | 측정 — 잡힘 | 실패 4: TestFetchGateWritesCallBeforeSending, TestFetchResumeSkipsLedgerPages, TestFetchRetry429KnownLimit, TestFetchRetryLadder [panic 있음]
+C01 | census | 허용 목록 밖 요청 거절 삭제 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+C02 | census | 허용 주소 밖 요청 거절 삭제 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+C03 | census | 어느 경로든 POST 허용 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+C04 | census | 더한 한 줄을 지움(옛 모양 — census 는 새 모양만 받아야 함) | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+N01 | census-pass | 주석만 바꿈 — census 통과가 기대 | PASS(기대) | 
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 21:31:45 KST DISK 여유 332.9 GB 집계 {"CAUGHT": 6, "측정 — 잡힘": 1, "PASS(기대)": 1} git status: ''
+exit=0
+## mutate_meter.py T01 T02 T14 T11 T12 T13 T16
+시작 2026-12-21 21:31:45 KST HEAD c909438b180c85eeeb6dffa9c848566e87f7dd89 DISK 여유 332.9 GB 변이 7
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+T01 | tool | 보낸 요청을 세지 않음 | CAUGHT | 실패 5: TestCallMeterCountsTransport, TestRunFailureCarriesMeter, TestRunPacerSleepFailureSendsNothing, TestRunPrintsMeterLine, TestRunStopsAfterFirstRateLimit
+T02 | tool | GET 과 토큰 발급을 뒤바꿔 셈 | CAUGHT | 실패 5: TestCallMeterCountsTransport, TestRunFailureCarriesMeter, TestRunPacerSleepFailureSendsNothing, TestRunPrintsMeterLine, TestRunStopsAfterFirstRateLimit
+T14 | tool | 거절한 요청(보내지 않음)도 셈 | CAUGHT | 실패 1: TestCallMeterCountsTransport
+T11 | tool | 성공한 실행이 계측 줄을 내지 않음 | CAUGHT | 실패 2: TestRunPrintsMeterLine, TestRunPrintsPaceLine
+T12 | tool | 실패 문구에 계측을 붙이지 않음 | CAUGHT | 실패 3: TestRunFailureCarriesMeter, TestRunFailurePrintsPaceLine, TestRunStopsAfterFirstRateLimit
+T13 | tool | 계측 줄을 「HTTP 시도」 줄 뒤에 냄 | CAUGHT | 실패 3: TestRunPrintsHTTPAttempts, TestRunPrintsMeterLine, TestRunPrintsPaceLine
+T16 | census | 기록 전송 본문에서 계측 호출을 빼면 census 가 막음 | CAUGHT | a166_wiring_census_test.go:303: reviewed function shape changed: tools/a233-lane-paper-compare/source_record.go|sourceRecorder|RoundTrip
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 21:49:44 KST DISK 여유 332.9 GB 집계 {"CAUGHT": 7} git status: ''
+exit=0
+## mutate_c7tls.py X10
+시작 2026-12-21 21:49:44 KST HEAD c909438b180c85eeeb6dffa9c848566e87f7dd89 DISK 여유 332.9 GB 변이 1
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+X10 | tool | 생산 공시 세션이 새 전송을 안 씀(기본 전송) | CAUGHT | 실패 1: TestDiscSessionD2UsesHostTransport
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 21:56:24 KST DISK 여유 332.9 GB 집계 {"CAUGHT": 1} git status: ''
+exit=0
+## mutate_fetch.py F39c
+시작 2026-12-21 21:56:24 KST HEAD c909438b180c85eeeb6dffa9c848566e87f7dd89 DISK 여유 332.9 GB 변이 1
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+F39c | tool | run 이 받기 선언을 가리킴 | CAUGHT | 실패 2: TestBacktestReachOffline, TestFetchReachIsSeparate
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 21:56:53 KST DISK 여유 332.9 GB 집계 {"CAUGHT": 1} git status: ''
+exit=0
+끝 2026-12-21 21:56:53 KST
+git status: ''
