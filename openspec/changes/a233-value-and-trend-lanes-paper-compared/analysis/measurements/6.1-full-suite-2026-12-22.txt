@@ -1,0 +1,58 @@
+# a233 — 저장소 전체 시험과 게이트 시험 단계(2026-12-22, 사람 요청 「저장소 전체 시험(go test ./...) 및 make gate」)
+# 패키지 결과 줄 · rc 줄만 실음(시간 초과의 고루틴 덤프는 뺌).
+
+## 1. 첫 실행 — go test -count=1 ./... (기본 제한 10분) @ 5feb1f4b1
+시작 2026-12-22 00:52:17 KST HEAD 5feb1f4b1a073f0e92ea6f9f8cd77b0c7a78d00f
+panic: test timed out after 10m0s
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	600.018s
+--- FAIL: TestOnlyTheListedFilesCanNameTheChaseVerdict (0.78s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/candidate	8.748s
+panic: test timed out after 10m0s
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	600.010s
+FAIL
+rc=1
+끝 2026-12-22 01:02:20 KST
+ok 줄 120 · no test files 11
+--- FAIL: TestOnlyTheListedFilesCanNameTheChaseVerdict (0.78s)
+    consumer_guard_test.go:368: tools/a233-lane-paper-compare/backtest.go names a chase verdict and is not in this test's list.
+    consumer_guard_test.go:368: tools/a233-lane-paper-compare/backtest.go names a chase verdict and is not in this test's list.
+    consumer_guard_test.go:368: tools/a233-lane-paper-compare/backtest_report.go names a chase verdict and is not in this test's list.
+    consumer_guard_test.go:368: tools/a233-lane-paper-compare/backtest_test.go names a chase verdict and is not in this test's list.
+
+읽은 것: internal/candidate 는 실제 결함(a233 백테스트 파일 셋이 .Passed 선택자를 씀 — 수리 d026ef76b). internal/app/engine · internal/journal 은 10분 제한 초과 — make test(30분 제한)에서는 통과(아래).
+
+## make test @ d026ef76b
+시작 2026-12-22 01:07:38 KST HEAD d026ef76b9489cdd633b7d888a638c53e335d469 — make test
+ok 줄 123 · FAIL 줄 0 · no test files 11
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	28.131s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1055.782s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/candidate	8.677s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1129.274s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	360.917s
+rc=0
+끝 2026-12-22 01:26:30 KST
+
+## make test-seams @ d026ef76b
+시작 2026-12-22 01:26:30 KST HEAD d026ef76b9489cdd633b7d888a638c53e335d469 — make test-seams
+ok 줄 124 · FAIL 줄 0 · no test files 10
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	29.796s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1250.977s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/candidate	8.877s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1183.841s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	376.473s
+rc=0
+끝 2026-12-22 01:47:34 KST
+
+## make test-race @ d026ef76b
+시작 2026-12-22 01:47:34 KST HEAD d026ef76b9489cdd633b7d888a638c53e335d469 — make test-race
+ok 줄 8 · FAIL 줄 0 · no test files 0
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	193.567s
+rc=0
+끝 2026-12-22 01:51:51 KST
+
+## make vet @ d026ef76b
+시작 2026-12-22 01:51:51 KST HEAD d026ef76b9489cdd633b7d888a638c53e335d469 — make vet
+ok 줄 0 · FAIL 줄 0 · no test files 0
+rc=0
+끝 2026-12-22 01:51:56 KST

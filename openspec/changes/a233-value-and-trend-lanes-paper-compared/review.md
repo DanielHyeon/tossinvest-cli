@@ -2693,3 +2693,14 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 ### 83.8 US 1단계 다시 부르기 — 하지 않음
 
 - 승인 창(2026-12-21 17:30 ~ 22:30 KST) 안에 다시 부르기 승인이 오지 않았다. 부르지 않았다. 다음에 부르려면 날짜 · 시각 창을 새로 승인받는다.
+
+## 84. 저장소 전체 시험과 게이트 시험 단계(2026-12-22, 사람 요청 — design D10 156 「다음 순서」)
+
+- 원문 `analysis/measurements/6.1-full-suite-2026-12-22.txt`.
+- 첫 실행(`go test -count=1 ./...`, `5feb1f4b1`): rc 1 — `ok` 120 패키지 · 실패 3.
+  - `internal/candidate` `TestOnlyTheListedFilesCanNameTheChaseVerdict`: **실제 결함**. 이 census 는 저장소 전체에서 `.Passed` 선택자를 매수 판정(`candidate.Chase.Passed`) 읽기로 센다. a233 백테스트 파일 셋(`backtest.go` · `backtest_report.go` · `backtest_test.go`)이 무관한 칸에 같은 이름을 썼다(로트 `c9cc0ce3e` 부터). 수리 `d026ef76b`: 칸 이름 `Passed` → `RulePassed`(JSON 키 `passed` 그대로 — 결과 파일 바이트 불변). census 의 허용 목록은 고치지 않았다(판정을 읽지 않는 파일을 읽는 파일로 적지 않음).
+  - `internal/app/engine` · `internal/journal`: 기본 제한 10분 초과. 결함이 아니다 — `make test`(제한 30분)에서 각각 1055.8초 · 1129.3초에 통과한다. 맨 `go test ./...` 를 쓴 것이 원인이다(저장소 진입점은 `make test`).
+- 수리 뒤(`d026ef76b`, 01:07:38 ~ 01:51:56 KST): `make test` rc 0(`ok` 123) · `make test-seams` rc 0(`ok` 124) · `make test-race` rc 0(`ok` 8) · `make vet` rc 0. 실패 줄 0.
+- 이름 바꿈의 검증: 도구 시험 최상위 1015 통과 · 실패 0 · `go vet` rc 0 · `gofmt -l` 빈 출력 · 변이 목록 앵커 모두 1회(바꾼 이름이 든 앵커 0). 변이 원장은 `not-applicable` — 동작을 바꾸지 않는 이름 바꿈이고 JSON 키가 그대로다.
+- 왜 늦게 잡혔나: 백테스트 로트 뒤로 저장소 전체 시험을 돌리지 않았다(전체 시험은 사람 요청이 있을 때만). 도구 폴더 밖의 census 는 도구 시험으로 잡히지 않는다 — 종결 전 전체 시험이 그 자리다.
+- 남은 것: `make gate` 자체(둘째 단계 「미완료 과제 0건」 에서 멈춤 — 미완료 20건) · `sdd-check`(이 워크트리에 CodeGraph 색인 없음 — `make sdd-sync` 먼저) · `openspec validate`. US 실측 뒤에 돌려 함께 보고한다.
