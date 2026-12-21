@@ -1,0 +1,34 @@
+시작 2026-12-21 20:22:42 KST 여유 310G
+시작 2026-12-21 20:22:42 KST HEAD c909438b180c85eeeb6dffa9c848566e87f7dd89 DISK 여유 332.9 GB 변이 24
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+J01 | tool | 보내기 전 간격 기다림을 부르지 않음 | CAUGHT | 실패 10: TestRunPacerEndpointsDoNotShareTheInterval, TestRunPacerKnownLimitWaitsTwoSecondsOverSmallestLimit, TestRunPacerLeavesTokenPostAlone, TestRunPacerLine, TestRunPacerMissingHeadersNeverSpeedUp, TestRunPacerRemainingZeroHoldsEveryEndpoint, TestRunPacerSleepFailureSendsNothing, TestRunPacerTransportErrorStillSpacesTheNextCall
+J02 | tool | 응답 뒤 기록을 부르지 않음 | CAUGHT | 실패 11: TestRunFailurePrintsPaceLine, TestRunPacerEndpointsDoNotShareTheInterval, TestRunPacerKnownLimitWaitsTwoSecondsOverSmallestLimit, TestRunPacerLeavesTokenPostAlone, TestRunPacerLine, TestRunPacerMissingHeadersNeverSpeedUp, TestRunPacerRemainingZeroHoldsEveryEndpoint, TestRunPacerSleepFailureSendsNothing
+J03 | tool | 기다림이 실패해도 요청을 보냄 | CAUGHT | 실패 1: TestRunPacerSleepFailureSendsNothing
+J04 | tool | 한도 미상 간격 1초 → 0 | CAUGHT | 실패 6: TestRunPacerLine, TestRunPacerMissingHeadersNeverSpeedUp, TestRunPacerSleepFailureSendsNothing, TestRunPacerTransportErrorStillSpacesTheNextCall, TestRunPacerUnknownLimitWaitsOneSecondFromRequestEnd, TestRunPrintsPaceLine
+J05 | tool | 한도 앎 간격 2초 ÷ Limit → 1초 ÷ Limit | CAUGHT | 실패 5: TestRunPacerEndpointsDoNotShareTheInterval, TestRunPacerKnownLimitWaitsTwoSecondsOverSmallestLimit, TestRunPacerLine, TestRunPacerMissingHeadersNeverSpeedUp, TestRunPacerRemainingZeroHoldsEveryEndpoint
+J06 | tool | Limit 을 가장 작은 값이 아니라 가장 최근 값으로 | CAUGHT | 실패 1: TestRunPacerKnownLimitWaitsTwoSecondsOverSmallestLimit
+J07 | tool | remaining 0 뒤의 막음을 세우지 않음 | CAUGHT | 실패 3: TestRunPacerLeavesTokenPostAlone, TestRunPacerLine, TestRunPacerRemainingZeroHoldsEveryEndpoint
+J08 | tool | 막음 길이 reset 초 → reset 밀리초 | CAUGHT | 실패 3: TestRunPacerLeavesTokenPostAlone, TestRunPacerLine, TestRunPacerRemainingZeroHoldsEveryEndpoint
+J09 | tool | 막음을 remaining 값과 무관하게 늘 세움 | CAUGHT | 실패 6: TestRunPacerEndpointsDoNotShareTheInterval, TestRunPacerFirstCallOnAnEndpointDoesNotWait, TestRunPacerKnownLimitWaitsTwoSecondsOverSmallestLimit, TestRunPacerLine, TestRunPacerMissingHeadersNeverSpeedUp, TestRunPacerRemainingZeroHoldsEveryEndpoint
+J10 | tool | 마지막 요청 시각을 첫 요청에만 찍음 | CAUGHT | 실패 5: TestRunPacerKnownLimitWaitsTwoSecondsOverSmallestLimit, TestRunPacerLine, TestRunPacerMissingHeadersNeverSpeedUp, TestRunPacerRemainingZeroHoldsEveryEndpoint, TestRunPacerUnknownLimitWaitsOneSecondFromRequestEnd
+DISK 여유 332.9 GB
+J11 | tool | 간격을 지금부터 잼(지난 시간을 빼지 않음) | CAUGHT | 실패 2: TestRunPacerRemainingZeroHoldsEveryEndpoint, TestRunPacerUnknownLimitWaitsOneSecondFromRequestEnd
+J12 | tool | 헤더가 안 읽혀도 미상 깃발을 세우지 않음 | CAUGHT | 실패 2: TestRunPacerLine, TestRunPacerMissingHeadersNeverSpeedUp
+J13 | tool | 미상 깃발이 서도 앎 간격 그대로 | CAUGHT | 실패 1: TestRunPacerMissingHeadersNeverSpeedUp
+J14 | tool | 미상 깃발이 서면 앎 간격을 버리고 1초 | CAUGHT | 실패 1: TestRunPacerMissingHeadersNeverSpeedUp
+J15 | tool | 막음이 이미 본 끝점에만 걸림 | CAUGHT | 실패 2: TestRunPacerLine, TestRunPacerRemainingZeroHoldsEveryEndpoint
+J16 | tool | 토큰 발급 POST 도 간격 · 막음을 기다림 | CAUGHT | 실패 1: TestRunPacerLeavesTokenPostAlone
+J17 | tool | 전송 오류면 마지막 요청 시각을 찍지 않음 | CAUGHT | 실패 1: TestRunPacerTransportErrorStillSpacesTheNextCall
+J18 | tool | 429 응답 수를 세지 않음 | CAUGHT | 실패 2: TestRunFailurePrintsPaceLine, TestRunPacerLine
+J19 | tool | 기본 open 이 간격기를 붙이지 않음 | CAUGHT | 실패 1: TestRunDefaultOpenAttachesThePacer
+J20 | tool | 실제 쉼이 취소를 무시함 | CAUGHT | 실패 1: TestPaceSleep
+DISK 여유 332.9 GB
+J21 | tool | 성공 stdout 의 간격 줄을 내지 않음 | CAUGHT | 실패 1: TestRunPrintsPaceLine
+J22 | tool | 실패 문구에 간격 줄을 붙이지 않음 | CAUGHT | 실패 1: TestRunFailurePrintsPaceLine
+J23 | tool | 새 간격기의 쉼이 실제 쉼이 아님 | CAUGHT | 실패 1: TestRunDefaultOpenAttachesThePacer
+J24 | tool | 쉰 시간 합을 더하지 않음 | CAUGHT | 실패 1: TestRunPacerLine
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-21 21:22:09 KST DISK 여유 332.9 GB 집계 {"CAUGHT": 24} git status: ''
+exit=0
+끝 2026-12-21 21:22:09 KST 여유 310G
+status 끝
