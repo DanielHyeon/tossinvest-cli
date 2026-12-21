@@ -1,0 +1,62 @@
+# RED 1 — 시험만 있고 구현 없음(빌드 실패). 2026-12-21 20:17:10 KST HEAD 1722fd0c5
+$ go test -count=1 -run "TestRunPacer|TestPaceSleep|TestRunDefaultOpenAttachesThePacer|TestRunPrintsPaceLine|TestRunFailurePrintsPaceLine" .
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.test]
+./run_pace_test.go:79:7: undefined: newRunPacer
+./run_pace_test.go:81:70: unknown field pace in struct literal of type sourceRecorder
+./run_pace_test.go:213:24: w.rec.pace undefined (type *sourceRecorder has no field or method pace)
+./run_pace_test.go:232:18: w.rec.pace undefined (type *sourceRecorder has no field or method pace)
+./run_pace_test.go:243:19: w.rec.pace undefined (type *sourceRecorder has no field or method pace)
+./run_pace_test.go:254:12: undefined: paceSleep
+./run_pace_test.go:261:12: undefined: paceSleep
+./run_pace_test.go:280:9: rec.pace undefined (type *sourceRecorder has no field or method pace)
+./run_pace_test.go:283:10: rec.pace undefined (type *sourceRecorder has no field or method pace)
+./run_pace_test.go:284:61: rec.pace undefined (type *sourceRecorder has no field or method pace)
+./run_pace_test.go:284:61: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [build failed]
+FAIL
+rc=1
+
+# RED 2 — 칸 · 빈 함수만 넣음(간격기가 아무것도 하지 않고 전송에 물리지 않음). 2026-12-21 20:17:20 KST
+--- FAIL: TestRunPacerUnknownLimitWaitsOneSecondFromRequestEnd (0.00s)
+    run_pace_test.go:134: 2nd after 0.25s idle: slept [], want [750ms]
+    run_pace_test.go:135: 3rd right away: slept [], want [1s]
+--- FAIL: TestRunPacerKnownLimitWaitsTwoSecondsOverSmallestLimit (0.00s)
+    run_pace_test.go:145: after limit 5: slept [], want [400ms]
+    run_pace_test.go:146: after limit 1: slept [], want [2s]
+    run_pace_test.go:147: limit 5 again — smallest stays: slept [], want [2s]
+--- FAIL: TestRunPacerRemainingZeroHoldsEveryEndpoint (0.00s)
+    run_pace_test.go:155: stocks — first call on it, held by candles: slept [], want [3s]
+    run_pace_test.go:157: candles interval only: slept [], want [400ms]
+--- FAIL: TestRunPacerEndpointsDoNotShareTheInterval (0.00s)
+    run_pace_test.go:165: candles again: slept [], want [2s]
+--- FAIL: TestRunPacerMissingHeadersNeverSpeedUp (0.00s)
+    run_pace_test.go:173: limit 5 seen: slept [], want [400ms]
+    run_pace_test.go:174: bare after limit 5: slept [], want [1s]
+    run_pace_test.go:175: limit 5 again — still unknown: slept [], want [1s]
+    run_pace_test.go:179: limit 1 seen: slept [], want [2s]
+    run_pace_test.go:180: bare after limit 1: slept [], want [2s]
+--- FAIL: TestRunPacerSleepFailureSendsNothing (0.00s)
+    run_pace_test.go:191: err <nil>, want the sleep failure
+--- FAIL: TestRunPacerLeavesTokenPostAlone (0.00s)
+    run_pace_test.go:214: pace line "", want "official/candles 요청 1 · limit 5 · 429 0 · 쉼 0.0초"
+    run_pace_test.go:216: candles still held 5s — the token response's headers are not read: slept [], want [5s]
+--- FAIL: TestRunPacerTransportErrorStillSpacesTheNextCall (0.00s)
+    run_pace_test.go:225: after a transport error: slept [], want [1s]
+--- FAIL: TestRunPacerLine (0.00s)
+    run_pace_test.go:233: empty pace line "", want "요청 0"
+    run_pace_test.go:244: pace line
+--- FAIL: TestPaceSleep (0.00s)
+    run_pace_test.go:255: cancelled sleep err <nil>, want context.Canceled
+    run_pace_test.go:265: slept 17ns, want at least 30ms
+--- FAIL: TestRunDefaultOpenAttachesThePacer (0.00s)
+    run_pace_test.go:281: default open left the recorder without a pacer
+--- FAIL: TestRunPrintsPaceLine (0.09s)
+    run_pace_test.go:329: pace line "run: 공시 HTTP 시도 0 / 상한 2000", want the per-endpoint pace line third from the end
+    run_pace_test.go:335: stdout "run: 규칙 판 2026-12-21b (sha256 cda07ce2571d)\nrun: KR 2025-10-27 signals 씀\nrun: 창 확인 KR — 걸음 0 · 확인한 가장 이른 날 2025-04-11 · 창의 가장 오래된 봉 2025-04-11 · 창 200봉 가운데 200번째 봉까지 · 구멍 0 · 창 끝 물음 묻지 않음(완료) · 멈춘 이유 완료\nrun: 공시 HTTP 시도 0 / 상한 2000\nrun: 전송 계측 — GET 응답 200×10 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 0 / 10\nrun: HTTP 시도 10 / 상한 5000\n", want the pace line once
+    run_pace_test.go:338: the pacer never asked to sleep — it is not on the run's transport
+--- FAIL: TestRunFailurePrintsPaceLine (0.05s)
+    run_pace_test.go:369: err "a233-lane-paper-compare: a233: KR 2025-10-27 signals input: a233: official API transient failure (official_rate_limited) — stage not written, rerun later (HTTP attempts 7) (전송 계측 — GET 응답 200×6 429×1 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 0 / 7) (disclosure HTTP attempts 0)\n", want the pace line after the meter line
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.157s
+FAIL
+rc=1

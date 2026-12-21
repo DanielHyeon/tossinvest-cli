@@ -39,6 +39,8 @@ var runDeps = struct {
 	disc:     laneABDisc{}, // 레인 A · B 조립(W2a · W2b · W3b) — Lanes 가 W3c 끝까지 (true, false) 라 US 는 돌고 KR 은 거부됨(레인 B 조립은 시험으로만 돎)
 	discOpen: openDiscSessionD2,
 	open: func(configDir string, rec *sourceRecorder) (officialReader, error) {
+		// 실제 실행만 호출 간격을 둠(run_pace.go, design D10 155) — 시험은 open 을 바꿔 끼우므로 쉬지 않음.
+		rec.pace = newRunPacer(rec.now)
 		c, err := openRecordedOfficial(configDir, rec, http.DefaultTransport.(*http.Transport).Clone())
 		if err != nil {
 			return nil, err // nil *official.Client 를 인터페이스에 담아 돌려주지 않음
@@ -230,6 +232,9 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 		err = fmt.Errorf("%w (HTTP attempts %d)", err, a.Attempts())
 		// 멈춘 실행(5xx · 429 · 401)이 가장 알아야 할 값이라 실패 문구에도 전송 계측을 붙임(성공하면 아래 stdout 줄).
 		err = fmt.Errorf("%w (전송 계측 — %s)", err, rec.meter.String())
+		if rec.pace != nil {
+			err = fmt.Errorf("%w (호출 간격 — %s)", err, rec.pace.String()) // 429 를 준 끝점 · 끝점별 한도가 여기서 보임
+		}
 		if !krFills {
 			err = fmt.Errorf("%w (disclosure HTTP attempts %d)", err, ds.group(m).calls)
 		}
@@ -266,6 +271,10 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	}
 	if !krFills {
 		fmt.Fprintf(stdout, "run: 공시 HTTP 시도 %d / 상한 %d\n", ds.group(m).calls, discMax)
+	}
+	// 호출 간격 줄(run_pace.go — 끝점별 요청 수 · 가장 작은 한도 · 429 수 · 쉰 시간). 간격기가 붙은 실행에서만, 전송 계측 줄 앞에.
+	if rec.pace != nil {
+		fmt.Fprintf(stdout, "run: 호출 간격 — %s\n", rec.pace.String())
 	}
 	// 전송 계측 줄(run_meter.go — tasks 5.2 가 세는 401 · 토큰 발급 횟수 · 한도 헤더). 「HTTP 시도」 줄이 마지막이라는 계약은 그대로 둠.
 	fmt.Fprintf(stdout, "run: 전송 계측 — %s\n", rec.meter.String())

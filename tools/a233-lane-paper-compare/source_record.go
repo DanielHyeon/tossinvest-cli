@@ -57,6 +57,8 @@ type sourceRecorder struct {
 	tokenLast bool
 	// meter 는 서버로 보낸 요청의 결과 계측임(run_meter.go — 상태 코드 · 토큰 발급 횟수 · 한도 헤더, 판정 입력 아님).
 	meter callMeter
+	// pace 는 호출 간격기임(run_pace.go — 보내는 시각만 바꿈, 판정 입력 아님). run 의 기본 open 만 붙임 — nil 이면 간격 없음(받기 도구는 자기 문이 간격을 둠).
+	pace *runPacer
 }
 
 // tokenEnded 는 가장 최근에 보낸 요청이 토큰 발급 POST 였는지임.
@@ -92,9 +94,15 @@ func (r *sourceRecorder) RoundTrip(req *http.Request) (*http.Response, error) {
 		}
 		return nil, fmt.Errorf("a233: %s request %s refused", req.Method, why)
 	}
+	// 호출 간격(run_pace.go) — 허용 목록 GET 만 기다림. 기다림이 실패하면(취소 · 요청 시간 상한) 보내지 않음: 보낸 것이 아니라 계측 · 토큰 표지도 그대로 둠.
+	// 여기 오는 요청은 본문 없는 GET 이라 닫을 본문이 없음(토큰 POST 는 name 이 비어 기다리지 않음).
+	if err := r.pace.wait(req.Context(), name); err != nil {
+		return nil, err
+	}
 	r.tokenLast = name == "" // 여기까지 온 요청은 허용 목록 GET(name 있음) 아니면 토큰 발급 POST 뿐
 	resp, err := r.base.RoundTrip(req)
 	r.meter.note(name == "", resp, err)
+	r.pace.note(name, resp, err)
 	if err != nil || name == "" || resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return resp, err
 	}
