@@ -602,6 +602,7 @@ func laneAScoreUS(ctx context.Context, ds *discSession, ciks map[string]int, sym
 			return rec, sub, "", err
 		}
 		rec.Missing = append(rec.Missing, w)
+		laneANoteFormat(&rec, discDocSubmissions, err)
 		subWhy = w
 	} else {
 		rec.setSector(sub.SIC, usSICDivision)
@@ -613,6 +614,7 @@ func laneAScoreUS(ctx context.Context, ds *discSession, ciks map[string]int, sym
 			return rec, sub, "", err
 		}
 		rec.Missing = append(rec.Missing, w)
+		laneANoteFormat(&rec, discDocCompanyFacts, err)
 		return rec.done(), sub, subWhy, nil
 	}
 	if len(ef.Reports) == 0 {
@@ -635,6 +637,7 @@ func laneAScoreUS(ctx context.Context, ds *discSession, ciks map[string]int, sym
 	} else {
 		rec.DPSBasis = ef.DPSBasis
 	}
+	rec.InputNotes = append(rec.InputNotes, laneAInputNotes(ef.Reports, last.FiscalYear)...)
 	rec.score(ScoreInput{Symbol: sym, LatestFiscalYear: last.FiscalYear, LatestQuarter: usQuarterOf[last.Kind], Reports: reports, DPS: ef.DPS, ObservedPrice: price})
 	return rec.done(), sub, subWhy, nil
 }

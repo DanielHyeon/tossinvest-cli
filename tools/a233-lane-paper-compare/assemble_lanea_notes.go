@@ -1,0 +1,53 @@
+package main
+
+// assemble_lanea_notes.go 는 US 채점 입력의 근거 기록(LaneAScore.InputNotes)을 만듦(사람 승인 2026-12-23, design D10 164).
+// 판정은 바꾸지 않음 — 2순위 개념 · 부채총계 유도 · 넓힌 기간 허용 폭이 실제로 쓰인 자리와 공시 형식 오류의 세부 사유를 기록에 남겨
+// 리포트(report_input_notes.go)와 측정이 셀 수 있게 함.
+
+import (
+	"errors"
+	"fmt"
+)
+
+// laneANotedFields 는 근거를 기록하는 항목임 — 채점(항목 2 · 3 · 4)이 읽는 재무 항목. 자본 쪽 개념 선택은 D10 53 의 옛 규칙이라 적지 않음.
+var laneANotedFields = []string{"revenue", "operating_income", "net_income_owners", edgarLiabilitiesField}
+
+// laneAScoreYearsBack 은 채점이 최신 회계연도에서 거슬러 읽는 해의 수임(전년 같은 분기 · TTM — score.go ScoreEvaluate). 그보다 옛 보고서는 기록하지 않음.
+const laneAScoreYearsBack = 1
+
+// laneAInputNotes 는 채점이 읽는 보고서들(최신 회계연도와 그 전 해)에서 근거 기록을 뽑음. 순서는 보고서 순(회계연도 · 종류) → 항목 순.
+// 항목마다 1순위 개념이 아닌 근거(2순위 이름 · 유도 산식)와 옛 허용 폭 밖 기간 일수를 한 기록에 같이 적음. 둘 다 없으면 기록 없음.
+func laneAInputNotes(reports []DiscReport, lastFY int) []LaneAInputNote {
+	primary := map[string]string{}
+	for _, c := range edgarConcepts {
+		primary[c.field] = c.concepts[0]
+	}
+	var out []LaneAInputNote
+	for _, r := range reports {
+		if r.Report.FiscalYear < lastFY-laneAScoreYearsBack {
+			continue
+		}
+		period := fmt.Sprintf("%d %s", r.Report.FiscalYear, r.Report.Kind)
+		for _, f := range laneANotedFields {
+			n := LaneAInputNote{Period: period, Field: f, Days: r.WideDays[f]}
+			if b := r.Basis[f]; b != "" && b != primary[f] {
+				n.Basis = b
+			}
+			if n.Basis != "" || n.Days != 0 {
+				out = append(out, n)
+			}
+		}
+	}
+	return out
+}
+
+// laneANoteFormat 은 공시 형식 오류(schema · unmeasured_shape)의 세부 사유를 기록에 더함. 그 밖 실패(HTTP 상태 · 본문 상한 · 메우기 원문 없음)는 적지 않음 —
+// 세부 문구가 본문 값을 담지 않는다고 고정된 것은 해석기 오류뿐임(disclosure_http.go discSchema).
+// LaneAScore 의 메서드로 두지 않음 — 그 타입은 리포트 · verify 가 읽는 상태 계층이라, 메서드가 네트워크 파일의 선언(discError)에 닿으면
+// 오프라인 도달 시험(offline_reach_test.go)이 깨짐.
+func laneANoteFormat(r *LaneAScore, doc string, err error) {
+	var de *discError
+	if errors.As(err, &de) && (de.Reason == discReasonSchema || de.Reason == discReasonUnmeasured) && de.Detail != "" {
+		r.InputNotes = append(r.InputNotes, LaneAInputNote{Field: doc, Detail: de.Detail})
+	}
+}

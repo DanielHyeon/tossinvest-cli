@@ -155,17 +155,18 @@ func TestEdgarForm4WindowEdge(t *testing.T) {
 	}
 }
 
-// e7: 흐름 기간 허용 폭은 분기 수 × 91일 ± 7일 — +7 · −7 은 통과, +8 · −8 은 duration_mismatch.
-// 연간(10-K FY, 4분기 = 364일)과 분기(10-Q Q1, 1분기 = 91일) 둘 다 잼.
+// e7: 재무 항목의 흐름 기간 허용 폭은 분기 수 × 91일 ± 28일 — +28 · −28 은 통과, +29 · −29 는 duration_mismatch.
+// 옛 폭은 ± 7일이었음(사람 승인 2026-12-23, design D10 164 — 12 · 16주 분기 달력). 옛 경계 ± 7 · ± 8 은 이제 둘 다 통과.
+// 종류 넷(분기 수 1 ~ 4)을 다 잼. 주당 배당의 폭은 edgar_concepts_test.go 가 따로 고정함(± 7일 그대로).
 func TestEdgarFlowDurationTolerance(t *testing.T) {
 	const rev = "RevenueFromContractWithCustomerExcludingAssessedTax"
 	start := time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC)
 	kinds := []struct {
 		fp, form string
 		quarters int
-	}{{"FY", "10-K", 4}, {"Q1", "10-Q", 1}}
+	}{{"FY", "10-K", 4}, {"Q1", "10-Q", 1}, {"Q2", "10-Q", 2}, {"Q3", "10-Q", 3}}
 	for _, k := range kinds {
-		for _, off := range []int{-8, -7, 7, 8} {
+		for _, off := range []int{-29, -28, -8, -7, 7, 8, 28, 29} {
 			days := k.quarters*91 + off
 			end := start.AddDate(0, 0, days).Format("2006-01-02")
 			body := edgarSynthFacts(t, rev, "USD", edgarFact(start.Format("2006-01-02"), end, json.Number("5"), "0000000001-26-000001", 2025, k.fp, k.form, "2026-06-01"))
@@ -174,7 +175,7 @@ func TestEdgarFlowDurationTolerance(t *testing.T) {
 				t.Fatalf("%s %+d: reports %+v err %v", k.fp, off, ef.Reports, err)
 			}
 			r := ef.Reports[0]
-			pass := off == -7 || off == 7
+			pass := off >= -28 && off <= 28
 			if pass && (valStr(r.Report.Revenue) != "5" || slices.Contains(r.Missing, "revenue: duration_mismatch")) {
 				t.Fatalf("%s %d days (%+d): want revenue 5, got %s missing %v", k.fp, days, off, valStr(r.Report.Revenue), r.Missing)
 			}

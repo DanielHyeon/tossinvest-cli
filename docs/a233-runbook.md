@@ -238,6 +238,7 @@ OpenDART 서버는 Go 기본 TLS 설정을 받지 않는다(2026-12-09 실측: h
 - `today_date_missing` — 공식 달력 응답에 오늘 날짜(`today.date`)가 없음(빈 응답 포함). 휴장이 아니라 판정 불가로 보고 그 시장 그날 실행을 멈춘다(`calendar undecidable (today_date_missing)`, 아무것도 쓰지 않음). — 같은 명령을 다시 돌린다. 반복되면 그 날짜와 사유 글자를 보고한다.
 - `<목록>:empty_listing` — 종목 목록 하나(KOSPI · NYSE · NASDAQ)가 0행으로 와서 그 시장 후보군을 확인 불가로 둠(남은 목록만으로 순위를 매기지 않음 — 그 후보군으로는 새 후보 0). — 단계 기록의 후보군 `reason`. — 후보군을 다시 만들 때 목록이 오면 풀린다. 반복되면 목록 이름을 보고한다.
 - `latest_report_dropped` — US 종목의 EDGAR 재무 해석이 버린 접수(회계연도 · 기간 표기 없음 · 서식과 기간이 안 맞음 · 같은 회계연도 · 종류를 두 접수가 주장)가 채택한 최신 보고서보다 늦게(같은 날 포함) 접수됨. 최신 숫자를 모르므로 그 종목의 레인 A 점수를 내지 않고(후보 아님) 논리 손절은 판정 불가로 둔다. — 그 종목 단계 기록의 `missing`. — 건수를 사람에게 보고한다(첫 실호출 뒤 측정 항목).
+- 리포트의 「US 채점 입력 근거」 · 「US 공시 형식 오류 세부」 두 줄(규칙 판 2026-12-23 부터, design D10 164) — US 종목의 채점 입력을 1순위가 아닌 길로 읽은 건수다(종목 · 일). 「부채총계 유도」 는 회사가 `Liabilities` 를 안 적어 `LiabilitiesAndStockholdersEquity` − 자본총계로 계산한 종목이고 괄호 안이 산식이다. 「매출 2순위 개념」 · 「그 밖 2순위 개념」 은 `Revenues` · `NetIncomeLossAvailableToCommonStockholdersBasic` 로 읽은 종목이다. 「옛 ± 7일 밖 기간」 은 분기 수 × 91일에서 7일 넘게 벗어난 기간(± 28일까지 받음)을 받아들인 종목과 그 실제 일수다. 둘째 줄은 `companyfacts_schema` · `companyfacts_unmeasured_shape` · `submissions_schema` 같은 형식 오류에서 해석기가 남긴 문구(개념 이름 · 행 위치 — 값 없음)다. 같은 내용이 그 신호 단계 `inputs.json` 의 `lane_a_scores[].input_notes` 에 보고서 · 항목별로 있다. — 오류가 아니다. 건수와 종목을 사람에게 보고한다(2순위 길은 1순위와 값이 조금 다를 수 있다 — 측정은 change 의 `analysis/measurements/5.2-edgar-concepts-rescore-2026-12-23.txt`).
 - `official_token_failed` — 토큰 발급 POST 가 401 · 403 밖의 이유로 실패(위 「운영」). 실행이 인증 걸쇠로 멈춘다.
 
 ### 첫 실행 창 확인(r1j)

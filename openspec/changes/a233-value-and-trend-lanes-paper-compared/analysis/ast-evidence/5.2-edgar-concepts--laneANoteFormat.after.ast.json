@@ -1,0 +1,55 @@
+{
+  "file": "tools/a233-lane-paper-compare/assemble_lanea_notes.go",
+  "source_sha256": "ed970e9bea8c663f5705573f489a5c60e2e47441069a0d38b047f7e5a39d9d90",
+  "package": "main",
+  "function": "laneANoteFormat",
+  "signature": "laneANoteFormat(params=3, results=0)",
+  "start": {
+    "line": 48,
+    "column": 1
+  },
+  "end": {
+    "line": 53,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 50,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 50,
+        "column": 5
+      },
+      "text": "errors.As"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 51,
+        "column": 18
+      },
+      "text": "append"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": "=",
+      "at": {
+        "line": 51,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

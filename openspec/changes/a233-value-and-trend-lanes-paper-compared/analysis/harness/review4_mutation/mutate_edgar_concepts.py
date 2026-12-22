@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""EDGAR 채점 입력 규칙 변경(매출 · 순이익 2순위 개념 · 부채총계 유도 · 기간 허용 폭 ± 28일 · 근거 기록 — design D10 164)의 변이 목록.
+
+쓰는 법: python3 -I mutate_edgar_concepts.py <분리 워크트리 루트> <기대 HEAD sha> [id ...]
+
+틀(대조군 앞뒤 · 원복 sha256 대조 · 판정)은 옆 파일 mutate.py 의 것을 그대로 쓰고 목록만 바꾼다(-I 라 경로로 직접 싣는다).
+M01 ~ M28 은 시험을 쓰기 전에 정한 목록이다(analysis/tdd/5.2-edgar-concepts-mutation-list.txt, 2026-12-23). 앵커는 구현 뒤에 적었다.
+N01 ~ N08 은 구현 뒤에 더했다(배선 · 해 수 상수 · 판 글자 · 시점 값) — 「시험 전에 정함」 이 아니다.
+변이마다 도구 시험 전체를 돌린다(좁히지 않음).
+"""
+import importlib.util
+import os
+
+_spec = importlib.util.spec_from_file_location("r4", os.path.join(os.path.dirname(os.path.abspath(__file__)), "mutate.py"))
+r4 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(r4)
+
+ED, NOTES, LA, REP, RNOTES = "edgar.go", "assemble_lanea_notes.go", "assemble_lanea.go", "report.go", "report_input_notes.go"
+T_TOL = ["TestEdgarFlowDurationTolerance"]
+T_WIDE = ["TestEdgarWideDaysRecorded"]
+T_DPS = ["TestEdgarDPSDurationStaysNarrow"]
+T_2ND = ["TestEdgarSecondConcepts"]
+T_DER = ["TestEdgarDerivedLiabilities"]
+T_NOTE = ["TestLaneAInputNotes"]
+T_FMT = ["TestAssembleLaneAUSFormatDetail"]
+T_ASM = ["TestAssembleLaneAUSInputNotes"]
+T_LINE = ["TestReportUSInputNotesLines"]
+
+BAND = "\t\tif want := a.quarters * edgarQuarterDays; days < want-tol || days > want+tol {\n"
+NARROW = "\treturn days < want-edgarNarrowToleranceDays || days > want+edgarNarrowToleranceDays\n"
+REV = '{"revenue", []string{"RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues"}, true,'
+INC = '{"net_income_owners", []string{"NetIncomeLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"}, true,'
+ORDERED = '\t\tif v, days, reason = edgarPick(byConcept[c], accn, a, flow, tol); reason != "concept_absent" {\n'
+ABSENT = '\t\t\tcase reason == "concept_absent" && c.field == edgarLiabilitiesField:\n'
+DERIVE_IF = "\t\tif liabilitiesAbsent {\n"
+DERIVE_CALL = "r.Report.TotalEquity, r.Basis[edgarTotalEquityField]); reason != \"\" {\n"
+EQ_NIL = '\tif equity == nil {\n\t\treturn "", "", "concept_absent"\n\t}\n'
+LSE_PICK = '\ttotal, _, reason := edgarPick(lse, accn, a, false, 0)\n'
+SUB = "\tv, err := edgarDecimalSub(total, *equity)\n"
+BASIS = '\treturn v, edgarLSEConcept + " - " + equityConcept, ""\n'
+FRAC = "\treturn new(big.Rat).Sub(x, y).FloatString(max(frac(a), frac(b))), nil\n"
+NB = '\t\t\tif b := r.Basis[f]; b != "" && b != primary[f] {\n'
+ND = "\t\t\tn := LaneAInputNote{Period: period, Field: f, Days: r.WideDays[f]}\n"
+YEARS = "\t\tif r.Report.FiscalYear < lastFY-laneAScoreYearsBack {\n\t\t\tcontinue\n\t\t}\n"
+FMT = '\tif errors.As(err, &de) && (de.Reason == discReasonSchema || de.Reason == discReasonUnmeasured) && de.Detail != "" {\n'
+COUNT = "\t\tfor g := range hit {\n\t\t\tg.n++\n\t\t}\n"
+WIDE_SET = "\t\t\t\t\tr.WideDays[c.field] = days\n"
+WIDE_IF = "\t\t\t\tif c.flow && edgarOutsideNarrow(days, a.quarters) {\n"
+
+r4.M = [
+    # ── 기간 허용 폭 ──
+    ("M01", "tool", ED, "\tedgarFlowToleranceDays = 28\n", "\tedgarFlowToleranceDays = 7\n", T_TOL, "재무 항목 허용 폭 28 → 7(되돌림)"),
+    ("M02", "tool", ED, "\tedgarFlowToleranceDays = 28\n", "\tedgarFlowToleranceDays = 29\n", T_TOL, "재무 항목 허용 폭 28 → 29"),
+    ("M03", "tool", ED, BAND, BAND.replace("days < want-tol", "days <= want-tol"), T_TOL, "아래쪽 경계 비교 < → <="),
+    ("M04", "tool", ED, BAND, BAND.replace("days > want+tol", "days >= want+tol"), T_TOL, "위쪽 경계 비교 > → >="),
+    ("M05", "tool", ED, NARROW, "\treturn days < want-28 || days > want+28\n", T_WIDE, "옛 폭 밖 기록 문턱 7 → 28"),
+    ("M06", "tool", ED, NARROW, "\treturn days < want-0 || days > want+0\n", T_WIDE, "옛 폭 밖 기록 문턱 7 → 0"),
+    ("M07", "tool", ED, WIDE_SET, "\t\t\t\t\tr.WideDays[c.field] = a.quarters * edgarQuarterDays\n", T_WIDE, "기록 일수를 실제 일수 대신 기준 일수로"),
+    ("M08", "tool", ED, "latestFY, *a, true, edgarNarrowToleranceDays)", "latestFY, *a, true, edgarFlowToleranceDays)", T_DPS, "주당 배당 허용 폭 7 → 28"),
+    # ── 2순위 개념 ──
+    ("M09", "tool", ED, REV, REV.replace(', "Revenues"', ""), T_2ND, "매출 2순위 Revenues 삭제"),
+    ("M10", "tool", ED, REV, '{"revenue", []string{"Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax"}, true,', T_2ND, "매출 개념 순서 뒤바꿈"),
+    ("M11", "tool", ED, INC, INC.replace(', "NetIncomeLossAvailableToCommonStockholdersBasic"', ""), T_2ND, "지배주주 순이익 2순위 삭제"),
+    ("M12", "tool", ED, INC, '{"net_income_owners", []string{"NetIncomeLossAvailableToCommonStockholdersBasic", "NetIncomeLoss"}, true,', T_2ND, "지배주주 순이익 개념 순서 뒤바꿈"),
+    ("M13", "tool", ED, ORDERED, ORDERED.replace('reason != "concept_absent" {', 'reason != "concept_absent" && reason != "value_conflict" {'), T_2ND, "1순위 충돌을 2순위로 가림"),
+    # ── 부채총계 유도 ──
+    ("M14", "tool", ED, ABSENT, '\t\t\tcase reason != "" && c.field == edgarLiabilitiesField:\n', T_DER, "유도 조건을 모든 결측 사유로 넓힘"),
+    ("M15", "tool", ED, DERIVE_IF, "\t\tif liabilitiesAbsent || byConcept[edgarLSEConcept] != nil {\n", T_DER, "Liabilities 가 있어도 유도 값을 씀"),
+    ("M16", "tool", ED, SUB, "\tv, err := edgarDecimalSub(*equity, total)\n", T_DER, "뺄셈 방향 뒤바꿈"),
+    ("M17", "tool", ED, DERIVE_CALL, DERIVE_CALL.replace("r.Report.TotalEquity,", "r.Report.EquityOwners,"), T_DER, "자본총계 대신 지배주주 자본을 뺌"),
+    ("M18", "tool", ED, EQ_NIL, '\tif equity == nil {\n\t\tzero := "0"\n\t\tequity = &zero\n\t}\n', T_DER, "자본총계 결측을 0 으로 보고 유도"),
+    ("M19", "tool", ED, LSE_PICK, LSE_PICK + '\tif reason == "value_conflict" {\n\t\tfor _, f := range lse {\n\t\t\tif f.Accn == accn && f.End == a.end && f.Start == nil {\n\t\t\t\ttotal, reason = string(f.Val), ""\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t}\n', T_DER, "합계가 충돌이면 첫 값을 씀"),
+    ("M20", "tool", ED, BASIS, '\treturn v, edgarLSEConcept + " - StockholdersEquity", ""\n', T_DER, "근거 글자에 고정 자본 개념 이름"),
+    ("M21", "tool", ED, FRAC, "\treturn new(big.Rat).Sub(x, y).FloatString(0), nil\n", T_DER, "소수 자릿수를 버림"),
+    # ── 채점 기록 · 리포트 ──
+    ("M22", "tool", NOTES, NB, '\t\t\tif b := r.Basis[f]; false && b != primary[f] {\n', T_NOTE, "2순위 · 유도 근거를 기록하지 않음"),
+    ("M23", "tool", NOTES, NB, '\t\t\tif b := r.Basis[f]; b != "" {\n', T_NOTE, "1순위 개념에도 근거 기록"),
+    ("M24", "tool", NOTES, ND, "\t\t\tn := LaneAInputNote{Period: period, Field: f}\n", T_NOTE, "일수 기록을 남기지 않음"),
+    ("M25", "tool", NOTES, YEARS, "", T_NOTE, "기록 대상 회계연도 거름을 없앰"),
+    ("M26", "tool", NOTES, FMT, FMT.replace('de.Detail != "" {', 'de.Detail != "" && false {'), T_FMT, "형식 오류 세부를 기록하지 않음"),
+    ("M27", "tool", NOTES, FMT, '\tif errors.As(err, &de) && de.Detail != "" {\n', T_FMT, "형식 오류가 아닌 실패에도 세부를 기록"),
+    ("M28", "tool", RNOTES, COUNT, "\t\tfor g := range hit {\n\t\t\tg.n += len(s.InputNotes)\n\t\t}\n", T_LINE, "리포트 건수를 종목 · 일이 아니라 기록 수로 셈"),
+    # ── 구현 뒤에 더한 것 ──
+    ("N01", "tool", NOTES, "const laneAScoreYearsBack = 1\n", "const laneAScoreYearsBack = 0\n", T_NOTE, "기록 대상 해 수 1 → 0(전년 보고서가 빠짐)"),
+    ("N02", "tool", LA, "\trec.InputNotes = append(rec.InputNotes, laneAInputNotes(ef.Reports, last.FiscalYear)...)\n", "", T_ASM, "채점 기록에 근거 기록을 싣지 않음(배선)"),
+    ("N03", "tool", LA, "\t\tlaneANoteFormat(&rec, discDocSubmissions, err)\n", "", T_FMT, "접수 목록 문서의 형식 오류 세부를 싣지 않음(배선)"),
+    ("N04", "tool", LA, "\t\tlaneANoteFormat(&rec, discDocCompanyFacts, err)\n", "", T_FMT, "companyfacts 의 형식 오류 세부를 싣지 않음(배선)"),
+    ("N05", "tool", REP, "\tr.usInputNotesLines(line)\n", "", ["TestRunUSReportHeadHasInputNotesLines"], "리포트 머리에 새 두 줄을 싣지 않음(배선)"),
+    ("N06", "tool", ED, WIDE_IF, "\t\t\t\tif edgarOutsideNarrow(days, a.quarters) {\n", ["TestEdgarWideDaysOnlyOnFlows"], "시점 값에도 일수 기록을 붙임"),
+    ("N07", "tool", "rules_dump.go", 'const rulesMirrorEdition = "2026-12-23"', 'const rulesMirrorEdition = "2026-12-21b"', ["TestRulesPastEditionFilesKept"], "판 글자를 앞 판으로 되돌림"),
+    ("N08", "tool", ED, "\tfor _, c := range []string{edgarInventoryConcept, edgarLSEConcept} {\n", "\tfor _, c := range []string{edgarInventoryConcept} {\n", T_DER, "부채와 자본 합계 개념을 읽지 않음"),
+]
+
+if __name__ == "__main__":
+    r4.main()

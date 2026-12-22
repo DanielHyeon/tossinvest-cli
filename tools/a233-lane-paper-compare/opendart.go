@@ -171,6 +171,8 @@ type DiscReport struct {
 	Missing []string  `json:"missing,omitempty"`
 	// Basis 는 항목 → 값의 근거(EDGAR 만): 값을 읽은 us-gaap 개념 이름, 또는 사실 없이 정한 값의 근거 코드(재고 0 = no_inventory_concept).
 	Basis map[string]string `json:"basis,omitempty"`
+	// WideDays 는 항목 → 흐름 값의 실제 기간(일)임(EDGAR 만) — 옛 허용 폭 ± 7일 밖에서 받아들인 값만 적음(사람 승인 2026-12-23, D10 164).
+	WideDays map[string]int `json:"wide_duration_days,omitempty"`
 }
 
 // 결측 사유.

@@ -780,6 +780,7 @@ func (r *reporter) head(b *strings.Builder) {
 	r.otherRecordGapLines(line)
 	r.cvbdCountLine(line)
 	r.dpsBasisLine(line)
+	r.usInputNotesLines(line)
 	r.usEarningsReasonLine(line)
 	r.notApplicableLine(line)
 	line("지수 일봉 시작일 · 200일선 첫 계산일: %s", perMarket(func(m Market) string {

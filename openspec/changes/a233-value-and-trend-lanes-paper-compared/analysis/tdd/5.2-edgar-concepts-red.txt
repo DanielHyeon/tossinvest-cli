@@ -1,0 +1,60 @@
+5.2 EDGAR 채점 입력 규칙 변경 — RED 기록 (2026-12-23 KST)
+
+순서 어긋남(사실 그대로): 이번에는 구현을 시험보다 먼저 썼다. 그래서 RED 는 구현 전 커밋에서 따로 확인했다.
+방법: 커밋 abd9b0eba(구현 전)의 임시 작업 폴더(TossOS.worktrees/a233-red, 확인 뒤 지움)에 시험 파일을 옮겨 돌림.
+변이 목록(5.2-edgar-concepts-mutation-list.txt)은 시험보다 먼저 썼다.
+
+== 1. 옛 선언만 쓰는 시험 — 값이 달라 실패 (rc 1) ==
+명령: go test ./tools/a233-lane-paper-compare/ -run 'TestEdgarSecondConcepts|TestEdgarDerivedLiabilities|TestEdgarDPSDurationStaysNarrow|TestEdgarFlowDurationTolerance' -count=1
+옮긴 파일: edgar_concepts_test.go(새 파일) · disclosure_mutant_closure_test.go(TestEdgarFlowDurationTolerance 를 ± 28일 계약으로 고친 판)
+실패 셋: TestEdgarFlowDurationTolerance · TestEdgarSecondConcepts · TestEdgarDerivedLiabilities.
+통과 하나: TestEdgarDPSDurationStaysNarrow — 주당 배당의 ± 7일은 바꾸지 않는 계약이라 구현 전에도 통과한다(변이 M08 을 잡는 못).
+출력 원문:
+--- FAIL: TestEdgarFlowDurationTolerance (0.00s)
+    disclosure_mutant_closure_test.go:180: FY 336 days (-28): want revenue 5, got <nil> missing [current_assets: concept_absent current_liabilities: concept_absent equity_owners: concept_absent net_income_owners: concept_absent operating_income: concept_absent paid_in_capital: not_used_us revenue: duration_mismatch total_equity: concept_absent total_liabilities: concept_absent]
+--- FAIL: TestEdgarSecondConcepts (0.00s)
+    edgar_concepts_test.go:101: no 2025 FY report
+--- FAIL: TestEdgarDerivedLiabilities (0.00s)
+    edgar_concepts_test.go:138: derived from the total: total liabilities <nil>, want "600"
+    edgar_concepts_test.go:141: derived from the total: basis "", want "LiabilitiesAndStockholdersEquity - StockholdersEquity"
+    edgar_concepts_test.go:144: derived from the total: missing "concept_absent", want "" (all [current_assets: concept_absent current_liabilities: concept_absent net_income_owners: concept_absent operating_income: concept_absent paid_in_capital: not_used_us revenue: concept_absent total_liabilities: concept_absent])
+    edgar_concepts_test.go:138: total equity from the second concept: total liabilities <nil>, want "550"
+    edgar_concepts_test.go:141: total equity from the second concept: basis "", want "LiabilitiesAndStockholdersEquity - StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
+    edgar_concepts_test.go:144: total equity from the second concept: missing "concept_absent", want "" (all [current_assets: concept_absent current_liabilities: concept_absent equity_owners: concept_absent net_income_owners: concept_absent operating_income: concept_absent paid_in_capital: not_used_us revenue: concept_absent total_liabilities: concept_absent])
+    edgar_concepts_test.go:138: both equity concepts → first is subtracted: total liabilities <nil>, want "600"
+    edgar_concepts_test.go:141: both equity concepts → first is subtracted: basis "", want "LiabilitiesAndStockholdersEquity - StockholdersEquity"
+    edgar_concepts_test.go:144: both equity concepts → first is subtracted: missing "concept_absent", want "" (all [current_assets: concept_absent current_liabilities: concept_absent net_income_owners: concept_absent operating_income: concept_absent paid_in_capital: not_used_us revenue: concept_absent total_liabilities: concept_absent])
+    edgar_concepts_test.go:144: total conflicts → missing: missing "concept_absent", want "value_conflict" (all [current_assets: concept_absent current_liabilities: concept_absent net_income_owners: concept_absent operating_income: concept_absent paid_in_capital: not_used_us revenue: concept_absent total_liabilities: concept_absent])
+    edgar_concepts_test.go:138: decimals keep their digits: total liabilities <nil>, want "10.25"
+    edgar_concepts_test.go:141: decimals keep their digits: basis "", want "LiabilitiesAndStockholdersEquity - StockholdersEquity"
+    edgar_concepts_test.go:144: decimals keep their digits: missing "concept_absent", want "" (all [current_assets: concept_absent current_liabilities: concept_absent net_income_owners: concept_absent operating_income: concept_absent paid_in_capital: not_used_us revenue: concept_absent total_liabilities: concept_absent])
+    edgar_concepts_test.go:138: negative result is not clamped: total liabilities <nil>, want "-300"
+    edgar_concepts_test.go:141: negative result is not clamped: basis "", want "LiabilitiesAndStockholdersEquity - StockholdersEquity"
+    edgar_concepts_test.go:144: negative result is not clamped: missing "concept_absent", want "" (all [current_assets: concept_absent current_liabilities: concept_absent net_income_owners: concept_absent operating_income: concept_absent paid_in_capital: not_used_us revenue: concept_absent total_liabilities: concept_absent])
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.017s
+FAIL
+
+== 2. 새 선언을 쓰는 시험 — 빌드 실패 (rc 1) ==
+명령: go test ./tools/a233-lane-paper-compare/ -run 'TestEdgarDurationConstants' -count=1
+옮긴 파일: edgar_concepts_notes_test.go(새 파일)
+출력 원문:
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.test]
+tools/a233-lane-paper-compare/edgar_concepts_notes_test.go:22:5: undefined: edgarQuarterDays
+tools/a233-lane-paper-compare/edgar_concepts_notes_test.go:22:31: undefined: edgarFlowToleranceDays
+tools/a233-lane-paper-compare/edgar_concepts_notes_test.go:22:63: undefined: edgarNarrowToleranceDays
+tools/a233-lane-paper-compare/edgar_concepts_notes_test.go:23:70: undefined: edgarQuarterDays
+tools/a233-lane-paper-compare/edgar_concepts_notes_test.go:23:88: undefined: edgarFlowToleranceDays
+tools/a233-lane-paper-compare/edgar_concepts_notes_test.go:23:112: undefined: edgarNarrowToleranceDays
+tools/a233-lane-paper-compare/edgar_concepts_notes_test.go:51:17: r.WideDays undefined (type *DiscReport has no field or method WideDays)
+tools/a233-lane-paper-compare/edgar_concepts_notes_test.go:55:25: r.WideDays undefined (type *DiscReport has no field or method WideDays)
+tools/a233-lane-paper-compare/edgar_concepts_notes_test.go:56:85: r.WideDays undefined (type *DiscReport has no field or method WideDays)
+tools/a233-lane-paper-compare/edgar_concepts_notes_test.go:65:82: unknown field WideDays in struct literal of type DiscReport
+tools/a233-lane-paper-compare/edgar_concepts_notes_test.go:65:82: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [build failed]
+FAIL
+
+== 3. RED 확인 뒤에 더한 시험(구현 전 커밋에서 따로 돌리지 않음) ==
+- TestEdgarWideDaysOnlyOnFlows · TestRunUSReportHeadHasInputNotesLines · TestAssembleLaneAUSFormatDetail 의 접수 목록(submissions) 경우.
+  변이 목록에 구현 뒤 더한 N02 ~ N06(배선 · 시점 값)을 잡으려고 썼다. 새 선언을 쓰므로 구현 전 코드에서는 빌드되지 않는다(2절과 같은 실패).
+- cache_rescore_test.go(TestCacheRescoreUS)는 측정 하네스다(환경변수 셋이 없으면 건너뜀) — RED 대상이 아니다.

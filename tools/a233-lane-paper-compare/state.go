@@ -102,6 +102,20 @@ type LaneAScore struct {
 	// USEarnings 는 US 실적 구간 판정의 까닭임(US 만, assemble_us.go): earnings_window_estimate · earnings_prior_year_8k_missing(둘 다 매수 안 함) ·
 	// outside_window(구간 밖) · future_calendar_unconfirmed · submissions_coverage · cik_absent · submissions_<사유> · trading_days_short(방어용)(모두 nil → 보류). KR 은 빈 값.
 	USEarnings string `json:"us_earnings,omitempty"`
+	// InputNotes 는 US 채점 입력의 근거 기록임(사람 승인 2026-12-23, D10 164 — 만드는 코드는 assemble_lanea_notes.go).
+	// 없으면 omitempty 로 그 바이트는 이 필드가 없던 때와 같음(옛 기록 · KR).
+	InputNotes []LaneAInputNote `json:"input_notes,omitempty"`
+}
+
+// LaneAInputNote 는 US 채점 입력 하나의 근거 기록임. 세 가지를 적음:
+// ① 1순위가 아닌 개념으로 읽었거나 유도한 값(Basis — 개념 이름 또는 산식) ② 옛 허용 폭 ± 7일 밖에서 받아들인 흐름 값의 실제 기간(Days)
+// ③ 공시 형식 오류의 세부 사유(Detail — 이때 Field 는 문서 이름이고 Period 는 빈 값).
+type LaneAInputNote struct {
+	Period string `json:"period,omitempty"` // 보고서 「연도 종류」
+	Field  string `json:"field"`
+	Basis  string `json:"basis,omitempty"`
+	Days   int    `json:"duration_days,omitempty"`
+	Detail string `json:"detail,omitempty"` // 해석기 문구(필드 이름 · 행 위치만 — 본문 값 없음, discSchema)
 }
 
 // LaneBRecord 는 레인 B 종목 하나의 공시 조립 기록임(만드는 코드는 assemble_laneb.go). Missing 이 빈 목록이면 공시 필드를 다 채움.

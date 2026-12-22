@@ -1,0 +1,37 @@
+{
+  "file": "tools/a233-lane-paper-compare/edgar.go",
+  "source_sha256": "7a6f3fe25f4a54ef255a2f03610f0380a24ef01d92614daf0d9ab256668f23f9",
+  "package": "main",
+  "function": "edgarOutsideNarrow",
+  "signature": "edgarOutsideNarrow(params=2, results=1)",
+  "start": {
+    "line": 474,
+    "column": 1
+  },
+  "end": {
+    "line": 477,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 476,
+        "column": 2
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 475,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

@@ -346,21 +346,42 @@ const (
 // 자본총계 · 유동자산 · 유동부채는 사람 확정 매핑(D10 53). concepts 는 우선순위 순 — 앞 개념이 그 접수번호 · 기말에 사실이 없을 때만 다음을 봄.
 // 재고는 접두 규칙(D10 55)이라 표 밖(edgarInventory), 납입자본은 US 에서 쓰지 않음(D10 47 — not_used_us).
 // 유동자산 · 유동부채 · 재고는 기록만, 판정에 안 씀 — 레인 A 채점은 읽지 않고 그것을 읽는 레인 B 재무 필터는 KR 전용임(사람 결정 2026-12-07).
+// 매출 2순위 Revenues · 지배주주 순이익 2순위 NetIncomeLossAvailableToCommonStockholdersBasic 은 사람 승인 2026-12-23(D10 164) —
+// 첫 실측에서 1순위 이름을 안 쓰는 회사가 채점 결측이었음(PEP · ELV · CIEN · CMI). 순이익 2순위는 우선주 배당만큼 작아지는 보수 방향.
+// 부채총계는 개념이 하나뿐이고, 그 기말에 사실이 없을 때만 유도함(edgarDerivedLiabilities).
 var edgarConcepts = []struct {
 	field    string
 	concepts []string
 	flow     bool
 	set      func(*ValReport, *string)
 }{
-	{"revenue", []string{"RevenueFromContractWithCustomerExcludingAssessedTax"}, true, func(r *ValReport, v *string) { r.Revenue = v }},
+	{"revenue", []string{"RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues"}, true, func(r *ValReport, v *string) { r.Revenue = v }},
 	{"operating_income", []string{"OperatingIncomeLoss"}, true, func(r *ValReport, v *string) { r.OperatingIncome = v }},
-	{"net_income_owners", []string{"NetIncomeLoss"}, true, func(r *ValReport, v *string) { r.NetIncomeOwners = v }},
+	{"net_income_owners", []string{"NetIncomeLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"}, true, func(r *ValReport, v *string) { r.NetIncomeOwners = v }},
 	{"equity_owners", []string{"StockholdersEquity"}, false, func(r *ValReport, v *string) { r.EquityOwners = v }},
-	{"total_liabilities", []string{"Liabilities"}, false, func(r *ValReport, v *string) { r.TotalLiabilities = v }},
-	{"total_equity", []string{"StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"}, false, func(r *ValReport, v *string) { r.TotalEquity = v }},
+	{edgarLiabilitiesField, []string{"Liabilities"}, false, func(r *ValReport, v *string) { r.TotalLiabilities = v }},
+	{edgarTotalEquityField, []string{"StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"}, false, func(r *ValReport, v *string) { r.TotalEquity = v }},
 	{"current_assets", []string{"AssetsCurrent"}, false, func(r *ValReport, v *string) { r.CurrentAssets = v }},
 	{"current_liabilities", []string{"LiabilitiesCurrent"}, false, func(r *ValReport, v *string) { r.CurrentLiabilities = v }},
 }
+
+const (
+	edgarLiabilitiesField = "total_liabilities"
+	edgarTotalEquityField = "total_equity"
+	// edgarLSEConcept 은 「부채와 자본 합계」 임 — 회사가 Liabilities 를 안 적을 때 부채총계를 유도하는 데만 씀(사람 승인 2026-12-23, D10 164).
+	edgarLSEConcept = "LiabilitiesAndStockholdersEquity"
+)
+
+// 흐름 값의 기간 규칙(edgarPick). 기준은 분기 수 × edgarQuarterDays 일.
+const (
+	edgarQuarterDays = 91
+	// edgarFlowToleranceDays 는 재무 항목(매출 · 영업이익 · 순이익)의 허용 폭(± 일)임. 12 · 16주 분기 달력(PEP 83 · 167 · 251일, KR 111 · 195일)을
+	// 받으려고 7 에서 28 로 넓힘(사람 승인 2026-12-23, D10 164). 분기 수별 구간이 서로 겹치지 않아야 함(2 × 폭 < 기준 — 시험이 고정).
+	edgarFlowToleranceDays = 28
+	// edgarNarrowToleranceDays 는 옛 허용 폭임. 주당 배당은 이 폭 그대로이고(이번 변경 밖),
+	// 재무 항목이 이 폭 밖에서 받아들여지면 실제 일수를 기록에 남김(DiscReport.WideDays).
+	edgarNarrowToleranceDays = 7
+)
 
 const (
 	edgarInventoryConcept = "InventoryNet"
@@ -416,8 +437,9 @@ type edgarAccn struct {
 	quarters         int
 }
 
-// edgarPick 은 접수번호 하나 · 개념 하나의 값을 고름. 기말(end) 사실만, 흐름은 가장 이른 start(누적)이고 기간이 분기 수 × 91일 ± 7일이어야 함.
-func edgarPick(facts []edgarRawFact, accn string, a edgarAccn, flow bool) (string, string) {
+// edgarPick 은 접수번호 하나 · 개념 하나의 값을 고름. 기말(end) 사실만, 흐름은 가장 이른 start(누적)이고 기간이 분기 수 × 91일 ± tol 일이어야 함.
+// days 는 흐름 값의 실제 기간(일)임 — 시점 값 · 결측은 0.
+func edgarPick(facts []edgarRawFact, accn string, a edgarAccn, flow bool, tol int) (v string, days int, reason string) {
 	var hits []edgarRawFact
 	for _, f := range facts {
 		if f.Accn == accn && f.End == a.end && (f.Start != nil) == flow {
@@ -425,7 +447,7 @@ func edgarPick(facts []edgarRawFact, accn string, a edgarAccn, flow bool) (strin
 		}
 	}
 	if len(hits) == 0 {
-		return "", "concept_absent"
+		return "", 0, "concept_absent"
 	}
 	if flow {
 		minStart := *hits[0].Start
@@ -435,28 +457,72 @@ func edgarPick(facts []edgarRawFact, accn string, a edgarAccn, flow bool) (strin
 		hits = slices.DeleteFunc(hits, func(f edgarRawFact) bool { return *f.Start != minStart })
 		s, _ := valParseDay("", minStart)
 		e, _ := valParseDay("", a.end)
-		days := int(e.Sub(s).Hours() / 24)
-		if want := a.quarters * 91; days < want-7 || days > want+7 {
-			return "", "duration_mismatch"
+		days = int(e.Sub(s).Hours() / 24)
+		if want := a.quarters * edgarQuarterDays; days < want-tol || days > want+tol {
+			return "", 0, "duration_mismatch"
 		}
 	}
 	for _, f := range hits {
 		if f.Val != hits[0].Val {
-			return "", "value_conflict"
+			return "", 0, "value_conflict"
 		}
 	}
-	return string(hits[0].Val), ""
+	return string(hits[0].Val), days, ""
+}
+
+// edgarOutsideNarrow 는 받아들인 흐름 기간이 옛 허용 폭(± edgarNarrowToleranceDays) 밖인지임 — 밖이면 실제 일수를 기록에 남김.
+func edgarOutsideNarrow(days, quarters int) bool {
+	want := quarters * edgarQuarterDays
+	return days < want-edgarNarrowToleranceDays || days > want+edgarNarrowToleranceDays
 }
 
 // edgarPickOrdered 는 우선순위 개념들 중 그 접수번호 · 기말에 사실이 있는 첫 개념의 값과 그 개념 이름임.
 // 앞 개념이 concept_absent(개념이 없거나 그 기말 사실이 없음)일 때만 다음을 봄 — 충돌 · 기간 불일치는 뒤 개념으로 가리지 않음.
-func edgarPickOrdered(byConcept map[string][]edgarRawFact, concepts []string, accn string, a edgarAccn, flow bool) (v, concept, reason string) {
+func edgarPickOrdered(byConcept map[string][]edgarRawFact, concepts []string, accn string, a edgarAccn, flow bool, tol int) (v, concept string, days int, reason string) {
 	for _, c := range concepts {
-		if v, reason = edgarPick(byConcept[c], accn, a, flow); reason != "concept_absent" {
-			return v, c, reason
+		if v, days, reason = edgarPick(byConcept[c], accn, a, flow, tol); reason != "concept_absent" {
+			return v, c, days, reason
 		}
 	}
-	return "", "", reason
+	return "", "", 0, reason
+}
+
+// edgarDerivedLiabilities 는 회사가 Liabilities 를 그 기말에 안 적었을 때의 부채총계임(사람 승인 2026-12-23, D10 164):
+// 부채와 자본 합계(edgarLSEConcept) − 자본총계(그 보고서가 고른 값). 자본총계가 지배주주 자본이면 비지배지분 · 임시 자본이 부채 쪽에 남아
+// 부채비율이 높게 나오는 보수 방향임. 자본총계가 결측이거나 합계가 그 기말에 없으면 결측(0 으로 채우지 않음), 합계가 충돌이면 그 사유.
+// basis 는 산식 글자(「합계 개념 - 자본총계 개념」)임 — 유도한 값임을 기록에서 가를 수 있게 함.
+func edgarDerivedLiabilities(lse []edgarRawFact, accn string, a edgarAccn, equity *string, equityConcept string) (v, basis, reason string) {
+	if equity == nil {
+		return "", "", "concept_absent"
+	}
+	total, _, reason := edgarPick(lse, accn, a, false, 0)
+	if reason != "" {
+		return "", "", reason
+	}
+	v, err := edgarDecimalSub(total, *equity)
+	if err != nil {
+		return "", "", "value_shape" // 방어용, 도달 경로 없음 — 두 값 다 read 의 값 모양 검사를 지남
+	}
+	return v, edgarLSEConcept + " - " + equityConcept, ""
+}
+
+// edgarDecimalSub 는 10진 글자 a − b 를 10진 글자로 돌려줌(정확한 유리수 — 소수 자릿수는 둘 중 긴 쪽).
+func edgarDecimalSub(a, b string) (string, error) {
+	x, err := parseDecimal("minuend", a)
+	if err != nil {
+		return "", err
+	}
+	y, err := parseDecimal("subtrahend", b)
+	if err != nil {
+		return "", err
+	}
+	frac := func(s string) int {
+		if _, f, ok := strings.Cut(s, "."); ok {
+			return len(f)
+		}
+		return 0
+	}
+	return new(big.Rat).Sub(x, y).FloatString(max(frac(a), frac(b))), nil
 }
 
 // edgarInventory 는 재고 값 · 근거 · 결측 사유임(D10 55). InventoryNet 사실이 그 기말에 있으면 그 값,
@@ -465,7 +531,7 @@ func edgarPickOrdered(byConcept map[string][]edgarRawFact, concepts []string, ac
 // 회사 전체에서 봄(접수번호 하나보다 넓어 0 을 덜 만듦 — Manager 해석).
 // 기록만, 판정에 안 씀 — 재고를 읽는 레인 B 재무 필터는 KR 전용임(사람 결정 2026-12-07).
 func edgarInventory(facts []edgarRawFact, hasNet, hasPrefix bool, accn string, a edgarAccn) (v, basis, reason string) {
-	v, reason = edgarPick(facts, accn, a, false)
+	v, _, reason = edgarPick(facts, accn, a, false, 0)
 	switch {
 	case reason == "":
 		return v, edgarInventoryConcept, ""
@@ -530,8 +596,10 @@ func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts,
 			}
 		}
 	}
-	if err := read(edgarInventoryConcept, "USD"); err != nil {
-		return EdgarFacts{}, err
+	for _, c := range []string{edgarInventoryConcept, edgarLSEConcept} {
+		if err := read(c, "USD"); err != nil {
+			return EdgarFacts{}, err
+		}
 	}
 	for _, c := range []string{edgarDPSConcept, edgarDPSCashPaid} {
 		if err := read(c, "USD/shares"); err != nil {
@@ -617,12 +685,31 @@ func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts,
 		a := accns[accn]
 		r := DiscReport{Report: ValReport{FiscalYear: a.fy, Kind: a.kind, Currency: "USD", FilingID: accn, Period: key, ObservedAt: observedAt}}
 		r.Basis = map[string]string{}
+		liabilitiesAbsent := false
 		for _, c := range edgarConcepts {
-			if v, concept, reason := edgarPickOrdered(byConcept, c.concepts, accn, *a, c.flow); reason != "" {
+			v, concept, days, reason := edgarPickOrdered(byConcept, c.concepts, accn, *a, c.flow, edgarFlowToleranceDays)
+			switch {
+			case reason == "concept_absent" && c.field == edgarLiabilitiesField:
+				liabilitiesAbsent = true // 자본총계를 고른 뒤 아래에서 유도 — 충돌 · 그 밖 사유는 유도로 가리지 않음
+			case reason != "":
 				r.Missing = append(r.Missing, c.field+": "+reason)
-			} else {
+			default:
 				c.set(&r.Report, &v)
 				r.Basis[c.field] = concept
+				if c.flow && edgarOutsideNarrow(days, a.quarters) {
+					if r.WideDays == nil {
+						r.WideDays = map[string]int{}
+					}
+					r.WideDays[c.field] = days
+				}
+			}
+		}
+		if liabilitiesAbsent {
+			if v, basis, reason := edgarDerivedLiabilities(byConcept[edgarLSEConcept], accn, *a, r.Report.TotalEquity, r.Basis[edgarTotalEquityField]); reason != "" {
+				r.Missing = append(r.Missing, edgarLiabilitiesField+": "+reason)
+			} else {
+				r.Report.TotalLiabilities = &v
+				r.Basis[edgarLiabilitiesField] = basis
 			}
 		}
 		if v, basis, reason := edgarInventory(byConcept[edgarInventoryConcept], hasNet, hasPrefix, accn, *a); reason != "" {
@@ -674,7 +761,8 @@ func edgarDPS(byConcept map[string][]edgarRawFact, evidence []edgarRawFact, accn
 	}
 	a := accns[latestFY]
 	f := ValFact{Name: "dps", Unit: "USD", FilingID: latestFY, Period: a.end, ObservedAt: observedAt}
-	v, concept, reason := edgarPickOrdered(byConcept, []string{edgarDPSConcept, edgarDPSCashPaid}, latestFY, *a, true)
+	// 주당 배당은 옛 허용 폭 그대로임 — 폭을 넓힌 것은 재무 항목뿐(사람 승인 2026-12-23, D10 164).
+	v, concept, _, reason := edgarPickOrdered(byConcept, []string{edgarDPSConcept, edgarDPSCashPaid}, latestFY, *a, true, edgarNarrowToleranceDays)
 	if reason == "" {
 		f.Value = v
 		if concept == edgarDPSCashPaid {
