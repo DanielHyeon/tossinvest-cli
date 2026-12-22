@@ -1,0 +1,80 @@
+# a233 5.2 — US 실호출, EDGAR 첫 실측(2026-12-23 06:31 KST, 사람 묶음 승인 — design D10 160 의 ② 첫 회차 · 상한은 D10 159)
+# 키 폴더 · 시험용 폴더 경로는 가림. 실행은 일회용 systemd 사용자 타이머(a233-us-run-1223)가 띄움(D10 161).
+
+## 1. 실행 출력(원문)
+시작 2026-12-23 06:31:00 KST HEAD 583536f8495c459953c70dcf6d158ecaba07c413 이름표 daily-1223 --max-calls 3000 --max-edgar-calls 2000
+$ go run ./tools/a233-lane-paper-compare run --market US --date 2026-12-22 --config-dir <둘째 키 폴더> --max-calls 3000 --max-edgar-calls 2000 --disclosure-cache <시험용>/disclosure-cache --state <시험용>/state
+run: 규칙 판 2026-12-21b (sha256 cda07ce2571d)
+run: US 2026-12-22 fills 씀
+run: US 2026-12-22 signals 씀
+run: 창 확인 US — 걸음 83 · 확인한 가장 이른 날 2026-05-05 · 창의 가장 오래된 봉 2026-03-10 · 창 200봉 가운데 161번째 봉까지 · 구멍 0 · 창 끝 물음 답함 · 멈춘 이유 시간 상한
+run: 공시 원문 없음(메우기) 35종목(US 2026-12-21): BAC INTC MS ABT TMUS ISRG LMT SNDK MRNA MPC UPS CTAS KKR MELI BN INTU FCX HON RACE LNG CMI WPM MPLX FER CBRE MLM ZTS IR CNC CPAY HPQ VRSK U XPO RGLD
+run: 공시 HTTP 시도 207 / 상한 2000
+run: 호출 간격 — official/candles 요청 1989 · limit 20 · 429 0 · 쉼 189.5초; official/market-calendar 요청 92 · limit 3 · 429 0 · 쉼 58.6초; official/prices 요청 25 · limit 15 · 429 0 · 쉼 3.1초; official/stocks 요청 25 · limit 5 · 429 0 · 쉼 10.5초; official/stocks-all 요청 2 · limit 1 · 429 0 · 쉼 2.0초
+run: 전송 계측 — GET 응답 200×2133 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 2133 / 2133 · limit 3 · remaining 최소 0 · reset 최대 1
+run: HTTP 시도 2133 / 상한 3000
+rc=0
+끝 2026-12-23 06:38:50 KST 걸린 시간 469.8초(빌드 포함)
+
+## 2. 실행 뒤 확인(외부 호출 0)
+- 세기 스크립트(first_run_count/count.py) rc 0 — 첫 줄과 합계:
+상태 폴더 <시험용>/state — JSON 파일 18개
+---- 합계 ----
+봉 합계 | day/daily | 전체 371961 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | day/index_daily | 전체 1499 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | fills/Index | 전체 600 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+사유 합계 | cvbd_detail_incomplete | 값 0
+사유 합계 | cvbd_held_unconfirmed | 값 0
+사유 합계 | index_recent_gaps_over_limit | 값 0
+- verify rc 0 — verify: 6 단계 바이트 동일
+- report --as-of 2026-12-22 rc 0 · 266줄 — 공시 · 국면 · 계좌에 닿는 줄(원문):
+11:- 표본 기간: KR 이 기간 기록 없음 · US 2026-12-18 ~ 2026-12-22 (관측 3일)
+12:- 국면 쏠림(신호 단계 국면 일수): KR 이 기간 기록 없음 · US 공격 0일 · 중립 0일 · 방어 0일 · 판정 불가 3일
+39:- 국면 판정 불가 연속 3회(데이터 결손 — 시장 · 날짜 · 사유 코드) — **경고**
+42:- 창 확인 · 지수 봉 구멍 수로 국면 판정 불가(매수 금지 — 신호 단계 일수): KR 이 기간 기록 없음 · US index_window_unverified 3일(2026-12-18, 2026-12-21, 2026-12-22) · index_gaps_over_limit 0일 · index_recent_gaps_over_limit 0일
+43:- 지수 봉 구멍(200봉 창 — 영업일인데 봉이 없는 날, 누가 찾았든 같은 규칙): KR 이 기간 기록 없음 · US 지금 k=0(없음 · 그중 최근 20봉 구간 안 0) — 새 매수 0 — 국면 판정 불가(index_window_unverified) · 기간 안 정상 계산 3일 · 매수 상한 한 칸 아래 0일 · 새 매수 0 0일 · 창 확인 미완료(확인한 가장 이른 날 2026-05-05 > 창의 가장 오래된 봉 2026-03-10)
+54:- 레인 A 진입 눌림 · 회복이 같은 날 겹친 신호(회복으로 기록함 — 손절 뒤 재진입 허용): KR 이 기간 기록 없음 · US 40건
+57:- 발행주식수 결측 4 종목 (시가총액 순위에서 뺌 — 0 으로 계산하지 않음)
+61:- 레인 A 공시 채점(가격 통과 후보, 종목 · 일 건수): KR 이 기간 기록 없음 · US 평가 10 · 결측 107(companyfacts_schema 2, companyfacts_unmeasured_shape 2, dps_duration_mismatch 1, item2_input_missing 6, item3_input_missing 7, item4_input_missing 3, item6_input_missing 1, no_periodic_report 1, tickers_backfill_no_original 93)
+62:- 공시 응답 형식 오류(응답 형식 오류 — 문서 건수 · 종목·일 건수): KR 이 기간 기록 없음 · US 문서 4 · 종목·일 4
+63:- 공시 원문 없음(메우기 — 종목·일 건수): KR 이 기간 기록 없음 · US 93
+64:- 공시 갱신 못 함(한도 — 종목·일 건수와 종목): KR 이 기간 기록 없음 · US 0
+66:- 레인 A 논리 손절 기록의 결측(위 세 줄은 레인 A 점수 기록만 셈 — 종목·일 건수): KR 이 기간 기록 없음 · US 형식 오류 문서 4 · 종목·일 4 / 원문 없음 93 / 갱신 못 함 0
+69:- 주당 배당 근거(종목 · 일 건수): KR 이 기간 기록 없음 · US 공시 값 9 · 지급 기준 3 · 3년 무배당 6
+70:- US 실적 구간 판정(가격 통과 후보, 종목 · 일 건수): earnings_prior_year_8k_missing 3, earnings_window_estimate 1, outside_window 20, tickers_backfill_no_original 93
+73:- US 실적 구간: 추정 오류 1건 · 미보유 사유: 실적 추정 구간 0건
+81:| A | 이 기간 기록 없음 | — | 100.00 | 0.00% | 0 |
+122:| 2026-12-18 | 4 | 2 | ok |
+123:| 2026-12-21 | 1 | 1 | ok |
+124:| 2026-12-22 | 1 | 6 | 판정 불가 — gap_proxy_last_trade_early |
+126:- 분포(최소 · 중앙 · 최대): α 1 · 1.0 · 4 / β 1 · 2.0 · 6 · 판정 불가 1일
+131:- Form 4 기록 대상 = 가격 선판정을 통과한 US 레인 A 후보 · 확인 불가 94건(종목 · 일)
+132:- 플래그 0건
+145:- US 기록(종목 · 일): 사유 1건 · 판정 불가 101건 · 사유 없음 15건
+146:  - 사유: 2026-12-22 HON 후보 · operating_loss_turn · 접수번호 0000773840-26-000143
+248:- US 판정 불가로 안 산 후보(가격 선판정 통과 · 논리 손절 판정 불가, 보유 종목 제외): 101건(후보 · 일) · 83종목
+249:- US 위 총계 중 판정 불가(문서를 받았거나 받을 수 없어 못 정함 — 그 단계 기록 결측에 refresh_deferred 없음, 메우기 원문 없음 포함): 101건(후보 · 일)
+250:- US 위 총계 중 수집 미룸(공시 한도로 그 회차에 문서를 못 받음 — 그 단계 기록 결측에 refresh_deferred, 판정 결과 아님): 0건(후보 · 일)
+251:- US 그중 판정 불가 하나 때문에 못 산 후보(다른 조건 전부 통과 — 신호 사유 logical_unjudgeable): 0건(후보 · 일) · 0종목(건수 가름 — 판정 불가 0 · 수집 미룸 0)
+252:- US 같은 종목이 연속 막힌 거래일(그 단계 입력의 거래일 목록에서 바로 앞 거래일에도 막혀야 이음 — 신호 단계가 없는 거래일 · L1 전 기록 단계에서 끊음): (가) 기준(가격 선판정 통과 · 판정 불가) 구간 86개 · 83종목 · 최대 3거래일(WPM 2026-12-18~2026-12-22) · 평균 1.17거래일 / (나) 기준(신호 사유 logical_unjudgeable) 구간 0개 — 최대 · 평균 해당 없음
+
+## 3. 시험용 폴더의 파일(수정 시각 · 바이트 · 경로)
+2026-12-21 17:30 634 <시험용>/state/days/US/2026-12-18/fills/accounts.json
+2026-12-21 17:30 60162 <시험용>/state/days/US/2026-12-18/fills/inputs.json
+2026-12-21 17:30 3 <시험용>/state/days/US/2026-12-18/fills/signals.json
+2026-12-22 18:20 838 <시험용>/state/days/US/2026-12-18/signals/accounts.json
+2026-12-22 18:20 16148766 <시험용>/state/days/US/2026-12-18/signals/inputs.json
+2026-12-22 18:20 58100 <시험용>/state/days/US/2026-12-18/signals/signals.json
+2026-12-22 20:10 839 <시험용>/state/days/US/2026-12-21/fills/accounts.json
+2026-12-22 20:10 60252 <시험용>/state/days/US/2026-12-21/fills/inputs.json
+2026-12-22 20:10 3 <시험용>/state/days/US/2026-12-21/fills/signals.json
+2026-12-23 06:34 838 <시험용>/state/days/US/2026-12-21/signals/accounts.json
+2026-12-23 06:34 16128554 <시험용>/state/days/US/2026-12-21/signals/inputs.json
+2026-12-23 06:34 56066 <시험용>/state/days/US/2026-12-21/signals/signals.json
+2026-12-23 06:34 839 <시험용>/state/days/US/2026-12-22/fills/accounts.json
+2026-12-23 06:34 60185 <시험용>/state/days/US/2026-12-22/fills/inputs.json
+2026-12-23 06:34 3 <시험용>/state/days/US/2026-12-22/fills/signals.json
+2026-12-23 06:38 930 <시험용>/state/days/US/2026-12-22/signals/accounts.json
+2026-12-23 06:38 16186527 <시험용>/state/days/US/2026-12-22/signals/inputs.json
+2026-12-23 06:38 55196 <시험용>/state/days/US/2026-12-22/signals/signals.json
+공시 캐시: 파일 199개 · 107M(실행 전 0개)
