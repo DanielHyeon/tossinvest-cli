@@ -78,3 +78,62 @@ rc=0
 2026-12-23 06:38 16186527 <시험용>/state/days/US/2026-12-22/signals/inputs.json
 2026-12-23 06:38 55196 <시험용>/state/days/US/2026-12-22/signals/signals.json
 공시 캐시: 파일 199개 · 107M(실행 전 0개)
+
+## 4. 종목별 채점 결측 사유(2026-12-22 신호 단계 — analysis/harness/first_run_count/lanea_missing.py <시험용>/state US 2026-12-22, rc 0, 외부 호출 0)
+US 2026-12-22 레인 A 채점 기록 24종목 · 결측 없음 10 · 결측 있음 14
+TSLA | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 no_dividend_3y | 실적 outside_window
+PEP | 최신 2026 Q3 | 결측 item2_input_missing · item3_input_missing | 항목 항목2 input_missing(2025/H1 operating_income · 2025/H1 revenue · 2025/Q3 operating_income · 2025/Q3 revenue · 2026/H1 operating_income · 2026/H1 revenue · 2026/Q3 operating_income · 2026/Q3 revenue); 항목3 input_missing(2025/FY revenue · 2025/Q3 net_income_owners · 2025/Q3 operating_income · 2025/Q3 revenue · 2026/H1 net_income_owners · 2026/H1 operating_income · 2026/H1 revenue · 2026/Q1 net_income_owners · 2026/Q1 operating_income · 2026/Q1 revenue · 2026/Q3 net_income_owners · 2026/Q3 operating_income · 2026/Q3 revenue) | 배당 근거 reported | 실적 outside_window
+UPS | 최신 2026 Q3 | 결측 item4_input_missing | 항목 항목4 input_missing(2026/Q3 total_liabilities) | 배당 근거 cash_paid | 실적 outside_window
+CNQ | 최신 없음 | 결측 companyfacts_unmeasured_shape | 항목 채점 안 함 | 배당 근거 없음 | 실적 earnings_prior_year_8k_missing
+MCO | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+ELV | 최신 2026 Q3 | 결측 dps_duration_mismatch · item2_input_missing · item3_input_missing · item6_input_missing | 항목 항목2 input_missing(2025/H1 revenue · 2025/Q3 revenue · 2026/H1 revenue · 2026/Q3 revenue); 항목3 input_missing(2025/FY revenue · 2025/Q3 revenue · 2026/H1 revenue · 2026/Q1 revenue · 2026/Q3 revenue); 항목6 input_missing(dps) | 배당 근거 없음 | 실적 outside_window
+INTU | 최신 2027 Q1 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+HON | 최신 2026 Q3 | 결측 item4_input_missing | 항목 항목4 input_missing(2026/Q3 total_liabilities) | 배당 근거 cash_paid | 실적 earnings_window_estimate
+NXPI | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+CMI | 최신 2026 Q3 | 결측 item2_input_missing · item3_input_missing | 항목 항목2 input_missing(2025/H1 revenue · 2025/Q3 revenue); 항목3 input_missing(2025/FY net_income_owners · 2025/FY revenue · 2025/Q3 net_income_owners · 2025/Q3 revenue · 2026/H1 net_income_owners · 2026/Q1 net_income_owners · 2026/Q3 net_income_owners) | 배당 근거 cash_paid | 실적 outside_window
+WPM | 최신 없음 | 결측 companyfacts_unmeasured_shape | 항목 채점 안 함 | 배당 근거 없음 | 실적 earnings_prior_year_8k_missing
+VEEV | 최신 2027 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 no_dividend_3y | 실적 outside_window
+ROK | 최신 2026 FY | 결측 item2_input_missing · item3_input_missing · item4_input_missing | 항목 항목2 input_missing(2025/Q3 operating_income · 2026/FY operating_income); 항목3 input_missing(2026/FY operating_income); 항목4 input_missing(2026/FY total_liabilities) | 배당 근거 reported | 실적 outside_window
+KR | 최신 2026 Q3 | 결측 item2_input_missing · item3_input_missing | 항목 항목2 input_missing(2025/H1 operating_income · 2025/H1 revenue · 2026/H1 operating_income · 2026/H1 revenue); 항목3 input_missing(2025/FY net_income_owners · 2025/FY operating_income · 2025/FY revenue · 2026/H1 net_income_owners · 2026/H1 operating_income · 2026/H1 revenue · 2026/Q1 net_income_owners · 2026/Q1 operating_income · 2026/Q1 revenue) | 배당 근거 reported | 실적 outside_window
+CBRE | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 no_dividend_3y | 실적 outside_window
+MLM | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+CIEN | 최신 2026 FY | 결측 item2_input_missing · item3_input_missing | 항목 항목2 input_missing(2025/FY revenue · 2025/Q3 revenue · 2026/FY revenue · 2026/Q3 revenue); 항목3 input_missing(2026/FY revenue · 2026/H1 revenue · 2026/Q1 revenue · 2026/Q3 revenue) | 배당 근거 no_dividend_3y | 실적 outside_window
+ALAB | 최신 없음 | 결측 companyfacts_schema | 항목 채점 안 함 | 배당 근거 없음 | 실적 outside_window
+RMD | 최신 2027 Q1 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+STLD | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+VG | 최신 없음 | 결측 companyfacts_schema | 항목 채점 안 함 | 배당 근거 없음 | 실적 outside_window
+AER | 최신 없음 | 결측 no_periodic_report | 항목 채점 안 함 | 배당 근거 없음 | 실적 earnings_prior_year_8k_missing
+ALNY | 최신 2026 Q3 | 결측 item3_input_missing | 항목 항목3 input_missing(2026/Q1 net_income_owners · 2026/Q1 operating_income · 2026/Q1 revenue) | 배당 근거 no_dividend_3y | 실적 outside_window
+MDB | 최신 2027 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 no_dividend_3y | 실적 outside_window
+---- 빠진 입력 이름별 종목 수 ----
+항목2 2025/FY revenue | 1
+항목2 2025/H1 operating_income | 2
+항목2 2025/H1 revenue | 4
+항목2 2025/Q3 operating_income | 2
+항목2 2025/Q3 revenue | 4
+항목2 2026/FY operating_income | 1
+항목2 2026/FY revenue | 1
+항목2 2026/H1 operating_income | 2
+항목2 2026/H1 revenue | 3
+항목2 2026/Q3 operating_income | 1
+항목2 2026/Q3 revenue | 3
+항목3 2025/FY net_income_owners | 2
+항목3 2025/FY operating_income | 1
+항목3 2025/FY revenue | 4
+항목3 2025/Q3 net_income_owners | 2
+항목3 2025/Q3 operating_income | 1
+항목3 2025/Q3 revenue | 3
+항목3 2026/FY operating_income | 1
+항목3 2026/FY revenue | 1
+항목3 2026/H1 net_income_owners | 3
+항목3 2026/H1 operating_income | 2
+항목3 2026/H1 revenue | 4
+항목3 2026/Q1 net_income_owners | 4
+항목3 2026/Q1 operating_income | 3
+항목3 2026/Q1 revenue | 5
+항목3 2026/Q3 net_income_owners | 2
+항목3 2026/Q3 operating_income | 1
+항목3 2026/Q3 revenue | 3
+항목4 2026/FY total_liabilities | 1
+항목4 2026/Q3 total_liabilities | 2
+항목6 dps | 1
