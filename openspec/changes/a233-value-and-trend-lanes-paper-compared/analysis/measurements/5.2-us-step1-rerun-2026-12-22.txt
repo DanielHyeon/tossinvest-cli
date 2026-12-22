@@ -1,0 +1,39 @@
+# a233 5.2 — US 1단계 다시 부르기(2026-12-22, 사람 승인 창 17:30 ~ 22:30 KST — design D10 156)
+# 2단계는 돌리지 않음 — 조건 ①(1단계 429 0회 · remaining 최솟값 ≥ limit 의 절반) 가운데 뒤쪽이 글자대로는 미달. 키 폴더 · 시험용 폴더 경로는 가림.
+
+## 1. 실행 출력(원문)
+시작 2026-12-22 17:30:22 KST HEAD 718453155431992424064d1c62c7875e4c53ac89 걸음 step1 --max-calls 30 --max-edgar-calls 1
+$ go run ./tools/a233-lane-paper-compare run --market US --date 2026-12-18 --config-dir <둘째 키 폴더> --max-calls 30 --max-edgar-calls 1 --disclosure-cache <시험용>/disclosure-cache --state <시험용>/state
+a233-lane-paper-compare: a233: US 2026-12-18 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later (HTTP attempts 30) (전송 계측 — GET 응답 200×30 · 전송 오류 0 · 토큰 발급 1(2xx 1) · 한도 헤더 읽힘 30 / 30 · limit 5 · remaining 최소 0 · reset 최대 1) (호출 간격 — official/candles 요청 2 · limit 20 · 429 0 · 쉼 0.1초; official/market-calendar 요청 1 · limit 3 · 429 0 · 쉼 0.0초; official/stocks 요청 25 · limit 5 · 429 0 · 쉼 10.5초; official/stocks-all 요청 2 · limit 1 · 429 0 · 쉼 2.0초) (disclosure HTTP attempts 0) — 호출 상한 도달: --max-calls 를 올려 다시 실행
+exit status 1
+rc=1
+끝 2026-12-22 17:30:43 KST 걸린 시간 20.8초(빌드 포함)
+
+## 2. 읽은 값
+- 요청 30(호출 상한 30 에 닿아 멈춤 — 신호 단계는 쓰이지 않음) · 응답 200×30 · 429 0 · 전송 오류 0 · 토큰 발급 1(2xx 1) · 한도 헤더 읽힘 30 / 30.
+- 401 을 토큰 갱신으로 복구한 횟수: 출력에 401 응답 0(토큰 발급 1회는 첫 발급).
+- 끝점별 요청 수 · 한도(X-RateLimit-Limit 최솟값) · 쉰 시간: official/candles 2 · 20 · 0.1초 / official/market-calendar 1 · 3 · 0.0초 / official/stocks 25 · 5 · 10.5초 / official/stocks-all 2 · 1 · 2.0초.
+- remaining 최솟값 0 · reset 최댓값 1(계측 줄은 끝점을 가르지 않음 — 어느 끝점의 0 인지는 이 출력으로 못 읽음).
+- 걸린 시간 20.8초(빌드 포함) — 17:30:22 ~ 17:30:43 KST.
+
+## 3. 시험용 상태 폴더(실행 뒤 — 바뀐 것 없음)
+<시험용>/state/days/US/2026-12-18/fills 만 있음(신호 단계 폴더 없음).
+
+## 4. 측정 항목 세기(analysis/harness/first_run_count/count.py — rc 0)
+상태 폴더 <시험용>/state — JSON 파일 3개
+봉 | days/US/2026-12-18/fills/inputs.json | day/index_daily | 전체 250 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 | days/US/2026-12-18/fills/inputs.json | fills/Index | 전체 200 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+---- 합계 ----
+봉 합계 | day/index_daily | 전체 250 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | fills/Index | 전체 200 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+사유 합계 | cvbd_detail_incomplete | 값 0
+사유 합계 | cvbd_held_unconfirmed | 값 0
+사유 합계 | index_recent_gaps_over_limit | 값 0
+
+## 5. report · verify(외부 호출 0)
+report --as-of 2026-12-18: rc 0 · 146줄(관측 0일 — 신호 단계가 없음)
+verify: rc 0 · verify: 1 단계 바이트 동일
+
+## 6. 재지 못한 것
+- 신호 단계가 쓰이지 않아 창 확인(달력) · EDGAR · 종목 봉 측정 항목 · 전체 걸리는 시간 · 두 레인 겹침 비율은 재지 못함.
+- remaining 0 을 준 끝점. 한도가 키별인지 계좌별인지.
