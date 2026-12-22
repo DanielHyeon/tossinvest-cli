@@ -137,3 +137,172 @@ MDB | 최신 2027 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 no_divi
 항목4 2026/FY total_liabilities | 1
 항목4 2026/Q3 total_liabilities | 2
 항목6 dps | 1
+
+## 5. 결측 원인 — 캐시의 EDGAR 원문에서 뽑음(analysis/harness/first_run_count/edgar_concept_probe.py <시험용>/disclosure-cache 2026-12-22 <종목 16>, rc 0, 외부 호출 0 · 값은 안 찍음 · TSLA · MCO 는 대조군)
+공시 캐시 2026-12-22 — 본 종목 16
+
+## UPS
+- submissions 최근 접수의 양식 수: {'10-K': 10, '10-Q': 33}
+- 이름공간별 개념 수: dei 2 · ffd 6 · invest 1 · srt 1 · us-gaap 585
+- us-gaap 사실의 양식별 건수: 10-Q 17538 · 10-K 9201
+- 2025 Q1 (기말 2025-03-31): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent
+- 2025 H1 (기말 2025-06-30): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent
+- 2025 Q3 (기말 2025-09-30): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent
+- 2025 FY (기말 2025-12-31): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent
+- 2026 Q1 (기말 2026-03-31): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent
+- 2026 H1 (기말 2026-06-30): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent
+- 2026 Q3 (기말 2026-09-30): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent
+
+## HON
+- submissions 최근 접수의 양식 수: {'10-K': 6, '10-Q': 20, '10-Q/A': 1}
+- 이름공간별 개념 수: dei 2 · ecd 5 · srt 1 · us-gaap 633
+- us-gaap 사실의 양식별 건수: 10-Q 17552 · 10-K 11905 · 8-K 686 · 10-Q/A 523 · DEF 14A 5
+- 2025 Q1 (기말 2025-03-31): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent · LiabilitiesOfDisposalGroupIncludingDiscontinuedOperationCurrent
+- 2025 H1 (기말 2025-06-30): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent · LiabilitiesOfDisposalGroupIncludingDiscontinuedOperationCurrent
+- 2025 Q3 (기말 2025-09-30): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent · LiabilitiesOfDisposalGroupIncludingDiscontinuedOperationCurrent
+- 2025 FY (기말 2025-12-31): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent · LiabilitiesOfDisposalGroupIncludingDiscontinuedOperationNoncurrent
+- 2026 Q1 (기말 2026-03-31): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent · LiabilitiesOfDisposalGroupIncludingDiscontinuedOperationCurrent
+- 2026 H1 (기말 2026-06-30): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent · LiabilitiesOfDisposalGroupIncludingDiscontinuedOperationCurrent
+- 2026 Q3 (기말 2026-09-30): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent · LiabilitiesOfDisposalGroupIncludingDiscontinuedOperationNoncurrent
+
+## ROK
+- submissions 최근 접수의 양식 수: {'10-K': 7, '10-Q': 19}
+- 이름공간별 개념 수: dei 2 · ffd 6 · invest 1 · us-gaap 666
+- us-gaap 사실의 양식별 건수: 10-Q 16589 · 10-K 11337
+- 2025 Q1 (기말 2024-12-31): operating_income: concept_absent  → 같은 자리의 다른 개념: IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest; total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent
+- 2025 H1 (기말 2025-03-31): operating_income: concept_absent  → 같은 자리의 다른 개념: IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest; total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent
+- 2025 Q3 (기말 2025-06-30): operating_income: concept_absent  → 같은 자리의 다른 개념: IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest; total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent
+- 2025 FY (기말 2025-09-30): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent
+- 2026 Q1 (기말 2025-12-31): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent · LiabilitiesOfDisposalGroupIncludingDiscontinuedOperationCurrent
+- 2026 H1 (기말 2026-03-31): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent · LiabilitiesOfDisposalGroupIncludingDiscontinuedOperationCurrent
+- 2026 Q3 (기말 2026-06-30): total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent
+- 2026 FY (기말 2026-09-30): operating_income: concept_absent  → 같은 자리의 다른 개념: IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic · IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest · IncomeLossFromContinuingOperationsBeforeIncomeTaxesForeign; total_liabilities: concept_absent  → 같은 자리의 다른 개념: LiabilitiesAndStockholdersEquity · LiabilitiesCurrent
+
+## PEP
+- submissions 최근 접수의 양식 수: {'10-K': 11, '10-Q': 36}
+- 이름공간별 개념 수: dei 2 · ffd 6 · us-gaap 612
+- us-gaap 사실의 양식별 건수: 10-Q 20560 · 10-K 10874 · 8-K 1895
+- 2025 Q1 (기말 2025-03-22): revenue: concept_absent  → 같은 자리의 다른 개념: Revenues(기간 83일); operating_income: duration_mismatch 기간 83일(허용 84~98) → 같은 자리의 다른 개념: IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest(기간 83일); net_income_owners: duration_mismatch 기간 83일(허용 84~98) → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest(기간 83일) · NetIncomeLossAvailableToCommonStockholdersBasic(기간 83일) · NetIncomeLossAvailableToCommonStockholdersDiluted(기간 83일) · ProfitLoss(기간 83일)
+- 2025 H1 (기말 2025-06-14): revenue: concept_absent  → 같은 자리의 다른 개념: Revenues(기간 167일); operating_income: duration_mismatch 기간 167일(허용 175~189) → 같은 자리의 다른 개념: IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest(기간 167일); net_income_owners: duration_mismatch 기간 167일(허용 175~189) → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest(기간 167일) · NetIncomeLossAvailableToCommonStockholdersBasic(기간 167일) · NetIncomeLossAvailableToCommonStockholdersDiluted(기간 167일) · ProfitLoss(기간 167일)
+- 2025 Q3 (기말 2025-09-06): revenue: concept_absent  → 같은 자리의 다른 개념: Revenues(기간 251일); operating_income: duration_mismatch 기간 251일(허용 266~280) → 같은 자리의 다른 개념: IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest(기간 251일); net_income_owners: duration_mismatch 기간 251일(허용 266~280) → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest(기간 251일) · NetIncomeLossAvailableToCommonStockholdersBasic(기간 251일) · NetIncomeLossAvailableToCommonStockholdersDiluted(기간 251일) · ProfitLoss(기간 251일)
+- 2025 FY (기말 2025-12-27): revenue: concept_absent  → 같은 자리의 다른 개념: Revenues
+- 2026 Q1 (기말 2026-03-21): revenue: concept_absent  → 같은 자리의 다른 개념: Revenues(기간 83일); operating_income: duration_mismatch 기간 83일(허용 84~98) → 같은 자리의 다른 개념: IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest(기간 83일); net_income_owners: duration_mismatch 기간 83일(허용 84~98) → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest(기간 83일) · NetIncomeLossAvailableToCommonStockholdersBasic(기간 83일) · NetIncomeLossAvailableToCommonStockholdersDiluted(기간 83일) · ProfitLoss(기간 83일)
+- 2026 H1 (기말 2026-06-13): revenue: concept_absent  → 같은 자리의 다른 개념: Revenues(기간 167일); operating_income: duration_mismatch 기간 167일(허용 175~189) → 같은 자리의 다른 개념: IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest(기간 167일); net_income_owners: duration_mismatch 기간 167일(허용 175~189) → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest(기간 167일) · NetIncomeLossAvailableToCommonStockholdersBasic(기간 167일) · NetIncomeLossAvailableToCommonStockholdersDiluted(기간 167일) · ProfitLoss(기간 167일)
+- 2026 Q3 (기말 2026-09-05): revenue: concept_absent  → 같은 자리의 다른 개념: Revenues(기간 251일); operating_income: duration_mismatch 기간 251일(허용 266~280) → 같은 자리의 다른 개념: IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest(기간 251일); net_income_owners: duration_mismatch 기간 251일(허용 266~280) → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest(기간 251일) · NetIncomeLossAvailableToCommonStockholdersBasic(기간 251일) · NetIncomeLossAvailableToCommonStockholdersDiluted(기간 251일) · ProfitLoss(기간 251일)
+
+## ELV
+- submissions 최근 접수의 양식 수: {'10-K': 13, '10-Q': 39, '10-Q/A': 1}
+- 이름공간별 개념 수: dei 2 · ffd 5 · invest 1 · srt 1 · us-gaap 783
+- us-gaap 사실의 양식별 건수: 10-Q 25772 · 10-K 13737 · 10-Q/A 940
+- 2025 Q1 (기말 2025-03-31): revenue: concept_absent  → 같은 자리의 다른 개념: IncreaseDecreaseInDeferredRevenue · PremiumsEarnedNet · Revenues
+- 2025 H1 (기말 2025-06-30): revenue: concept_absent  → 같은 자리의 다른 개념: IncreaseDecreaseInDeferredRevenue · PremiumsEarnedNet · Revenues
+- 2025 Q3 (기말 2025-09-30): revenue: concept_absent  → 같은 자리의 다른 개념: IncreaseDecreaseInDeferredRevenue · PremiumsEarnedNet · Revenues
+- 2025 FY (기말 2025-12-31): revenue: concept_absent  → 같은 자리의 다른 개념: AssumedPremiumsEarned · CededPremiumsEarned · DirectPremiumsEarned · FairValueMeasurementWithUnobservableInputsReconciliationRecurringBasisAssetSales · IncreaseDecreaseInDeferredRevenue · PremiumsEarnedNet · Revenues
+- 2026 Q1 (기말 2026-03-31): revenue: concept_absent  → 같은 자리의 다른 개념: IncreaseDecreaseInDeferredRevenue · PremiumsEarnedNet · Revenues
+- 2026 H1 (기말 2026-06-30): revenue: concept_absent  → 같은 자리의 다른 개념: IncreaseDecreaseInDeferredRevenue · PremiumsEarnedNet · Revenues
+- 2026 Q3 (기말 2026-09-30): revenue: concept_absent  → 같은 자리의 다른 개념: IncreaseDecreaseInDeferredRevenue · PremiumsEarnedNet · Revenues
+
+## CMI
+- submissions 최근 접수의 양식 수: {'10-K': 9, '10-Q': 29}
+- 이름공간별 개념 수: dei 2 · ffd 4 · invest 1 · us-gaap 701
+- us-gaap 사실의 양식별 건수: 10-Q 20750 · 10-K 12179
+- 2025 Q1 (기말 2025-03-31): revenue: concept_absent  → 같은 자리의 다른 개념: ContractWithCustomerLiabilityRevenueRecognized · CostOfRevenue · Revenues; net_income_owners: concept_absent  → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest · NetIncomeLossAvailableToCommonStockholdersBasic · ProfitLoss
+- 2025 H1 (기말 2025-06-30): revenue: concept_absent  → 같은 자리의 다른 개념: ContractWithCustomerLiabilityRevenueRecognized · CostOfRevenue · Revenues; net_income_owners: concept_absent  → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest · NetIncomeLossAvailableToCommonStockholdersBasic · ProfitLoss
+- 2025 Q3 (기말 2025-09-30): revenue: concept_absent  → 같은 자리의 다른 개념: ContractWithCustomerLiabilityRevenueRecognized · CostOfRevenue · Revenues; net_income_owners: concept_absent  → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest · NetIncomeLossAvailableToCommonStockholdersBasic · ProfitLoss
+- 2025 FY (기말 2025-12-31): revenue: concept_absent  → 같은 자리의 다른 개념: ContractWithCustomerLiabilityRevenueRecognized · CostOfRevenue · Revenues; net_income_owners: concept_absent  → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest · NetIncomeLossAvailableToCommonStockholdersBasic · ProfitLoss
+- 2026 Q1 (기말 2026-03-31): net_income_owners: concept_absent  → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest · NetIncomeLossAvailableToCommonStockholdersBasic · ProfitLoss
+- 2026 H1 (기말 2026-06-30): net_income_owners: concept_absent  → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest · NetIncomeLossAvailableToCommonStockholdersBasic · ProfitLoss
+- 2026 Q3 (기말 2026-09-30): net_income_owners: concept_absent  → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest · NetIncomeLossAvailableToCommonStockholdersBasic · ProfitLoss
+
+## KR
+- submissions 최근 접수의 양식 수: {'10-K': 7, '10-Q': 23}
+- 이름공간별 개념 수: dei 3 · ecd 5 · ffd 6 · srt 1 · us-gaap 484
+- us-gaap 사실의 양식별 건수: 10-Q 14926 · 10-K 10196 · 10-K/A 1274 · DEF 14A 5
+- 2025 Q1 (기말 2025-05-24): revenue: duration_mismatch 기간 111일(허용 84~98) → 같은 자리의 다른 개념: 없음; operating_income: duration_mismatch 기간 111일(허용 84~98) → 같은 자리의 다른 개념: IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest(기간 111일); net_income_owners: duration_mismatch 기간 111일(허용 84~98) → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest(기간 111일) · NetIncomeLossAvailableToCommonStockholdersBasic(기간 111일) · NetIncomeLossAvailableToCommonStockholdersDiluted(기간 111일) · ProfitLoss(기간 111일)
+- 2025 H1 (기말 2025-08-16): revenue: duration_mismatch 기간 195일(허용 175~189) → 같은 자리의 다른 개념: 없음; operating_income: duration_mismatch 기간 195일(허용 175~189) → 같은 자리의 다른 개념: IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest(기간 195일); net_income_owners: duration_mismatch 기간 195일(허용 175~189) → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest(기간 195일) · NetIncomeLossAvailableToCommonStockholdersBasic(기간 195일) · NetIncomeLossAvailableToCommonStockholdersDiluted(기간 195일) · ProfitLoss(기간 195일)
+- 2025 Q3 (기말 2025-11-08): 네 항목 다 고름
+- 2025 FY: 접수번호 2개가 같은 기간을 주장 → 버림
+- 2026 Q1 (기말 2026-05-23): revenue: duration_mismatch 기간 111일(허용 84~98) → 같은 자리의 다른 개념: 없음; operating_income: duration_mismatch 기간 111일(허용 84~98) → 같은 자리의 다른 개념: IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest(기간 111일); net_income_owners: duration_mismatch 기간 111일(허용 84~98) → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest(기간 111일) · NetIncomeLossAvailableToCommonStockholdersBasic(기간 111일) · NetIncomeLossAvailableToCommonStockholdersDiluted(기간 111일) · ProfitLoss(기간 111일)
+- 2026 H1 (기말 2026-08-15): revenue: duration_mismatch 기간 195일(허용 175~189) → 같은 자리의 다른 개념: 없음; operating_income: duration_mismatch 기간 195일(허용 175~189) → 같은 자리의 다른 개념: IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest(기간 195일); net_income_owners: duration_mismatch 기간 195일(허용 175~189) → 같은 자리의 다른 개념: NetIncomeLossAttributableToNoncontrollingInterest(기간 195일) · NetIncomeLossAvailableToCommonStockholdersBasic(기간 195일) · NetIncomeLossAvailableToCommonStockholdersDiluted(기간 195일) · ProfitLoss(기간 195일)
+- 2026 Q3 (기말 2026-11-07): 네 항목 다 고름
+
+## CIEN
+- submissions 최근 접수의 양식 수: {'10-K': 6, '10-Q': 17}
+- 이름공간별 개념 수: dei 2 · srt 1 · us-gaap 518
+- us-gaap 사실의 양식별 건수: 10-Q 16937 · 10-K 9198
+- 2025 Q1 (기말 2025-02-01): revenue: concept_absent  → 같은 자리의 다른 개념: ContractWithCustomerLiabilityRevenueRecognized · Revenues
+- 2025 H1 (기말 2025-05-03): revenue: concept_absent  → 같은 자리의 다른 개념: ContractWithCustomerLiabilityRevenueRecognized · Revenues
+- 2025 Q3 (기말 2025-08-02): revenue: concept_absent  → 같은 자리의 다른 개념: ContractWithCustomerLiabilityRevenueRecognized · Revenues
+- 2025 FY (기말 2025-11-01): revenue: concept_absent  → 같은 자리의 다른 개념: ContractWithCustomerLiabilityRevenueRecognized · Revenues
+- 2026 Q1 (기말 2026-01-31): revenue: concept_absent  → 같은 자리의 다른 개념: ContractWithCustomerLiabilityRevenueRecognized · Revenues
+- 2026 H1 (기말 2026-05-02): revenue: concept_absent  → 같은 자리의 다른 개념: ContractWithCustomerLiabilityRevenueRecognized · Revenues
+- 2026 Q3 (기말 2026-08-01): revenue: concept_absent  → 같은 자리의 다른 개념: ContractWithCustomerLiabilityRevenueRecognized · Revenues
+- 2026 FY (기말 2026-10-31): revenue: concept_absent  → 같은 자리의 다른 개념: ContractWithCustomerLiabilityRevenueRecognized · Revenues
+
+## ALNY
+- submissions 최근 접수의 양식 수: {'10-K': 12, '10-Q': 37, '10-Q/A': 1}
+- 이름공간별 개념 수: dei 3 · ecd 7 · us-gaap 446
+- us-gaap 사실의 양식별 건수: 10-Q 10718 · 10-K 6291 · DEF 14A 5
+- 2025 Q1 (기말 2025-03-31): 네 항목 다 고름
+- 2025 H1 (기말 2025-06-30): 네 항목 다 고름
+- 2025 Q3 (기말 2025-09-30): 네 항목 다 고름
+- 2025 FY (기말 2025-12-31): 네 항목 다 고름
+- 2026 H1 (기말 2026-06-30): 네 항목 다 고름
+- 2026 Q3 (기말 2026-09-30): 네 항목 다 고름
+
+## CNQ
+- submissions 최근 접수의 양식 수: {'40-F': 25, '6-K': 441}
+- companyfacts 캐시 파일 없음
+
+## WPM
+- submissions 최근 접수의 양식 수: {'40-F': 21, '6-K': 577}
+- companyfacts 캐시 파일 없음
+
+## ALAB
+- submissions 최근 접수의 양식 수: {'10-K': 2, '10-Q': 9}
+- companyfacts 캐시 파일 없음
+
+## VG
+- submissions 최근 접수의 양식 수: {'10-K': 2, '10-Q': 6}
+- companyfacts 캐시 파일 없음
+
+## AER
+- submissions 최근 접수의 양식 수: {'20-F': 17, '6-K': 329}
+- 이름공간별 개념 수: dei 2 · invest 1 · srt 1 · us-gaap 556
+- us-gaap 사실의 양식별 건수: 20-F 6761 · 6-K 2472 · 20-F/A 674 · 6-K/A 370
+- 채택한 10-K · 10-Q 접수 0 → 도구 사유 no_periodic_report
+
+## TSLA
+- submissions 최근 접수의 양식 수: {'10-K': 8, '10-Q': 25, '10-K/A': 5}
+- 이름공간별 개념 수: dei 2 · ecd 7 · ffd 4 · us-gaap 643
+- us-gaap 사실의 양식별 건수: 10-Q 15578 · 10-K 8302 · 10-K/A 536 · DEF 14A 5
+- 2025 Q1 (기말 2025-03-31): 네 항목 다 고름
+- 2025 H1 (기말 2025-06-30): 네 항목 다 고름
+- 2025 Q3 (기말 2025-09-30): 네 항목 다 고름
+- 2025 FY (기말 2025-12-31): 네 항목 다 고름
+- 2026 Q1 (기말 2026-03-31): 네 항목 다 고름
+- 2026 H1 (기말 2026-06-30): 네 항목 다 고름
+- 2026 Q3 (기말 2026-09-30): 네 항목 다 고름
+
+## MCO
+- submissions 최근 접수의 양식 수: {'10-K': 7, '10-Q': 24}
+- 이름공간별 개념 수: dei 2 · ffd 5 · us-gaap 705
+- us-gaap 사실의 양식별 건수: 10-Q 23397 · 10-K 12131 · 10-Q/A 220
+- 2025 Q1 (기말 2025-03-31): 네 항목 다 고름
+- 2025 H1 (기말 2025-06-30): 네 항목 다 고름
+- 2025 Q3 (기말 2025-09-30): 네 항목 다 고름
+- 2025 FY (기말 2025-12-31): 네 항목 다 고름
+- 2026 Q1 (기말 2026-03-31): 네 항목 다 고름
+- 2026 H1 (기말 2026-06-30): 네 항목 다 고름
+- 2026 Q3 (기말 2026-09-30): 네 항목 다 고름
+
+## 6. ALNY 의 2026년 접수(companyfacts us-gaap 사실을 접수일 · 양식 · fy · fp 로 셈 — 일회용 조회, 건수만)
+('2026-02-12', '10-K', 2025, 'FY') 전체 454 · 도구 개념 24
+('2026-04-06', 'DEF 14A', None, None) 전체 5 · 도구 개념 5
+('2026-07-30', '10-Q', 2026, 'Q2') 전체 292 · 도구 개념 28
+('2026-10-29', '10-Q', 2026, 'Q3') 전체 318 · 도구 개념 32
+→ 2026 Q1 10-Q 의 사실이 companyfacts 에 없다.
+
+## 7. 형식 오류의 세부 사유가 남는가(2026-12-22 신호 단계 inputs.json 의 글자 값 조회 — 일회용, 사유 글자만)
+- lane_a_scores · lane_a_logic_stops 의 missing 에 companyfacts_schema 2 · companyfacts_unmeasured_shape 2 만 있다. 어느 모양 검사에 걸렸는지는 상태 파일에 없다.
+- sources 의 companyfacts 끝점은 20개(성공한 것만) — 형식 오류가 난 4종목(CNQ · WPM · ALAB · VG)의 원문은 캐시에 없다.

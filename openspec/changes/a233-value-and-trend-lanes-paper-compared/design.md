@@ -2016,6 +2016,15 @@
       - 갭 프록시: 2026-12-22 는 α 1 · β 6 으로 판정 불가(`gap_proxy_last_trade_early`) — 3일 가운데 1일.
       - 봉 검사: 종목 일봉 371,961 · 지수 일봉 1,499 · 지수 분봉 600 에서 결함 0, 사유 셋 0.
       - 못 잰 것: EDGAR 의 429 · 건당 시간 · 연락처 헤더 응답 / `remaining` 0 을 준 끝점 / 결측 14종목의 종목별 사유(리포트는 합만 냄) / KR 전부. D3 상수의 EDGAR 실측값 갱신은 결측 사유를 종목별로 본 뒤로 미룬다.
+163. **채점 결측 14종목의 원인(2026-12-23, 캐시 원문 조회 — 외부 호출 0, 측정 파일 4 ~ 7절)**. 도구 코드는 바꾸지 않았다. 아래 「제안」 은 채점 결과를 바꾸는 규칙 변경이라 **사람 승인 전에는 착수하지 않는다.**
+      - 원인 ① — 개념 이름이 도구 표(`edgar.go` `edgarConcepts`, 항목마다 개념 하나)에 없음. 매출을 `Revenues` 로 적는 회사: PEP · ELV · CIEN · CMI(2025 회계연도 기간 — 2026 은 도구의 개념). 부채총계 `Liabilities` 를 아예 안 적는 회사: UPS · HON · ROK(같은 자리에 `LiabilitiesAndStockholdersEquity` 는 있음). 지배주주 순이익 `NetIncomeLoss` 가 없는 회사: CMI(`NetIncomeLossAvailableToCommonStockholdersBasic` · `ProfitLoss` 는 있음). 영업이익 `OperatingIncomeLoss` 가 없는 회사: ROK(같은 자리에 있는 것은 세전이익 개념뿐 — 뜻이 달라 대신 쓸 수 없다).
+      - 원인 ② — 회계 달력. 도구는 흐름 값의 기간이 분기 수 × 91일 ± 7일이어야 받는다(`edgarPick`). PEP 는 12 · 12 · 12 · 16주 달력이라 누적 기간이 83 · 167 · 251일, KR 은 16 · 12 · 12 · 12주라 111 · 195일 — 둘 다 `duration_mismatch`. 개념 이름과 무관하다(KR 은 개념이 다 맞는데 기간에서 떨어진다).
+      - 원인 ③ — EDGAR 자료 자체에 없음. ALNY 는 companyfacts 에 2026 Q1 10-Q 의 사실이 없다(2026 접수는 10-K · DEF 14A · Q2 · Q3 뿐). KR 은 2025 FY 를 접수번호 둘이 주장해 도구가 둘 다 버린다(설계대로).
+      - 원인 ④ — 외국 기업 양식. CNQ · WPM 은 submissions 에 40-F · 6-K 만, AER 은 20-F · 6-K 만 있다. 도구는 10-K · 10-Q 만 읽는다(AER 은 us-gaap 사실이 20-F 로 있어 `no_periodic_report`). 20-F · 40-F 는 연 1회라 분기 비교(항목 2)를 채점할 자료가 없다.
+      - 원인 ⑤ — 미확인. ALAB · VG 는 10-K · 10-Q 를 내는 국내 회사인데 `companyfacts_schema` 다. 어느 모양 검사에 걸렸는지는 상태 파일에 남지 않고, 형식 오류 원문은 캐시에 저장되지 않는다. CNQ · WPM 의 `unmeasured_shape` 도 원문이 없어 「us-gaap 없음」 인지 직접 보지는 못했다(코드상 그 사유의 유일한 자리는 `parseEdgarFacts` 의 us-gaap 없음).
+      - 그 밖: ELV 의 `dps_duration_mismatch`(주당 배당의 연간 기간 검사)는 보지 않았다.
+      - **제안(사람 결정 대기)**: (가) 매출 2순위에 `Revenues` 추가. (나) `Liabilities` 가 없을 때 부채총계 = `LiabilitiesAndStockholdersEquity` − 자본총계로 유도(임시 자본이 부채 쪽에 들어가 부채비율이 높게 나오는 보수 방향). (다) 지배주주 순이익 2순위에 `NetIncomeLossAvailableToCommonStockholdersBasic` 추가(우선주 배당만큼 작아지는 보수 방향). (라) 기간 허용 폭을 ± 7일에서 ± 28일로 넓힘 — 분기 수별 구간이 63 ~ 119 · 154 ~ 210 · 245 ~ 301 · 336 ~ 392일로 서로 겹치지 않는다. (마) 형식 오류의 세부 사유를 기록에 남김(출력만 바뀜 — ALAB · VG 를 가르려면 필요). 영업이익 대체 · 20-F · 40-F 읽기는 제안하지 않는다(결측 유지).
+      - 제안을 다 넣었을 때의 효과(Manager 추정 — 돌려 보지 않음): 결측이 풀리는 종목 UPS · HON · CIEN · CMI · PEP 5 → 평가 15 / 24. 일부만 풀리는 종목 ELV(배당) · KR(2025 FY) · ROK(영업이익). 그대로인 종목 ALNY · CNQ · WPM · AER · ALAB · VG.
 
 
 ## D12. `run` 배선 — 로트 분할과 기술 결정(Manager, 2026-12-07)
