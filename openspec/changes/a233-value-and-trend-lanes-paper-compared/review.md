@@ -2715,3 +2715,11 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 - 2단계: 조건 ① 의 「`remaining` 최솟값 ≥ `limit` 의 절반」 이 미달(0 < 0.5)이라 부르지 않았다. 승인 조건을 Manager 가 고쳐 읽지 않는다 — 사람에게 물었다.
 - 찾은 것: 조건 ① 은 `limit` 1 인 끝점이 있으면 충족할 수 없다(추론 — 계측 줄이 끝점을 가르지 않아 직접 재지는 못함). 계측의 빈 곳은 「끝점별 `remaining` 최솟값」 이다.
 - 상태 폴더 확인(외부 호출 0): `count.py` rc 0 · `verify` rc 0 · `report` rc 0 — 전날과 같다.
+
+## 86. `make sdd-check` · `make gate` · strict 검증(2026-12-22 17:33 ~ 17:36 KST, 사람 요청)
+
+- 원문 `analysis/measurements/6.1-gate-2026-12-22.txt`.
+- `make sdd-check`: 두 번 실패한 뒤 rc 0. ① 작업 트리 전용 `.sdd/.venv` 없음 → `make sdd-infra`. ② PM 검사 「active change has no Story」 → `STORY-TOS-a233`(FEAT-TOS-011) 등록 · tracker 재생성(`877f602da`). Story 가 없던 것은 change 를 연 날부터의 빈 곳이다 — 종결(6.1) 전에 찾았다.
+- `make gate`: rc 2 — 2/11 「미완료 태스크 20 건」 에서 멈춤(예상한 끝). 3 ~ 11단계는 돌지 않았다.
+- `openspec validate --strict`(이 change): rc 0.
+- 게이트 시험 단계에 해당하는 명령은 §84 의 결과(`d026ef76b`, `make test` · `test-seams` · `test-race` · `vet` 모두 rc 0)가 가장 최근이다. 그 뒤 커밋은 문서 · PM 파일뿐이라 다시 돌리지 않았다.
