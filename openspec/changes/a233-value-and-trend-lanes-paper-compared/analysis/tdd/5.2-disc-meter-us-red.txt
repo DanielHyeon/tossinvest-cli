@@ -1,0 +1,24 @@
+# RED — US 시험 둘이 적대 리뷰의 생존 변이 둘(N1 = X7 · N2 = X8)에서 실패하는 원문. 기준 HEAD d67263732 + 새 시험 둘.
+# 생산 코드는 이미 맞으므로(c62123df4) 변이를 -overlay 로만 얹음 — 작업 트리의 생산 파일은 바꾸지 않음. 변이 글자는 mutate_disc_meter.py 의 X7 · X8 그대로.
+# 명령마다 -run 에 기존 계측 시험(KR run 수준 시험 둘 포함)도 넣음 — 그 시험들은 통과하고 새 US 시험만 실패함.
+
+## X7(N1) — run_cmd.go 성공 줄을 `if m == MarketKR { … }` 로 감쌈
+# rtk proxy go test -overlay X7.json ./tools/a233-lane-paper-compare/ -count=1 -run 'TestDisc(Meter|TapMeters)|TestRun(US)?(PrintsDiscMeter|FailureCarriesDiscMeter)' → rc 1
+--- FAIL: TestRunUSPrintsDiscMeterLine (0.12s)
+    disclosure_meter_test.go:275: stdout "run: 규칙 판 2026-12-23b (sha256 231dc1e0c201)\nrun: US 2026-12-04 fills 씀\nrun: US 2026-12-04 signals 씀\nrun: 창 확인 US — 걸음 198 · 확인한 가장 이른 날 2026-03-02 · 창의 가장 오래된 봉 2026-03-02 · 창 200봉 가운데 200번째 봉까지 · 구멍 0 · 창 끝 물음 답함 · 멈춘 이유 완료\nrun: 공시 HTTP 시도 3 / 상한 2000\nrun: 전송 계측 — GET 응답 200×218 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 0 / 218\nrun: HTTP 시도 218 / 상한 5000\n", want exactly one "run: 공시 HTTP 시도 3 / 상한 2000\nrun: 공시 전송 계측 — 응답 200×1 404×2 · 전송 오류 0\n"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.518s
+FAIL
+
+## X8(N2) — run_cmd.go 실패 문구의 덧붙임을 `if m == MarketKR { … }` 로 감쌈
+# rtk proxy go test -overlay X8.json ./tools/a233-lane-paper-compare/ -count=1 -run 'TestDisc(Meter|TapMeters)|TestRun(US)?(PrintsDiscMeter|FailureCarriesDiscMeter)' → rc 1
+--- FAIL: TestRunUSFailureCarriesDiscMeter (0.08s)
+    disclosure_meter_test.go:295: err "a233-lane-paper-compare: a233: US 2026-12-04 signals input: a233: lane A US 2026-12-04 NVDA: a233: edgar data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json: http_status (503) (HTTP attempts 19) (전송 계측 — GET 응답 200×19 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 0 / 19) (disclosure HTTP attempts 3)\n", want "(disclosure HTTP attempts 3) (공시 전송 계측 — 응답 200×1 404×1 503×1 · 전송 오류 0)"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.422s
+FAIL
+
+## 변이 없음(대조군)
+# 같은 명령에서 -overlay 만 뺌
+# → rc 0
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.407s

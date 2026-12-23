@@ -261,3 +261,37 @@ func TestRunFailureCarriesDiscMeter(t *testing.T) {
 		t.Errorf("err %q, want %q", errOut, want)
 	}
 }
+
+// TestRunUSPrintsDiscMeterLine 은 US 실행도 성공하면 공시 전송 계측 줄을 「공시 HTTP 시도」 줄 바로 뒤에 한 번 냄을 고정함 — 매일 도는 것은 US 임.
+// 위의 성공 시험은 KR 만 보아 이 줄을 KR 에서만 내는 변이가 살아남았음(적대 리뷰). 금요일 실행의 요청은 티커 표 200 · NVDA 문서 둘 404.
+func TestRunUSPrintsDiscMeterLine(t *testing.T) {
+	w, d := usSkipWorld(t)
+	rc, out, errOut := w.run(t, atKST("2026-12-05", 10, 0), "--market", "US", "--date", d[2])
+	if n := w.disc.total(); rc != 0 || n != 3 {
+		t.Fatalf("rc %d err %q EDGAR calls %d, want 0 · 3", rc, errOut, n)
+	}
+	const want = "run: 공시 HTTP 시도 3 / 상한 2000\nrun: 공시 전송 계측 — 응답 200×1 404×2 · 전송 오류 0\n"
+	if !strings.Contains(out, want) || strings.Count(out, "공시 전송 계측") != 1 {
+		t.Errorf("stdout %q, want exactly one %q", out, want)
+	}
+}
+
+// TestRunUSFailureCarriesDiscMeter 는 멈춘 US 실행의 오류 문구에도 공시 전송 계측이 「disclosure HTTP attempts」 바로 뒤에 붙음을 고정함 —
+// 위의 실패 시험은 KR 만 보아 KR 에서만 붙이는 변이가 살아남았음(적대 리뷰). NVDA 재무 문서만 503 이라 단계를 쓰지 못함.
+func TestRunUSFailureCarriesDiscMeter(t *testing.T) {
+	w, d := usSkipWorld(t)
+	docs := w.disc.resp
+	w.disc.resp = func(hp string, q url.Values) (int, []byte) {
+		if strings.Contains(hp, "companyfacts/CIK0001045810") {
+			return http.StatusServiceUnavailable, nil
+		}
+		return docs(hp, q)
+	}
+	rc, out, errOut := w.run(t, atKST("2026-12-05", 10, 0), "--market", "US", "--date", d[2])
+	if n := w.disc.total(); rc != 1 || n != 3 || strings.Contains(out, "공시 전송 계측") {
+		t.Fatalf("rc %d EDGAR calls %d stdout %q, want a failed run (1 · 3) without the success line", rc, n, out)
+	}
+	if want := "(disclosure HTTP attempts 3) (공시 전송 계측 — 응답 200×1 404×1 503×1 · 전송 오류 0)"; !strings.Contains(errOut, want) {
+		t.Errorf("err %q, want %q", errOut, want)
+	}
+}
