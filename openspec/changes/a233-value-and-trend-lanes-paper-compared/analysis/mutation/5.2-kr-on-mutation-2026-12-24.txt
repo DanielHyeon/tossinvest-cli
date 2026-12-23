@@ -1,0 +1,11 @@
+시작 2026-12-24 07:38:53 KST HEAD a7d7ef4c9f4fb203b917157465a3e0e5da3da65c DISK 여유 326.4 GB 변이 6
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+K1 | tool | KR 을 다시 끔(Lanes 를 (true, false) 로) | CAUGHT | 실패 2: TestRunDisclosureArgs, TestRunKRProductionAssemblerPassesGate
+K2 | tool | 문에서 KR 의 레인 B 요구를 뺌 | CAUGHT | 실패 1: TestRunRefusesWithoutDisclosureAssembler
+K3 | tool | 문이 시장을 가르지 않고 레인 B 를 요구함(US 도 거부) | CAUGHT | 실패 9: TestRunRefusesWithoutDisclosureAssembler, TestRunUSFailureCarriesDiscMeter, TestRunUSForm4OnOffIdentical, TestRunUSFutureCalendarFailureMakesNoEDGARCall, TestRunUSLaneAReachesGapRule, TestRunUSPrintsDiscMeterLine, TestRunUSReportHeadHasEarningsReasonLine, TestRunUSReportHeadHasInputNotesLines
+K1c | census-pass | KR 을 다시 끔(Lanes 를 (true, false) 로) — census | PASS(기대) | 
+K2c | census-pass | 문에서 KR 의 레인 B 요구를 뺌 — census | PASS(기대) | 
+K3c | census-pass | 문이 시장을 가르지 않고 레인 B 를 요구함(US 도 거부) — census | PASS(기대) | 
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-24 07:50:16 KST DISK 여유 326.2 GB 집계 {"CAUGHT": 3, "PASS(기대)": 3} git status: ''
+mut rc=0

@@ -1,0 +1,9 @@
+시작 2026-12-24 07:50:16 KST HEAD a7d7ef4c9f4fb203b917157465a3e0e5da3da65c DISK 여유 326.2 GB 변이 4
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+X7 | tool | 성공 출력의 계측 줄을 KR 에서만 냄 | CAUGHT | 실패 1: TestRunUSPrintsDiscMeterLine
+X8 | tool | 실패 문구의 계측을 KR 에서만 붙임 | CAUGHT | 실패 1: TestRunUSFailureCarriesDiscMeter
+X7c | census-pass | 성공 출력의 계측 줄을 KR 에서만 냄 — census | PASS(기대) | 
+X8c | census-pass | 실패 문구의 계측을 KR 에서만 붙임 — census | PASS(기대) | 
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-24 07:59:18 KST DISK 여유 326.1 GB 집계 {"CAUGHT": 2, "PASS(기대)": 2} git status: ''
+mut rc=0

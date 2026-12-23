@@ -1,0 +1,18 @@
+시작 2026-12-24 07:10:59 KST HEAD c62123df45930ea145703ced6148b677a03067b9 DISK 여유 326.8 GB 변이 12
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+X1 | tool | 200 이 아닌 응답을 세지 않음 | CAUGHT | 실패 5: TestDiscMeterCountsAndLine, TestDiscMeterSumEqualsAttempts, TestDiscTapMetersEverySentRequest, TestRunFailureCarriesDiscMeter, TestRunPrintsDiscMeterLine
+X2 | tool | 전송 오류를 세지 않음 | CAUGHT | 실패 4: TestDiscMeterCacheOnlySession, TestDiscMeterCountsAndLine, TestDiscMeterSumEqualsAttempts, TestDiscTapMetersEverySentRequest
+X3 | tool | 전송 오류를 응답 코드 칸에 셈 | CAUGHT | 실패 4: TestDiscMeterCacheOnlySession, TestDiscMeterCountsAndLine, TestDiscMeterSumEqualsAttempts, TestDiscTapMetersEverySentRequest
+X4 | tool | 성공 출력에서 계측 줄을 빼먹음 | CAUGHT | 실패 1: TestRunPrintsDiscMeterLine
+X5 | tool | 실패 문구에 계측을 붙이지 않음 | CAUGHT | 실패 1: TestRunFailureCarriesDiscMeter
+X6 | tool | 본문 읽기가 실패한 200 을 세지 않음(세는 자리를 본문 읽기 뒤로) | CAUGHT | 실패 2: TestDiscMeterSumEqualsAttempts, TestDiscTapMetersEverySentRequest
+X1c | census-pass | 200 이 아닌 응답을 세지 않음 — census | PASS(기대) | 
+X2c | census-pass | 전송 오류를 세지 않음 — census | PASS(기대) | 
+X3c | census-pass | 전송 오류를 응답 코드 칸에 셈 — census | PASS(기대) | 
+X4c | census-pass | 성공 출력에서 계측 줄을 빼먹음 — census | PASS(기대) | 
+DISK 여유 326.4 GB
+X5c | census-pass | 실패 문구에 계측을 붙이지 않음 — census | PASS(기대) | 
+X6c | census-pass | 본문 읽기가 실패한 200 을 세지 않음(세는 자리를 본문 읽기 뒤로) — census | PASS(기대) | 
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-24 07:30:25 KST DISK 여유 326.4 GB 집계 {"CAUGHT": 6, "PASS(기대)": 6} git status: ''
+mut rc=0
