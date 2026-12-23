@@ -198,7 +198,7 @@ func laneALogicUS(ctx context.Context, ds *discSession, ciks map[string]int, sym
 		rec.Missing = append(rec.Missing, "logic_stop_invalid")
 	} else {
 		rec.LogicStop, rec.LogicStopFiling = ls.Reason, ls.FilingID
-		rec.InputNotes = laneALogicNotes(ef.Reports, ls.OperatingFacts, last.FiscalYear)
+		rec.InputNotes = laneAInputNotes(ef.Reports, ls.OperatingFacts)
 	}
 	if rec.LogicStop == nil {
 		rec.Missing = append(append(rec.Missing, "logic_stop_undecided"), ls.Missing...)

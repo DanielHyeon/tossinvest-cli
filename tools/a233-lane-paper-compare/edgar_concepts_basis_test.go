@@ -144,6 +144,21 @@ func lsBasis(reports []ValReport, alt ...string) ValBases {
 	return out
 }
 
+// 항목 3 의 섞임 검사는 영업이익도 봄: 항목 3 만 읽는 2026 1분기 영업이익이 2순위면 항목 3 은 결측, 항목 2 는 그대로 채점.
+func TestScoreItem3OperatingMixed(t *testing.T) {
+	ebSecondOperating(t)
+	a := ebScore(t, ebShape{last: 3, concept: func(fy, q int, field string) string {
+		if fy == 2026 && q == 1 && field == "operating_income" {
+			return ebOp2
+		}
+		return ""
+	}})
+	const first = "OperatingIncomeLoss"
+	ebCheck(t, "operating income mixed in 2026 Q1", a, 3, "concept_mixed", map[string]string{"2025 Q3 operating_income": first, "2025 FY operating_income": first,
+		"2026 Q1 operating_income": ebOp2, "2026 H1 operating_income": first, "2026 Q3 operating_income": first})
+	ebCheck(t, "operating income mixed in 2026 Q1", a, 2, "", nil)
+}
+
 // 논리 손절 ①: 읽은 영업이익 값들의 개념이 섞이면 판정 불가 — 매도 사유도 「사유 없음」 도 아님. 읽지 않은 보고서의 개념은 보지 않음.
 // 접수번호는 lsReports 규칙(연도 + 1 · 분기). 최신은 2026 3분기.
 func TestLogicStopConceptMixed(t *testing.T) {
@@ -179,6 +194,12 @@ func TestLogicStopConceptMixed(t *testing.T) {
 		if got != c.want || slices.Contains(res.Missing, "logic_stop_concept_mixed") != c.mixed || (got == "<undecided>" && res.FilingID != "") {
 			t.Errorf("%s: %s missing %v, want %q (mixed %v)", c.name, res, res.Missing, c.want, c.mixed)
 		}
+	}
+	// 결측과 섞임이 같이 있으면 결측 까닭에 둘 다 적음 — 직전 4분기의 연간이 없고(①은 이미 판정 불가) 남은 값의 개념도 섞임.
+	short := valDrop(turn, 2025, ValKindFY)
+	res, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: 2026, LatestQuarter: 3, Reports: short, Basis: lsBasis(short, h26), CBChecked: true, Audit: lsAuditPass})
+	if err != nil || res.Reason != nil || !slices.Equal(res.Missing, []string{"2025/FY operating_income", "logic_stop_concept_mixed"}) {
+		t.Errorf("missing and mixed: %s missing %v (%v), want undecided with both labels", res, res.Missing, err)
 	}
 	// ① 이 읽은 사실: 최근 분기가 0 이상이면 최신 두 누적뿐, 음수면 직전 4분기까지. ② 가 읽은 자본총계는 섞지 않음.
 	for _, c := range []struct {

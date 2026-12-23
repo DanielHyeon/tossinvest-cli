@@ -1,0 +1,176 @@
+5.2 US 근거 기록을 채점이 실제로 읽은 (접수번호, 항목)으로 좁힘 · 시험 보강 · 하네스 한 줄(design D10 166) RED → GREEN 기록
+시작 HEAD 7331737dd · 2026-12-23 · 실 API 호출 0 · 실 캐시 읽기 0 · 시험 문서는 전부 합성
+
+■ RED — 생산 코드와 하네스 몸통(rescoreUS)을 고치기 전, 시험만 고친 상태
+$ go test ./tools/a233-lane-paper-compare/ -count=1 -v -run '^(TestInputNotesOnlyWhatScoringRead|TestScoreConceptMixed|TestScorePeriodLength|TestScoreItem3OperatingMixed|TestLogicStopConceptMixed|TestDerivedLiabilities|TestCacheRescoreHarness)'
+rc 1 — 실패 둘:
+  · TestInputNotesOnlyWhatScoringRead: 최신 반기 · 3분기 · 사업보고서 · 항목 3 결측 네 사례에서 옛 코드가 읽지 않은 (보고서, 항목)도 적음.
+    최신 1분기 사례는 옛 코드에서도 맞음(그때는 채점이 전년 네 보고서의 흐름 항목 셋을 다 읽음).
+  · TestCacheRescoreHarness: 결측 까닭만 바뀐 종목의 줄이 없음(하네스 한 줄).
+처음부터 통과한 시험(기존 동작을 고정하는 보강 — RED 가 없음. 증거는 변이임): TestScoreConceptMixedShapes 의 새 사례 둘 ·
+  TestScorePeriodLengthMismatch 의 새 사례 여덟 · TestScoreItem3OperatingMixed · TestLogicStopConceptMixed 의 결측 + 섞임 ·
+  하네스의 「→ 판정 불가」 와 「배당 결과 바뀜」 사례의 판정 · 배당 줄.
+TestLaneAInputNotes 는 인자가 바뀌어(회계연도 → 읽은 값) 구현과 함께 고침 — 이 RED 에 없음.
+
+── 출력 원문 ──
+=== RUN   TestCacheRescoreHarness
+    cache_rescore_test.go:265: 사유 없음 → 적자 전환: harness output lacks "US 2026-12-07 논리 손절 결측 까닭만 바뀐 종목 0(없음)"
+        AAPL | 최신 2026 Q3 | 옛 결측 item2_concept_mixed; item3_concept_mixed | 새 결측 item2_concept_mixed; item3_concept_mixed | 새 결측 항목 항목2 concept_mixed(2025 H1 revenue = Revenues · 2025 Q3 revenue = Revenues · 2026 H1 revenue = RevenueFromContractWithCustomerExcludingAssessedTax · 2026 Q3 revenue = RevenueFromContractWithCustomerExcludingAssessedTax); 항목3 concept_mixed(2025 FY revenue = Revenues · 2025 Q3 revenue = Revenues · 2026 H1 revenue = RevenueFromContractWithCustomerExcludingAssessedTax · 2026 Q1 revenue = RevenueFromContractWithCustomerExcludingAssessedTax · 2026 Q3 revenue = RevenueFromContractWithCustomerExcludingAssessedTax) | 같음 | 근거 기록 2025 Q1 revenue = Revenues; 2025 Q1 net_income_owners = NetIncomeLossAvailableToCommonStockholdersBasic; 2025 H1 revenue = Revenues; 2025 H1 net_income_owners = NetIncomeLossAvailableToCommonStockholdersBasic; 2025 Q3 revenue = Revenues; 2025 Q3 net_income_owners = NetIncomeLossAvailableToCommonStockholdersBasic; 2025 FY revenue = Revenues; 2025 FY net_income_owners = NetIncomeLossAvailableToCommonStockholdersBasic; 2026 Q1 net_income_owners = NetIncomeLossAvailableToCommonStockholdersBasic; 2026 H1 net_income_owners = NetIncomeLossAvailableToCommonStockholdersBasic; 2026 Q3 operating_income 기간 281일; 2026 Q3 net_income_owners = NetIncomeLossAvailableToCommonStockholdersBasic
+        US 2026-12-07 재채점 1종목: 결측 없음 옛 0 → 새 0 · 기록이 그대로인 종목 1 · 원문이 캐시에 없는 종목 0 · 배당 결과가 바뀐 종목 0
+        AAPL 논리 손절 | 최신 2026 Q3 | 이전 사유 없음(결측 없음) → 이후 operating_loss_turn(결측 없음) | 바뀜 | 근거 기록 2026 Q3 operating_income 기간 281일
+        US 2026-12-07 논리 손절 재판정 1종목: 판정이 달라진 종목 1(AAPL) · 원문이 캐시에 없는 종목 0
+    cache_rescore_test.go:265: 사유 없음 → 판정 불가: harness output lacks "결측 까닭만 바뀐 종목 0(없음)"
+        AAPL | 최신 2026 Q3 | 옛 결측 item2_concept_mixed; item3_concept_mixed | 새 결측 item2_concept_mixed; item3_concept_mixed | 새 결측 항목 항목2 concept_mixed(2025 H1 operating_income = OperatingIncomeSecondForTest · 2025 Q3 operating_income = OperatingIncomeSecondForTest · 2026 H1 operating_income = OperatingIncomeLoss · 2026 Q3 operating_income = OperatingIncomeLoss); 항목3 concept_mixed(2025 FY operating_income = OperatingIncomeSecondForTest · 2025 Q3 operating_income = OperatingIncomeSecondForTest · 2026 H1 operating_income = OperatingIncomeLoss · 2026 Q1 operating_income = OperatingIncomeLoss · 2026 Q3 operating_income = OperatingIncomeLoss) | 같음 | 근거 기록 2025 Q1 operating_income = OperatingIncomeSecondForTest; 2025 H1 operating_income = OperatingIncomeSecondForTest; 2025 Q3 operating_income = OperatingIncomeSecondForTest; 2025 FY operating_income = OperatingIncomeSecondForTest
+        US 2026-12-07 재채점 1종목: 결측 없음 옛 0 → 새 0 · 기록이 그대로인 종목 1 · 원문이 캐시에 없는 종목 0 · 배당 결과가 바뀐 종목 0
+        AAPL 논리 손절 | 최신 2026 Q3 | 이전 사유 없음(결측 없음) → 이후 판정 불가(결측 logic_stop_concept_mixed; logic_stop_undecided) | 바뀜 | 근거 기록 2025 H1 operating_income = OperatingIncomeSecondForTest; 2025 Q3 operating_income = OperatingIncomeSecondForTest; 2025 FY operating_income = OperatingIncomeSecondForTest
+        US 2026-12-07 논리 손절 재판정 1종목: 판정이 달라진 종목 1(AAPL) · 원문이 캐시에 없는 종목 0
+    cache_rescore_test.go:265: 판정 불가 그대로, 까닭만 바뀜: harness output lacks "이전 판정 불가(결측 2026/Q3 operating_income; logic_stop_undecided) → 이후 판정 불가(결측 logic_stop_concept_mixed; logic_stop_undecided) | 같음(결측 까닭만 바뀜) |"
+        AAPL | 최신 2026 Q3 | 옛 결측 item2_concept_mixed; item3_concept_mixed | 새 결측 item2_concept_mixed; item3_concept_mixed | 새 결측 항목 항목2 concept_mixed(2025 H1 operating_income = OperatingIncomeSecondForTest · 2025 Q3 operating_income = OperatingIncomeSecondForTest · 2026 H1 operating_income = OperatingIncomeLoss · 2026 Q3 operating_income = OperatingIncomeLoss); 항목3 concept_mixed(2025 FY operating_income = OperatingIncomeSecondForTest · 2025 Q3 operating_income = OperatingIncomeSecondForTest · 2026 H1 operating_income = OperatingIncomeLoss · 2026 Q1 operating_income = OperatingIncomeLoss · 2026 Q3 operating_income = OperatingIncomeLoss) | 같음 | 근거 기록 2025 Q1 operating_income = OperatingIncomeSecondForTest; 2025 H1 operating_income = OperatingIncomeSecondForTest; 2025 Q3 operating_income = OperatingIncomeSecondForTest; 2025 FY operating_income = OperatingIncomeSecondForTest
+        US 2026-12-07 재채점 1종목: 결측 없음 옛 0 → 새 0 · 기록이 그대로인 종목 1 · 원문이 캐시에 없는 종목 0 · 배당 결과가 바뀐 종목 0
+        AAPL 논리 손절 | 최신 2026 Q3 | 이전 판정 불가(결측 2026/Q3 operating_income; logic_stop_undecided) → 이후 판정 불가(결측 logic_stop_concept_mixed; logic_stop_undecided) | 같음 | 근거 기록 2025 H1 operating_income = OperatingIncomeSecondForTest; 2025 Q3 operating_income = OperatingIncomeSecondForTest; 2025 FY operating_income = OperatingIncomeSecondForTest
+        US 2026-12-07 논리 손절 재판정 1종목: 판정이 달라진 종목 0(없음) · 원문이 캐시에 없는 종목 0
+    cache_rescore_test.go:265: 판정 불가 그대로, 까닭만 바뀜: harness output lacks "결측 까닭만 바뀐 종목 1(AAPL)"
+        AAPL | 최신 2026 Q3 | 옛 결측 item2_concept_mixed; item3_concept_mixed | 새 결측 item2_concept_mixed; item3_concept_mixed | 새 결측 항목 항목2 concept_mixed(2025 H1 operating_income = OperatingIncomeSecondForTest · 2025 Q3 operating_income = OperatingIncomeSecondForTest · 2026 H1 operating_income = OperatingIncomeLoss · 2026 Q3 operating_income = OperatingIncomeLoss); 항목3 concept_mixed(2025 FY operating_income = OperatingIncomeSecondForTest · 2025 Q3 operating_income = OperatingIncomeSecondForTest · 2026 H1 operating_income = OperatingIncomeLoss · 2026 Q1 operating_income = OperatingIncomeLoss · 2026 Q3 operating_income = OperatingIncomeLoss) | 같음 | 근거 기록 2025 Q1 operating_income = OperatingIncomeSecondForTest; 2025 H1 operating_income = OperatingIncomeSecondForTest; 2025 Q3 operating_income = OperatingIncomeSecondForTest; 2025 FY operating_income = OperatingIncomeSecondForTest
+        US 2026-12-07 재채점 1종목: 결측 없음 옛 0 → 새 0 · 기록이 그대로인 종목 1 · 원문이 캐시에 없는 종목 0 · 배당 결과가 바뀐 종목 0
+        AAPL 논리 손절 | 최신 2026 Q3 | 이전 판정 불가(결측 2026/Q3 operating_income; logic_stop_undecided) → 이후 판정 불가(결측 logic_stop_concept_mixed; logic_stop_undecided) | 같음 | 근거 기록 2025 H1 operating_income = OperatingIncomeSecondForTest; 2025 Q3 operating_income = OperatingIncomeSecondForTest; 2025 FY operating_income = OperatingIncomeSecondForTest
+        US 2026-12-07 논리 손절 재판정 1종목: 판정이 달라진 종목 0(없음) · 원문이 캐시에 없는 종목 0
+    cache_rescore_test.go:265: 판정 불가 그대로, 까닭도 그대로: harness output lacks "결측 까닭만 바뀐 종목 0(없음)"
+        AAPL | 최신 2026 Q3 | 옛 결측 item2_concept_mixed; item3_concept_mixed | 새 결측 item2_concept_mixed; item3_concept_mixed | 새 결측 항목 항목2 concept_mixed(2025 H1 operating_income = OperatingIncomeSecondForTest · 2025 Q3 operating_income = OperatingIncomeSecondForTest · 2026 H1 operating_income = OperatingIncomeLoss · 2026 Q3 operating_income = OperatingIncomeLoss); 항목3 concept_mixed(2025 FY operating_income = OperatingIncomeSecondForTest · 2025 Q3 operating_income = OperatingIncomeSecondForTest · 2026 H1 operating_income = OperatingIncomeLoss · 2026 Q1 operating_income = OperatingIncomeLoss · 2026 Q3 operating_income = OperatingIncomeLoss) | 같음 | 근거 기록 2025 Q1 operating_income = OperatingIncomeSecondForTest; 2025 H1 operating_income = OperatingIncomeSecondForTest; 2025 Q3 operating_income = OperatingIncomeSecondForTest; 2025 FY operating_income = OperatingIncomeSecondForTest
+        US 2026-12-07 재채점 1종목: 결측 없음 옛 0 → 새 0 · 기록이 그대로인 종목 1 · 원문이 캐시에 없는 종목 0 · 배당 결과가 바뀐 종목 0
+        AAPL 논리 손절 | 최신 2026 Q3 | 이전 판정 불가(결측 logic_stop_concept_mixed; logic_stop_undecided) → 이후 판정 불가(결측 logic_stop_concept_mixed; logic_stop_undecided) | 같음 | 근거 기록 2025 H1 operating_income = OperatingIncomeSecondForTest; 2025 Q3 operating_income = OperatingIncomeSecondForTest; 2025 FY operating_income = OperatingIncomeSecondForTest
+        US 2026-12-07 논리 손절 재판정 1종목: 판정이 달라진 종목 0(없음) · 원문이 캐시에 없는 종목 0
+--- FAIL: TestCacheRescoreHarness (0.05s)
+=== RUN   TestScoreItem3OperatingMixed
+--- PASS: TestScoreItem3OperatingMixed (0.01s)
+=== RUN   TestLogicStopConceptMixed
+--- PASS: TestLogicStopConceptMixed (0.00s)
+=== RUN   TestScoreConceptMixedShapes
+--- PASS: TestScoreConceptMixedShapes (0.05s)
+=== RUN   TestScorePeriodLengthMismatch
+--- PASS: TestScorePeriodLengthMismatch (0.09s)
+=== RUN   TestScoreConceptMixedBeforePeriodLength
+--- PASS: TestScoreConceptMixedBeforePeriodLength (0.01s)
+=== RUN   TestInputNotesOnlyWhatScoringRead
+    edgar_concepts_mixed_test.go:319: latest H1: notes
+         got [{Period:2025 Q1 Field:revenue Basis: Days:83 Detail:} {Period:2025 Q1 Field:operating_income Basis: Days:83 Detail:} {Period:2025 Q1 Field:net_income_owners Basis: Days:83 Detail:} {Period:2025 H1 Field:revenue Basis: Days:174 Detail:} {Period:2025 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2025 H1 Field:net_income_owners Basis: Days:174 Detail:} {Period:2025 Q3 Field:revenue Basis: Days:265 Detail:} {Period:2025 Q3 Field:operating_income Basis: Days:265 Detail:} {Period:2025 Q3 Field:net_income_owners Basis: Days:265 Detail:} {Period:2025 FY Field:revenue Basis: Days:356 Detail:} {Period:2025 FY Field:operating_income Basis: Days:356 Detail:} {Period:2025 FY Field:net_income_owners Basis: Days:356 Detail:} {Period:2026 Q1 Field:revenue Basis: Days:83 Detail:} {Period:2026 Q1 Field:operating_income Basis: Days:83 Detail:} {Period:2026 Q1 Field:net_income_owners Basis: Days:83 Detail:} {Period:2026 H1 Field:revenue Basis: Days:174 Detail:} {Period:2026 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2026 H1 Field:net_income_owners Basis: Days:174 Detail:} {Period:2026 H1 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}]
+        want [{Period:2025 Q1 Field:revenue Basis: Days:83 Detail:} {Period:2025 Q1 Field:operating_income Basis: Days:83 Detail:} {Period:2025 H1 Field:revenue Basis: Days:174 Detail:} {Period:2025 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2025 H1 Field:net_income_owners Basis: Days:174 Detail:} {Period:2025 Q3 Field:revenue Basis: Days:265 Detail:} {Period:2025 Q3 Field:operating_income Basis: Days:265 Detail:} {Period:2025 Q3 Field:net_income_owners Basis: Days:265 Detail:} {Period:2025 FY Field:revenue Basis: Days:356 Detail:} {Period:2025 FY Field:operating_income Basis: Days:356 Detail:} {Period:2025 FY Field:net_income_owners Basis: Days:356 Detail:} {Period:2026 Q1 Field:revenue Basis: Days:83 Detail:} {Period:2026 Q1 Field:operating_income Basis: Days:83 Detail:} {Period:2026 Q1 Field:net_income_owners Basis: Days:83 Detail:} {Period:2026 H1 Field:revenue Basis: Days:174 Detail:} {Period:2026 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2026 H1 Field:net_income_owners Basis: Days:174 Detail:} {Period:2026 H1 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}]
+    edgar_concepts_mixed_test.go:319: latest Q3 (PEP shape): notes
+         got [{Period:2025 Q1 Field:revenue Basis: Days:83 Detail:} {Period:2025 Q1 Field:operating_income Basis: Days:83 Detail:} {Period:2025 Q1 Field:net_income_owners Basis: Days:83 Detail:} {Period:2025 H1 Field:revenue Basis: Days:174 Detail:} {Period:2025 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2025 H1 Field:net_income_owners Basis: Days:174 Detail:} {Period:2025 Q3 Field:revenue Basis: Days:265 Detail:} {Period:2025 Q3 Field:operating_income Basis: Days:265 Detail:} {Period:2025 Q3 Field:net_income_owners Basis: Days:265 Detail:} {Period:2025 FY Field:revenue Basis: Days:356 Detail:} {Period:2025 FY Field:operating_income Basis: Days:356 Detail:} {Period:2025 FY Field:net_income_owners Basis: Days:356 Detail:} {Period:2026 Q1 Field:revenue Basis: Days:83 Detail:} {Period:2026 Q1 Field:operating_income Basis: Days:83 Detail:} {Period:2026 Q1 Field:net_income_owners Basis: Days:83 Detail:} {Period:2026 H1 Field:revenue Basis: Days:174 Detail:} {Period:2026 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2026 H1 Field:net_income_owners Basis: Days:174 Detail:} {Period:2026 Q3 Field:revenue Basis: Days:265 Detail:} {Period:2026 Q3 Field:operating_income Basis: Days:265 Detail:} {Period:2026 Q3 Field:net_income_owners Basis: Days:265 Detail:} {Period:2026 Q3 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}]
+        want [{Period:2025 H1 Field:revenue Basis: Days:174 Detail:} {Period:2025 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2025 Q3 Field:revenue Basis: Days:265 Detail:} {Period:2025 Q3 Field:operating_income Basis: Days:265 Detail:} {Period:2025 Q3 Field:net_income_owners Basis: Days:265 Detail:} {Period:2025 FY Field:revenue Basis: Days:356 Detail:} {Period:2025 FY Field:operating_income Basis: Days:356 Detail:} {Period:2025 FY Field:net_income_owners Basis: Days:356 Detail:} {Period:2026 Q1 Field:revenue Basis: Days:83 Detail:} {Period:2026 Q1 Field:operating_income Basis: Days:83 Detail:} {Period:2026 Q1 Field:net_income_owners Basis: Days:83 Detail:} {Period:2026 H1 Field:revenue Basis: Days:174 Detail:} {Period:2026 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2026 H1 Field:net_income_owners Basis: Days:174 Detail:} {Period:2026 Q3 Field:revenue Basis: Days:265 Detail:} {Period:2026 Q3 Field:operating_income Basis: Days:265 Detail:} {Period:2026 Q3 Field:net_income_owners Basis: Days:265 Detail:} {Period:2026 Q3 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}]
+    edgar_concepts_mixed_test.go:319: latest FY (CIEN shape): notes
+         got [{Period:2025 Q1 Field:revenue Basis: Days:83 Detail:} {Period:2025 Q1 Field:operating_income Basis: Days:83 Detail:} {Period:2025 Q1 Field:net_income_owners Basis: Days:83 Detail:} {Period:2025 H1 Field:revenue Basis: Days:174 Detail:} {Period:2025 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2025 H1 Field:net_income_owners Basis: Days:174 Detail:} {Period:2025 Q3 Field:revenue Basis: Days:265 Detail:} {Period:2025 Q3 Field:operating_income Basis: Days:265 Detail:} {Period:2025 Q3 Field:net_income_owners Basis: Days:265 Detail:} {Period:2025 FY Field:revenue Basis: Days:356 Detail:} {Period:2025 FY Field:operating_income Basis: Days:356 Detail:} {Period:2025 FY Field:net_income_owners Basis: Days:356 Detail:} {Period:2026 Q1 Field:revenue Basis: Days:83 Detail:} {Period:2026 Q1 Field:operating_income Basis: Days:83 Detail:} {Period:2026 Q1 Field:net_income_owners Basis: Days:83 Detail:} {Period:2026 H1 Field:revenue Basis: Days:174 Detail:} {Period:2026 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2026 H1 Field:net_income_owners Basis: Days:174 Detail:} {Period:2026 Q3 Field:revenue Basis: Days:265 Detail:} {Period:2026 Q3 Field:operating_income Basis: Days:265 Detail:} {Period:2026 Q3 Field:net_income_owners Basis: Days:265 Detail:} {Period:2026 FY Field:revenue Basis: Days:356 Detail:} {Period:2026 FY Field:operating_income Basis: Days:356 Detail:} {Period:2026 FY Field:net_income_owners Basis: Days:356 Detail:} {Period:2026 FY Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}]
+        want [{Period:2025 Q3 Field:revenue Basis: Days:265 Detail:} {Period:2025 Q3 Field:operating_income Basis: Days:265 Detail:} {Period:2025 FY Field:revenue Basis: Days:356 Detail:} {Period:2025 FY Field:operating_income Basis: Days:356 Detail:} {Period:2026 Q1 Field:revenue Basis: Days:83 Detail:} {Period:2026 Q1 Field:operating_income Basis: Days:83 Detail:} {Period:2026 Q1 Field:net_income_owners Basis: Days:83 Detail:} {Period:2026 H1 Field:revenue Basis: Days:174 Detail:} {Period:2026 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2026 H1 Field:net_income_owners Basis: Days:174 Detail:} {Period:2026 Q3 Field:revenue Basis: Days:265 Detail:} {Period:2026 Q3 Field:operating_income Basis: Days:265 Detail:} {Period:2026 Q3 Field:net_income_owners Basis: Days:265 Detail:} {Period:2026 FY Field:revenue Basis: Days:356 Detail:} {Period:2026 FY Field:operating_income Basis: Days:356 Detail:} {Period:2026 FY Field:net_income_owners Basis: Days:356 Detail:} {Period:2026 FY Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}]
+    edgar_concepts_mixed_test.go:319: item 3 is missing an input: notes
+         got [{Period:2025 Q1 Field:revenue Basis: Days:83 Detail:} {Period:2025 Q1 Field:operating_income Basis: Days:83 Detail:} {Period:2025 Q1 Field:net_income_owners Basis: Days:83 Detail:} {Period:2025 H1 Field:revenue Basis: Days:174 Detail:} {Period:2025 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2025 H1 Field:net_income_owners Basis: Days:174 Detail:} {Period:2025 Q3 Field:revenue Basis: Days:265 Detail:} {Period:2025 Q3 Field:operating_income Basis: Days:265 Detail:} {Period:2025 Q3 Field:net_income_owners Basis: Days:265 Detail:} {Period:2025 FY Field:operating_income Basis: Days:356 Detail:} {Period:2025 FY Field:net_income_owners Basis: Days:356 Detail:} {Period:2026 Q1 Field:revenue Basis: Days:83 Detail:} {Period:2026 Q1 Field:operating_income Basis: Days:83 Detail:} {Period:2026 Q1 Field:net_income_owners Basis: Days:83 Detail:} {Period:2026 H1 Field:revenue Basis: Days:174 Detail:} {Period:2026 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2026 H1 Field:net_income_owners Basis: Days:174 Detail:} {Period:2026 Q3 Field:revenue Basis: Days:265 Detail:} {Period:2026 Q3 Field:operating_income Basis: Days:265 Detail:} {Period:2026 Q3 Field:net_income_owners Basis: Days:265 Detail:} {Period:2026 Q3 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}]
+        want [{Period:2025 H1 Field:revenue Basis: Days:174 Detail:} {Period:2025 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2025 Q3 Field:revenue Basis: Days:265 Detail:} {Period:2025 Q3 Field:operating_income Basis: Days:265 Detail:} {Period:2025 Q3 Field:net_income_owners Basis: Days:265 Detail:} {Period:2025 FY Field:operating_income Basis: Days:356 Detail:} {Period:2025 FY Field:net_income_owners Basis: Days:356 Detail:} {Period:2026 Q1 Field:revenue Basis: Days:83 Detail:} {Period:2026 Q1 Field:operating_income Basis: Days:83 Detail:} {Period:2026 Q1 Field:net_income_owners Basis: Days:83 Detail:} {Period:2026 H1 Field:revenue Basis: Days:174 Detail:} {Period:2026 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2026 H1 Field:net_income_owners Basis: Days:174 Detail:} {Period:2026 Q3 Field:revenue Basis: Days:265 Detail:} {Period:2026 Q3 Field:operating_income Basis: Days:265 Detail:} {Period:2026 Q3 Field:net_income_owners Basis: Days:265 Detail:} {Period:2026 Q3 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}]
+--- FAIL: TestInputNotesOnlyWhatScoringRead (0.02s)
+=== RUN   TestDerivedLiabilitiesNotedOnlyWhenScored
+--- PASS: TestDerivedLiabilitiesNotedOnlyWhenScored (0.02s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.253s
+FAIL
+
+■ GREEN — 수리 뒤
+$ go test ./tools/a233-lane-paper-compare/ -count=1
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	130.656s
+rc 0
+
+■ 변이 확인 — go test -overlay 로 변이마다 지정 시험만(도구 시험 전체 × 변이 수는 돌리지 않음). 87개 앵커 모두 1회
+변이 87 앵커 1회 아님 []
+여유 133.5 GB
+M01 CAUGHT edgar.go | TestEdgarFlowDurationTolerance | 안 죽은 지정: []
+M02 CAUGHT edgar.go | TestEdgarFlowDurationTolerance | 안 죽은 지정: []
+M03 CAUGHT edgar.go | TestEdgarFlowDurationTolerance | 안 죽은 지정: []
+M04 CAUGHT edgar.go | TestEdgarFlowDurationTolerance | 안 죽은 지정: []
+M05 CAUGHT edgar.go | TestEdgarWideDaysRecorded | 안 죽은 지정: []
+M06 CAUGHT edgar.go | TestEdgarWideDaysRecorded | 안 죽은 지정: []
+M07 CAUGHT edgar.go | TestEdgarWideDaysRecorded | 안 죽은 지정: []
+M08 CAUGHT edgar.go | TestEdgarDPSDurationStaysNarrow | 안 죽은 지정: []
+M09 CAUGHT edgar.go | TestEdgarSecondConcepts | 안 죽은 지정: []
+M10 CAUGHT edgar.go | TestEdgarSecondConcepts | 안 죽은 지정: []
+여유 133.1 GB
+M11 CAUGHT edgar.go | TestEdgarSecondConcepts | 안 죽은 지정: []
+M12 CAUGHT edgar.go | TestEdgarSecondConcepts | 안 죽은 지정: []
+M13 CAUGHT edgar.go | TestEdgarSecondConcepts | 안 죽은 지정: []
+M14 CAUGHT edgar.go | TestEdgarDerivedLiabilities | 안 죽은 지정: []
+M15 CAUGHT edgar.go | TestEdgarDerivedLiabilities | 안 죽은 지정: []
+M16 CAUGHT edgar.go | TestEdgarDerivedLiabilities | 안 죽은 지정: []
+M17 CAUGHT edgar.go | TestEdgarDerivedLiabilities | 안 죽은 지정: []
+M18 CAUGHT edgar.go | TestEdgarDerivedLiabilities | 안 죽은 지정: []
+M19 CAUGHT edgar.go | TestEdgarDerivedLiabilities | 안 죽은 지정: []
+M20 CAUGHT edgar.go | TestEdgarDerivedLiabilities | 안 죽은 지정: []
+여유 132.8 GB
+M21 CAUGHT edgar.go | TestEdgarDerivedLiabilities | 안 죽은 지정: []
+M22 CAUGHT assemble_lanea_notes.go | TestLaneAInputNotes | 안 죽은 지정: []
+M23 CAUGHT assemble_lanea_notes.go | TestLaneAInputNotes | 안 죽은 지정: []
+M24 CAUGHT assemble_lanea_notes.go | TestLaneAInputNotes | 안 죽은 지정: []
+M25 CAUGHT assemble_lanea_notes.go | TestInputNotesOnlyWhatScoringRead, TestLaneAInputNotes | 안 죽은 지정: []
+M26 CAUGHT assemble_lanea_notes.go | TestAssembleLaneAUSFormatDetail | 안 죽은 지정: []
+M27 CAUGHT assemble_lanea_notes.go | TestAssembleLaneAUSFormatDetail | 안 죽은 지정: []
+M28 CAUGHT report_input_notes.go | TestReportUSInputNotesLines | 안 죽은 지정: []
+N01 CAUGHT assemble_lanea_notes.go | TestInputNotesOnlyWhatScoringRead, TestLaneAInputNotes | 안 죽은 지정: []
+N02 CAUGHT assemble_lanea.go | TestAssembleLaneAUSInputNotes, TestInputNotesOnlyWhatScoringRead | 안 죽은 지정: []
+여유 132.4 GB
+N03 CAUGHT assemble_lanea.go | TestAssembleLaneAUSFormatDetail | 안 죽은 지정: []
+N04 CAUGHT assemble_lanea.go | TestAssembleLaneAUSFormatDetail | 안 죽은 지정: []
+N05 CAUGHT report.go | TestRunUSReportHeadHasInputNotesLines | 안 죽은 지정: []
+N06 CAUGHT edgar.go | TestEdgarWideDaysOnlyOnFlows | 안 죽은 지정: []
+N07 CAUGHT rules_dump.go | TestRulesPastEditionFilesKept | 안 죽은 지정: []
+N08 CAUGHT edgar.go | TestEdgarDerivedLiabilities | 안 죽은 지정: []
+R01 CAUGHT edgar.go | TestEdgarDerivedLiabilitiesPerReport | 안 죽은 지정: []
+R02 CAUGHT edgar.go | TestEdgarDerivedLiabilities | 안 죽은 지정: []
+R03 CAUGHT edgar.go | TestEdgarLSECountsTowardAccessions | 안 죽은 지정: []
+R04 CAUGHT edgar.go | TestEdgarFlowDurationTolerance | 안 죽은 지정: []
+여유 132.0 GB
+R05 CAUGHT edgar.go | TestEdgarWideDaysRecorded | 안 죽은 지정: []
+R06 CAUGHT assemble_lanea_notes.go | TestAssembleLaneAUSInputNotes, TestDerivedLiabilitiesNotedOnlyWhenScored, TestInputNotesOnlyWhatScoringRead, TestLaneAInputNotes | 안 죽은 지정: []
+S01 CAUGHT score.go | TestScoreConceptMixedShapes | 안 죽은 지정: []
+S02 CAUGHT score.go | TestScoreConceptMixedShapes | 안 죽은 지정: []
+S03 CAUGHT valuation.go | TestScoreConceptMixedShapes | 안 죽은 지정: []
+S04 CAUGHT valuation.go | TestScoreConceptMixedShapes | 안 죽은 지정: []
+S05 CAUGHT valuation.go | TestLogicStopConceptMixed, TestScoreEvaluateFull | 안 죽은 지정: []
+S06 CAUGHT score.go | TestScorePeriodLengthMismatch | 안 죽은 지정: []
+S07 CAUGHT score.go | TestScorePeriodLengthMismatch | 안 죽은 지정: []
+S08 CAUGHT score.go | TestScorePeriodLengthMismatch | 안 죽은 지정: []
+여유 131.6 GB
+S09 CAUGHT score.go | TestScorePeriodLengthMismatch | 안 죽은 지정: []
+S10 CAUGHT score.go | TestScorePeriodLengthMismatch | 안 죽은 지정: []
+S11 CAUGHT score.go | TestScoreConceptMixedBeforePeriodLength | 안 죽은 지정: []
+S12 CAUGHT logicstop.go | TestAssembleUSLogicStopBasis, TestLogicStopConceptMixed | 안 죽은 지정: []
+S13 CAUGHT logicstop.go | TestAssembleUSLogicStopBasis, TestLogicStopConceptMixed | 안 죽은 지정: []
+S14 CAUGHT assemble_lanea_logic.go | TestAssembleUSLogicStopBasis | 안 죽은 지정: []
+S15 CAUGHT assemble_lanea_logic.go | TestAssembleUSLogicStopBasis | 안 죽은 지정: []
+S16 CAUGHT assemble_lanea_logic.go | TestAssembleUSLogicStopBasis | 안 죽은 지정: []
+S17 CAUGHT edgar.go | TestLaneABases, TestScorePeriodLengthMismatch | 안 죽은 지정: []
+S18a CAUGHT assemble_lanea_notes.go | TestLaneABases, TestScoreConceptMixedShapes | 안 죽은 지정: []
+여유 131.2 GB
+S18b CAUGHT assemble_lanea_notes.go | TestLaneABases, TestScorePeriodLengthMismatch | 안 죽은 지정: []
+S19 CAUGHT assemble_lanea.go | TestScoreConceptMixedShapes, TestScorePeriodLengthMismatch | 안 죽은 지정: []
+S20 CAUGHT assemble_lanea_logic.go | TestAssembleUSLogicStopBasis | 안 죽은 지정: []
+S21 CAUGHT report_input_notes.go | TestReportConceptMixedAndPeriodCounts, TestReportUSInputNotesLines | 안 죽은 지정: []
+S22 CAUGHT report.go | TestRunUSReportHeadHasLogicNotesLine | 안 죽은 지정: []
+A01 CAUGHT score.go | TestScorePeriodLengthMismatch | 안 죽은 지정: []
+A02 CAUGHT score.go | TestScorePeriodLengthMismatch | 안 죽은 지정: []
+A03 CAUGHT logicstop.go | TestLogicStopConceptMixed | 안 죽은 지정: []
+A04 CAUGHT logicstop.go | TestLogicStopConceptMixed | 안 죽은 지정: []
+A05 CAUGHT cache_rescore_test.go | TestCacheRescoreHarness | 안 죽은 지정: []
+여유 130.8 GB
+A06 CAUGHT score.go | TestScoreItem3OperatingMixed | 안 죽은 지정: []
+A07 CAUGHT assemble_lanea.go | TestAssembleLaneAKR | 안 죽은 지정: []
+A08 CAUGHT assemble_lanea_logic.go | TestL1tLaneAKRAuditUnread | 안 죽은 지정: []
+A09 CAUGHT assemble_laneb.go | TestAssembleLaneBKR | 안 죽은 지정: []
+A10 CAUGHT valuation.go | TestScoreConceptMixedShapes | 안 죽은 지정: []
+A11 CAUGHT assemble_lanea_notes.go | TestInputNotesOnlyWhatScoringRead, TestLaneAInputNotes | 안 죽은 지정: []
+A12 CAUGHT edgar.go | TestLaneABases, TestScorePeriodLengthMismatch | 안 죽은 지정: []
+A13 CAUGHT assemble_lanea_logic.go | TestAssembleUSLogicStopBasis | 안 죽은 지정: []
+A14 CAUGHT score.go | TestScorePeriodLengthMismatch | 안 죽은 지정: []
+A15 CAUGHT cache_rescore_test.go | TestCacheRescoreHarness | 안 죽은 지정: []
+여유 130.7 GB
+T01 CAUGHT assemble_lanea_notes.go | TestInputNotesOnlyWhatScoringRead, TestLaneAInputNotes | 안 죽은 지정: []
+T02 CAUGHT assemble_lanea_notes.go | TestInputNotesOnlyWhatScoringRead, TestLaneAInputNotes | 안 죽은 지정: []
+T03 CAUGHT score.go | TestAssembleLaneAUSInputNotes, TestDerivedLiabilitiesNotedOnlyWhenScored, TestInputNotesOnlyWhatScoringRead | 안 죽은 지정: []
+T04 CAUGHT score.go | TestInputNotesOnlyWhatScoringRead | 안 죽은 지정: []
+T05 CAUGHT score.go | TestInputNotesOnlyWhatScoringRead | 안 죽은 지정: []
+T06 CAUGHT assemble_lanea_logic.go | TestAssembleUSLogicStopBasis | 안 죽은 지정: []
+T07 CAUGHT cache_rescore_test.go | TestCacheRescoreHarness | 안 죽은 지정: []
+DONE 87 130.5 GB

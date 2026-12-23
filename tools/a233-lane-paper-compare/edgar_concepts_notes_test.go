@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"math/big"
 	"net/url"
 	"reflect"
@@ -67,35 +68,47 @@ func TestEdgarWideDaysOnlyOnFlows(t *testing.T) {
 	}
 }
 
-// 근거 기록은 채점이 읽는 보고서(최신 회계연도와 그 전 해)의 재무 항목만: 1순위가 아닌 근거 · 옛 폭 밖 일수. 1순위 · 자본 쪽 개념 · 더 옛 보고서는 적지 않음.
-// 부채총계 근거는 마지막(최신) 보고서 것만 — 항목 4 가 그 보고서의 부채만 읽음.
+// 근거 기록은 넘겨받은 읽은 값의 (접수번호, 항목) 쌍만: 1순위가 아닌 근거 · 옛 폭 밖 일수. 1순위 · 자본 쪽 개념은 읽었어도 적지 않음.
+// 읽지 않은 보고서 · 읽은 보고서의 읽지 않은 항목은 적지 않음. 채점이 무엇을 읽는지는 TestInputNotesOnlyWhatScoringRead 가 봄.
 func TestLaneAInputNotes(t *testing.T) {
+	id := func(fy int, kind string) string { return fmt.Sprintf("%d-%s", fy, kind) }
 	rep := func(fy int, kind string, basis map[string]string, wide map[string]int) DiscReport {
-		return DiscReport{Report: ValReport{FiscalYear: fy, Kind: kind}, Basis: basis, WideDays: wide}
+		return DiscReport{Report: ValReport{FiscalYear: fy, Kind: kind, FilingID: id(fy, kind)}, Basis: basis, WideDays: wide}
+	}
+	read := func(fy int, kind string, fields ...string) []ValFact {
+		var out []ValFact
+		for _, f := range fields {
+			out = append(out, ValFact{Name: f, FilingID: id(fy, kind)})
+		}
+		return out
 	}
 	formula := ecLSE + " - StockholdersEquity"
 	reports := []DiscReport{
-		rep(2024, ValKindFY, map[string]string{"revenue": "Revenues"}, map[string]int{"revenue": 371}), // 최신 2026 의 두 해 전 — 적지 않음
+		rep(2024, ValKindFY, map[string]string{"revenue": "Revenues"}, map[string]int{"revenue": 371}), // 읽지 않은 보고서 — 적지 않음
 		rep(2025, ValKindQ3, map[string]string{"revenue": "Revenues", "operating_income": "OperatingIncomeLoss", "total_equity": usNCIConcept}, map[string]int{"revenue": 251, "operating_income": 251}),
 		rep(2026, ValKindQ3, map[string]string{"revenue": ecRevenue, "net_income_owners": ecIncome2, "total_liabilities": formula, "total_equity": "StockholdersEquity"}, nil),
 		rep(2026, ValKindFY, map[string]string{"revenue": ecRevenue, "net_income_owners": ecIncome, "total_liabilities": "Liabilities"}, nil),
 	}
-	got := laneAInputNotes(reports, 2026)
+	flows := []string{"revenue", "operating_income", "net_income_owners"}
+	facts := slices.Concat(read(2025, ValKindQ3, append(flows, "total_equity")...), read(2026, ValKindQ3, flows...), read(2026, ValKindFY, append(flows, "total_liabilities", "total_equity")...))
+	got := laneAInputNotes(reports, facts)
 	want := []LaneAInputNote{
 		{Period: "2025 Q3", Field: "revenue", Basis: "Revenues", Days: 251},
 		{Period: "2025 Q3", Field: "operating_income", Days: 251},
-		{Period: "2026 Q3", Field: "net_income_owners", Basis: ecIncome2}, // 2026 Q3 의 부채 유도는 최신(2026 FY)이 아니라 빠짐(적대 리뷰 2026-12-23 전에는 적었음)
+		{Period: "2026 Q3", Field: "net_income_owners", Basis: ecIncome2}, // 2026 Q3 의 부채 유도는 읽지 않아 빠짐
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("notes\n got %+v\nwant %+v", got, want)
 	}
-	// 2026 Q3 이 최신이면 그 유도를 적음.
-	want = append(want, LaneAInputNote{Period: "2026 Q3", Field: "total_liabilities", Basis: formula})
-	if got := laneAInputNotes(reports[:3], 2026); !reflect.DeepEqual(got, want) {
-		t.Errorf("latest derived\n got %+v\nwant %+v", got, want)
+	// 같은 보고서에서 부채총계만 읽었으면 그 유도만 적음.
+	if got := laneAInputNotes(reports, read(2026, ValKindQ3, "total_liabilities")); !reflect.DeepEqual(got, []LaneAInputNote{{Period: "2026 Q3", Field: "total_liabilities", Basis: formula}}) {
+		t.Errorf("liabilities only: %+v", got)
 	}
-	if n := laneAInputNotes([]DiscReport{rep(2026, ValKindFY, map[string]string{"revenue": ecRevenue}, nil)}, 2026); n != nil {
+	if n := laneAInputNotes(reports, read(2026, ValKindFY, flows...)); n != nil {
 		t.Errorf("nothing to note but %+v", n)
+	}
+	if n := laneAInputNotes(reports, nil); n != nil {
+		t.Errorf("nothing read but %+v", n)
 	}
 }
 
@@ -125,7 +138,7 @@ func TestDerivedLiabilitiesNotedOnlyWhenScored(t *testing.T) {
 				facts = append(facts, at(fy, "Liabilities", 600))
 			}
 		}
-		notes := laneAInputNotes(ecFacts(t, facts...).Reports, 2026)
+		notes := ecAssemble(t, ecBody(t, facts...), 0).InputNotes
 		if !reflect.DeepEqual(notes, tc.want) {
 			t.Errorf("%s: notes %+v, want %+v", tc.name, notes, tc.want)
 		}
@@ -158,11 +171,11 @@ const (
 	ecSubsURL  = edgarDataHost + "/submissions/CIK0000320193.json"
 )
 
-// ecAssembleDoc 은 문서 하나(호스트 + 경로 at)의 응답만 바꾼 AAPL 한 종목 조립임(status 가 0 이 아니면 그 상태 · 빈 본문).
-func ecAssembleDoc(t *testing.T, at string, body []byte, status int) LaneAScore {
+// ecDocs 는 AAPL 표본 문서에서 하나(호스트 + 경로 at)의 응답만 바꾼 공시 대역임(status 가 0 이 아니면 그 상태 · 빈 본문).
+func ecDocs(t *testing.T, at string, body []byte, status int) *discMem {
 	t.Helper()
 	docs := usAAPLDocs(t, nil)
-	mem := &discMem{resp: func(hp string, q url.Values) (int, []byte) {
+	return &discMem{resp: func(hp string, q url.Values) (int, []byte) {
 		if hp == at {
 			if status != 0 {
 				return status, nil
@@ -171,6 +184,12 @@ func ecAssembleDoc(t *testing.T, at string, body []byte, status int) LaneAScore 
 		}
 		return docs(hp, q)
 	}}
+}
+
+// ecAssembleDoc 은 문서 하나의 응답만 바꾼 AAPL 한 종목 조립임(인자는 ecDocs 와 같음).
+func ecAssembleDoc(t *testing.T, at string, body []byte, status int) LaneAScore {
+	t.Helper()
+	mem := ecDocs(t, at, body, status)
 	in := StageInput{Stage: stageSignals, Day: laneADay(t, MarketUS, "2026-12-07", map[string][]dspec{"AAPL": laneAPullback(260)}, "AAPL")}
 	if err := (laneADisc{}).Assemble(context.Background(), testDiscSession(t, MarketUS, t.TempDir(), 10, mem, discTestAt), &in); err != nil {
 		t.Fatal(err)

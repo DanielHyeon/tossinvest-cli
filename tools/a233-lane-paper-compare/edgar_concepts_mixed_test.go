@@ -6,6 +6,8 @@ package main
 // 실제 종목의 캐시는 읽지 않음 — CMI · PEP · ELV · CIEN 은 「모양」 만 본뜸(실제 종목은 cache_rescore_test.go 가 맡음).
 
 import (
+	"cmp"
+	"context"
 	"encoding/json"
 	"fmt"
 	"reflect"
@@ -21,6 +23,7 @@ type ebShape struct {
 	concept func(fy, q int, field string) string
 	days    func(fy, q int, field string) int // 누적 일수
 	op      map[string]int                    // "연도 분기" → 누적 영업이익(없으면 기본값)
+	derived bool                              // 모든 보고서가 부채총계 대신 부채와 자본 합계만 적음(부채총계는 유도)
 }
 
 var ebPrimary = map[string]string{"revenue": ecRevenue, "operating_income": "OperatingIncomeLoss", "net_income_owners": ecIncome}
@@ -59,7 +62,11 @@ func ebFacts(s ebShape) []ecFact {
 				add(concept, "USD", end.AddDate(0, 0, -days).Format(time.DateOnly), val)
 			}
 			add("StockholdersEquity", "USD", "", 400)
-			add("Liabilities", "USD", "", 600)
+			if s.derived {
+				add(ecLSE, "USD", "", 1000)
+			} else {
+				add("Liabilities", "USD", "", 600)
+			}
 			if q == 4 {
 				add(edgarDPSConcept, "USD/shares", end.AddDate(0, 0, -364).Format(time.DateOnly), json.Number("1.06"))
 			}
@@ -68,9 +75,24 @@ func ebFacts(s ebShape) []ecFact {
 	return out
 }
 
+// ebScore 는 모양을 조립 · 채점한 기록임. 최신 보고서가 모양의 마지막 보고서인지 늘 단언함 — 사업보고서(last 4)는 2027-01-30 접수라 조립 시험의 날짜
+// (2026-12-07)로는 조용히 3분기 채점이 됨. 그래서 last 4 는 판정일을 2027-03-01 로 두고 종목 채점 함수(laneAScoreUS)를 바로 부름.
 func ebScore(t *testing.T, s ebShape) LaneAScore {
 	t.Helper()
-	a := ecAssemble(t, ecBody(t, ebFacts(s)...), 0)
+	body := ecBody(t, ebFacts(s)...)
+	var a LaneAScore
+	if s.last < 4 {
+		a = ecAssemble(t, body, 0)
+	} else {
+		var err error
+		ds := testDiscSession(t, MarketUS, t.TempDir(), 10, ecDocs(t, ecFactsURL, body, 0), discTestAt)
+		if a, _, _, err = laneAScoreUS(context.Background(), ds, map[string]int{"AAPL": aaplCIK}, "AAPL", "2027-03-01", "100"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if want := "2026 " + valKindOf(s.last); a.Latest != want {
+		t.Fatalf("latest report %q, want %q", a.Latest, want)
+	}
 	if a.Score == nil {
 		t.Fatalf("no score: missing %v", a.Missing)
 	}
@@ -128,29 +150,33 @@ func TestScoreConceptMixedShapes(t *testing.T) {
 	const first, second = ecRevenue, "Revenues"
 	for _, tc := range []struct {
 		name         string
+		last         int // 0 = 3분기
 		concept      func(int, int, string) string
 		item2, item3 map[string]string // nil = 채점됨
 	}{
-		{"every report on the first concept", nil, nil, nil},
-		{"PEP · ELV · CIEN shape: revenue on Revenues in every report", all("revenue", second), nil, nil},
-		{"net income on the second concept in every report", all("net_income_owners", ecIncome2), nil, nil},
-		{"CMI shape", ebCMI,
+		{"every report on the first concept", 0, nil, nil, nil},
+		{"PEP · ELV shape: revenue on Revenues in every report", 0, all("revenue", second), nil, nil},
+		{"CIEN shape: the same, the latest is the annual report", 4, all("revenue", second), nil, nil},
+		{"net income on the second concept in every report", 0, all("net_income_owners", ecIncome2), nil, nil},
+		{"CMI shape", 0, ebCMI,
 			map[string]string{"2025 H1 revenue": second, "2025 Q3 revenue": second, "2026 H1 revenue": first, "2026 Q3 revenue": first},
 			map[string]string{"2025 Q3 revenue": second, "2025 FY revenue": second, "2026 Q1 revenue": first, "2026 H1 revenue": first, "2026 Q3 revenue": first}},
-		{"only net income changes concept → item 2 stays", func(fy, _ int, field string) string {
+		{"CMI shape, the latest is the annual report", 4, ebCMI, // 항목 3 은 올해 네 보고서만 읽어(TTM = 연간) 섞이지 않음
+			map[string]string{"2025 Q3 revenue": second, "2025 FY revenue": second, "2026 Q3 revenue": first, "2026 FY revenue": first}, nil},
+		{"only net income changes concept → item 2 stays", 0, func(fy, _ int, field string) string {
 			if field == "net_income_owners" && fy == 2025 {
 				return ecIncome2
 			}
 			return ""
 		}, nil, map[string]string{"2025 Q3 net_income_owners": ecIncome2, "2025 FY net_income_owners": ecIncome2,
 			"2026 Q1 net_income_owners": ecIncome, "2026 H1 net_income_owners": ecIncome, "2026 Q3 net_income_owners": ecIncome}},
-		{"mixed in a report only item 3 reads → item 2 stays", revenueAt(2026, 1), nil,
+		{"mixed in a report only item 3 reads → item 2 stays", 0, revenueAt(2026, 1), nil,
 			map[string]string{"2025 Q3 revenue": first, "2025 FY revenue": first, "2026 Q1 revenue": second, "2026 H1 revenue": first, "2026 Q3 revenue": first}},
-		{"mixed in a report only item 2 reads → item 3 stays", revenueAt(2025, 2),
+		{"mixed in a report only item 2 reads → item 3 stays", 0, revenueAt(2025, 2),
 			map[string]string{"2025 H1 revenue": second, "2025 Q3 revenue": first, "2026 H1 revenue": first, "2026 Q3 revenue": first}, nil},
-		{"mixed in a report no item reads", revenueAt(2025, 1), nil, nil},
+		{"mixed in a report no item reads", 0, revenueAt(2025, 1), nil, nil},
 	} {
-		a := ebScore(t, ebShape{last: 3, concept: tc.concept})
+		a := ebScore(t, ebShape{last: cmp.Or(tc.last, 3), concept: tc.concept})
 		for item, want := range map[int]map[string]string{2: tc.item2, 3: tc.item3} {
 			reason := ""
 			if want != nil {
@@ -202,6 +228,16 @@ func TestScorePeriodLengthMismatch(t *testing.T) {
 		{"both years 83 days (12-week quarter)", 1, ebDays("", map[string]int{"2025 1": 83, "2026 1": 83}), nil},
 		{"year-to-date differs by 8, the quarter alone does not", 2, ebDays("", map[string]int{"2026 1": 99, "2026 2": 190}), nil},
 		{"year-to-date is equal, the quarter alone differs by 8", 2, ebDays("", map[string]int{"2025 1": 87, "2026 1": 95}), ebGap(87, 95, 87, 95)},
+		// 최신이 3분기 · 사업보고서 — 직전 누적(반기 · 3분기)을 뺀 단독 분기로 잼.
+		{"Q3: a 14-week Q2 moves every later year-to-date, the quarter alone does not", 3, ebDays("", map[string]int{"2026 2": 190, "2026 3": 281}), nil},
+		{"Q3: year-to-date is equal, the quarter alone differs by 7", 3, ebDays("", map[string]int{"2026 2": 175}), nil},
+		{"Q3: year-to-date is equal, the quarter alone differs by 8", 3, ebDays("", map[string]int{"2026 2": 174}), ebGap(99, 91, 99, 91)},
+		{"FY: 53rd week in Q4, difference 7", 4, ebDays("", map[string]int{"2026 4": 371}), nil},
+		{"FY: Q4 difference 8", 4, ebDays("", map[string]int{"2026 4": 372}), ebGap(99, 91, 99, 91)},
+		{"FY: year-to-date is equal, Q4 differs by 8", 4, ebDays("", map[string]int{"2026 3": 265}), ebGap(99, 91, 99, 91)},
+		{"FY: 53rd week in Q1 moves every later year-to-date, Q4 does not", 4, ebDays("", map[string]int{"2026 1": 99, "2026 2": 190, "2026 3": 281, "2026 4": 372}), nil},
+		{"FY: PEP shape, 370 days this year against 363", 4, ebDays("", map[string]int{"2025 1": 83, "2025 2": 167, "2025 3": 251, "2025 4": 363,
+			"2026 1": 83, "2026 2": 167, "2026 3": 251, "2026 4": 370}), nil},
 		{"revenue only", 1, ebDays("revenue", map[string]int{"2026 1": 99}), ebGap(99, 91, 91, 91)},
 		{"operating income only", 1, ebDays("operating_income", map[string]int{"2026 1": 99}), ebGap(91, 91, 99, 91)},
 		{"net income only → item 2 does not read it", 1, ebDays("net_income_owners", map[string]int{"2026 1": 99}), nil},
@@ -236,5 +272,51 @@ func TestReportConceptMixedAndPeriodCounts(t *testing.T) {
 	want := " · 개념 섞임 결측 2(CMX: 항목2 · 항목3) · 전년 기간 차이 결측 1(GAP: 매출 119일 대 63일 · 영업이익 91일 대 91일)"
 	if got := w2bLines(r.usInputNotesLines); len(got) != 2 || !strings.HasSuffix(got[0], want) {
 		t.Errorf("lines %q\nwant suffix %q", got, want)
+	}
+}
+
+// 근거 기록은 채점이 실제로 읽은 (보고서, 항목)만 적음(D10 166). 모든 보고서의 흐름 값을 옛 ± 7일 밖(91일 × 분기 수 − 8)으로, 부채총계를 전부 유도로 두면
+// 적을 수 있는 자리마다 적을 것이 있음 — 그래서 기록된 자리가 곧 읽은 자리임. 기대 목록은 읽기 규칙(전년 동기 · 누적 차감 · TTM)을 손으로 푼 것임.
+func TestInputNotesOnlyWhatScoringRead(t *testing.T) {
+	const two, all = "revenue operating_income", "revenue operating_income net_income_owners"
+	days := map[string]int{ValKindQ1: 83, ValKindH1: 174, ValKindQ3: 265, ValKindFY: 356}
+	for _, tc := range []struct {
+		name    string
+		last    int
+		concept func(int, int, string) string
+		item3   string
+		want    [][2]string // 보고서 → 읽은 항목
+	}{
+		{"latest Q1", 1, nil, "", [][2]string{{"2025 Q1", all}, {"2025 H1", all}, {"2025 Q3", all}, {"2025 FY", all}, {"2026 Q1", all + " total_liabilities"}}},
+		{"latest H1", 2, nil, "", [][2]string{{"2025 Q1", two}, {"2025 H1", all}, {"2025 Q3", all}, {"2025 FY", all}, {"2026 Q1", all}, {"2026 H1", all + " total_liabilities"}}},
+		{"latest Q3 (PEP shape)", 3, nil, "", [][2]string{{"2025 H1", two}, {"2025 Q3", all}, {"2025 FY", all}, {"2026 Q1", all}, {"2026 H1", all}, {"2026 Q3", all + " total_liabilities"}}},
+		{"latest FY (CIEN shape)", 4, nil, "", [][2]string{{"2025 Q3", two}, {"2025 FY", two}, {"2026 Q1", all}, {"2026 H1", all}, {"2026 Q3", all}, {"2026 FY", all + " total_liabilities"}}},
+		// 항목 3 이 결측으로 끝나도 그 항목이 읽은 값은 적음(결측인 2025 연간 매출 자리만 빠짐).
+		{"item 3 is missing an input", 3, func(fy, q int, field string) string {
+			if fy == 2025 && q == 4 && field == "revenue" {
+				return "UnknownRevenueForTest"
+			}
+			return ""
+		}, ScoreReasonInputMissing, [][2]string{{"2025 H1", two}, {"2025 Q3", all}, {"2025 FY", "operating_income net_income_owners"}, {"2026 Q1", all}, {"2026 H1", all}, {"2026 Q3", all + " total_liabilities"}}},
+	} {
+		a := ebScore(t, ebShape{last: tc.last, concept: tc.concept, derived: true, days: func(_, q int, _ string) int { return 91*q - 8 }})
+		ebCheck(t, tc.name, a, 2, "", nil)
+		ebCheck(t, tc.name, a, 4, "", nil)
+		if got := a.Score.Items[2].Reason; got != tc.item3 {
+			t.Errorf("%s: item 3 reason %q, want %q", tc.name, got, tc.item3)
+		}
+		var want []LaneAInputNote
+		for _, w := range tc.want {
+			for _, f := range strings.Fields(w[1]) {
+				n := LaneAInputNote{Period: w[0], Field: f, Days: days[strings.Fields(w[0])[1]]}
+				if f == "total_liabilities" {
+					n.Basis, n.Days = ecLSE+" - StockholdersEquity", 0
+				}
+				want = append(want, n)
+			}
+		}
+		if !reflect.DeepEqual(a.InputNotes, want) {
+			t.Errorf("%s: notes\n got %+v\nwant %+v", tc.name, a.InputNotes, want)
+		}
 	}
 }

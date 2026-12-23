@@ -10,6 +10,9 @@ R01 ~ 은 적대 리뷰(2026-12-23) 뒤에 더함 — R01 · R03 ~ R05 는 그 �
 R06 은 그 리뷰로 좁힌 부채총계 근거 기록을 옛 범위로 되돌리는 변이다.
 S01 ~ S21 은 사람 결정 셋(개념 섞임 · 전년 기간 차이 · 논리 손절 근거 기록, D10 165)의 변이다 — 뜻은 시험을 쓰기 전에 정했고(design D10 165) 앵커와 변이 글자는 구현 뒤에 적었다.
 S18 은 「개념 또는 일수」 라 둘(S18a · S18b)로 나눴다. S22 는 새 리포트 줄의 배선이라 구현 뒤에 더했다(N05 와 같은 꼴). N07 의 앵커는 판 올림 2026-12-23b 에 맞췄다.
+A01 ~ A15 는 둘째 적대 리뷰어의 변이, T01 ~ T07 은 그 리뷰로 좁힌 근거 기록(읽은 값만)과 하네스의 변이다(D10 166 — 뜻은 시험을 쓰기 전에 정함, 앵커는 구현 뒤).
+근거 기록의 거름이 「해 · 마지막 보고서」 에서 「읽은 (접수번호, 항목)」 하나로 바뀌고 논리 손절도 같은 함수를 쓰게 되어, 지워진 줄을 가리키던 M25 · N01 · N02 · R06 ·
+S14 ~ S16 · A11 · A13 을 뜻이 같은 새 줄로 옮겼다. A06 · A14 는 틀이 앵커 하나만 바꾸므로 import · 보조 함수 없이 같은 뜻으로 적었다. A05 · A15 · T07 의 대상은 시험 파일이다.
 첫 판(029fde5c8, 36개)에서 M21 은 빌드 실패(INVALID — 쓰이지 않는 frac)였다. 변이 글자를 빌드되는 꼴(자릿수 × 0)로 고쳐 M21 만 다시 돌렸다.
 변이마다 도구 시험 전체를 돌린다(좁히지 않음).
 """
@@ -22,6 +25,7 @@ _spec.loader.exec_module(r4)
 
 ED, NOTES, LA, REP, RNOTES = "edgar.go", "assemble_lanea_notes.go", "assemble_lanea.go", "report.go", "report_input_notes.go"
 SC, VAL, LS, LOGIC = "score.go", "valuation.go", "logicstop.go", "assemble_lanea_logic.go"
+LB, CR = "assemble_laneb.go", "cache_rescore_test.go"
 T_TOL = ["TestEdgarFlowDurationTolerance"]
 T_WIDE = ["TestEdgarWideDaysRecorded"]
 T_DPS = ["TestEdgarDPSDurationStaysNarrow"]
@@ -47,7 +51,9 @@ BASIS = '\treturn v, edgarLSEConcept + " - " + equityConcept, ""\n'
 FRAC = "\treturn new(big.Rat).Sub(x, y).FloatString(max(frac(a), frac(b))), nil\n"
 NB = '\t\t\tif b := r.Basis[f]; b != "" && b != primary[f] {\n'
 ND = "\t\t\tn := LaneAInputNote{Period: period, Field: f, Days: r.WideDays[f]}\n"
-YEARS = "\t\tif r.Report.FiscalYear < lastFY-laneAScoreYearsBack {\n\t\t\tcontinue\n\t\t}\n"
+# 근거 기록의 거름 하나(D10 166) — 거름을 바꾸는 변이는 전부 이 조건을 고침(slices 참조는 남겨 빌드가 깨지지 않게 함).
+FILTER = "\t\t\tif !slices.ContainsFunc(read, func(v ValFact) bool { return v.FilingID == r.Report.FilingID && v.Name == f }) {\n"
+LASTR = "reports[len(reports)-1].Report"
 FMT = '\tif errors.As(err, &de) && (de.Reason == discReasonSchema || de.Reason == discReasonUnmeasured) && de.Detail != "" {\n'
 COUNT = "\t\tfor g := range hit {\n\t\t\tg.n++\n\t\t}\n"
 WIDE_SET = "\t\t\t\t\tr.WideDays[c.field] = days\n"
@@ -65,7 +71,6 @@ LOOP = "\tfor _, key := range keys {\n"
 SIGNED = '\tx, err := valParseSigned("minuend", a)\n\tif err != nil {\n\t\treturn "", err\n\t}\n\ty, err := valParseSigned("subtrahend", b)\n'
 HEADS = "\tfor _, facts := range byConcept {\n"
 FLOW_TOL = "accn, *a, c.flow, edgarFlowToleranceDays)\n"
-LAST_ONLY = "\t\t\tif f == edgarLiabilitiesField && i != len(reports)-1 {\n"
 
 # ── S: 개념 섞임 · 전년 기간 차이 · 논리 손절 근거(D10 165) ──
 T_MIX = ["TestScoreConceptMixedShapes"]
@@ -88,10 +93,18 @@ FACTS = "\tfirst, mixed := map[string]string{}, map[string]bool{}\n\tfor _, f :=
 OVER = "\t\tover = over || diff > scoreQuarterDaysDiffMax\n"
 SUBQ = "\t\t\tif in.LatestQuarter > 1 {\n\t\t\t\td -= toDate(year, in.LatestQuarter-1)\n\t\t\t}\n"
 LSMIX = "\tif len(valMixedConcepts(res.OperatingFacts, in.Basis)) > 0 {\n\t\tturn, undecided = false, true\n"
-LNOTE = "\t\tif n.Field == valItemOperating.name {\n\t\t\tout = append(out, n)\n"
-READ = "\t\tif slices.ContainsFunc(read, func(f ValFact) bool { return f.FilingID == r.Report.FilingID }) {\n"
+LNOTE = "\t\trec.InputNotes = laneAInputNotes(ef.Reports, ls.OperatingFacts)\n"
 FLOWDAY = "\t\t\t\tif c.flow {\n\t\t\t\t\tr.FlowDays[c.field] = days\n"
 BASE = "\t\t\tm[f] = ValBasis{Concept: c, Days: r.FlowDays[f]}\n"
+
+# ── A · T: 둘째 적대 리뷰 · 읽은 값으로 좁힌 근거 기록(D10 166) ──
+T_READ = ["TestInputNotesOnlyWhatScoringRead"]
+T_HARN = ["TestCacheRescoreHarness"]
+LSIF = "\tif len(valMixedConcepts(res.OperatingFacts, in.Basis)) > 0 {\n"
+NO_OP = "valMixedConcepts(func() (out []ValFact) { for _, f := range read { if f.Name != valItemOperating.name { out = append(out, f) } }; return out }(), in.Basis)"
+KRCB = "CBDecisions: sl.cb, Audit: sl.audit})"
+PRIOR = "cur, prior := quarter(in.LatestFiscalYear), quarter(in.LatestFiscalYear-1)\n"
+ADDREAD = "\tres.Read = append(res.Read, read...)\n"
 
 r4.M = [
     # ── 기간 허용 폭 ──
@@ -122,13 +135,13 @@ r4.M = [
     ("M22", "tool", NOTES, NB, '\t\t\tif b := r.Basis[f]; false && b != primary[f] {\n', T_NOTE, "2순위 · 유도 근거를 기록하지 않음"),
     ("M23", "tool", NOTES, NB, '\t\t\tif b := r.Basis[f]; b != "" {\n', T_NOTE, "1순위 개념에도 근거 기록"),
     ("M24", "tool", NOTES, ND, "\t\t\tn := LaneAInputNote{Period: period, Field: f}\n", T_NOTE, "일수 기록을 남기지 않음"),
-    ("M25", "tool", NOTES, YEARS, "", T_NOTE, "기록 대상 회계연도 거름을 없앰"),
+    ("M25", "tool", NOTES, FILTER, FILTER.replace("if !slices", "if false && !slices"), T_NOTE + T_READ, "기록 대상 거름을 없앰(모든 보고서 · 항목)"),
     ("M26", "tool", NOTES, FMT, FMT.replace('de.Detail != "" {', 'de.Detail != "" && false {'), T_FMT, "형식 오류 세부를 기록하지 않음"),
     ("M27", "tool", NOTES, FMT, '\tif errors.As(err, &de) && de.Detail != "" {\n', T_FMT, "형식 오류가 아닌 실패에도 세부를 기록"),
     ("M28", "tool", RNOTES, COUNT, "\t\tfor g := range hit {\n\t\t\tg.n += len(s.InputNotes)\n\t\t}\n", T_LINE, "리포트 건수를 종목 · 일이 아니라 기록 수로 셈"),
     # ── 구현 뒤에 더한 것 ──
-    ("N01", "tool", NOTES, "const laneAScoreYearsBack = 1\n", "const laneAScoreYearsBack = 0\n", T_NOTE, "기록 대상 해 수 1 → 0(전년 보고서가 빠짐)"),
-    ("N02", "tool", LA, "\trec.InputNotes = append(rec.InputNotes, laneAInputNotes(ef.Reports, last.FiscalYear)...)\n", "", T_ASM, "채점 기록에 근거 기록을 싣지 않음(배선)"),
+    ("N01", "tool", NOTES, FILTER, FILTER.replace("if !slices", "if r.Report.FiscalYear < " + LASTR + ".FiscalYear || !slices"), T_NOTE + T_READ, "기록에서 전년 보고서가 빠짐"),
+    ("N02", "tool", LA, "\t\trec.InputNotes = append(rec.InputNotes, laneAInputNotes(ef.Reports, rec.Score.Read)...)\n", "", T_ASM + T_READ, "채점 기록에 근거 기록을 싣지 않음(배선)"),
     ("N03", "tool", LA, "\t\tlaneANoteFormat(&rec, discDocSubmissions, err)\n", "", T_FMT, "접수 목록 문서의 형식 오류 세부를 싣지 않음(배선)"),
     ("N04", "tool", LA, "\t\tlaneANoteFormat(&rec, discDocCompanyFacts, err)\n", "", T_FMT, "companyfacts 의 형식 오류 세부를 싣지 않음(배선)"),
     ("N05", "tool", REP, "\tr.usInputNotesLines(line)\n", "", ["TestRunUSReportHeadHasInputNotesLines"], "리포트 머리에 새 두 줄을 싣지 않음(배선)"),
@@ -141,7 +154,7 @@ r4.M = [
     ("R03", "tool", ED, HEADS, "\tfor name, facts := range byConcept {\n\t\tif name == edgarLSEConcept {\n\t\t\tcontinue\n\t\t}\n", ["TestEdgarLSECountsTowardAccessions"], "합계 개념을 접수 · 기말 계산에서 뺌"),
     ("R04", "tool", ED, FLOW_TOL, 'accn, *a, c.flow, map[bool]int{true: edgarFlowToleranceDays, false: edgarNarrowToleranceDays}[c.field == "revenue"])\n', T_TOL, "영업이익 · 순이익만 옛 폭 7"),
     ("R05", "tool", ED, WIDE_IF, WIDE_IF.replace("c.flow &&", 'c.field == "revenue" &&'), T_WIDE, "일수 기록을 매출에만 남김"),
-    ("R06", "tool", NOTES, LAST_ONLY, LAST_ONLY.replace("i != len(reports)-1", "i < 0"), T_NOTE + T_ASM + ["TestDerivedLiabilitiesNotedOnlyWhenScored"], "부채총계 근거를 모든 보고서에서 적음"),
+    ("R06", "tool", NOTES, FILTER, FILTER.replace("if !slices", "if f != edgarLiabilitiesField && !slices"), T_NOTE + T_ASM + ["TestDerivedLiabilitiesNotedOnlyWhenScored"] + T_READ, "부채총계 근거를 모든 보고서에서 적음"),
     # ── 사람 결정 셋(D10 165) ──
     ("S01", "tool", SC, MIX2, MIX2.replace("len(mixed) > 0", "len(mixed) < 0"), T_MIX, "항목 2 의 섞임 검사 삭제"),
     ("S02", "tool", SC, MIX3, MIX3.replace("len(mixed) > 0", "len(mixed) < 0"), T_MIX, "항목 3 의 섞임 검사 삭제"),
@@ -156,9 +169,9 @@ r4.M = [
     ("S11", "tool", SC, BRANCH2, SWAP2, T_ORD, "사유 순서 뒤집기(기간이 섞임보다 먼저)"),
     ("S12", "tool", LS, LSMIX, LSMIX.replace("> 0", "< 0"), T_LSM + T_LSA, "논리 손절의 섞임 검사 삭제"),
     ("S13", "tool", LS, LSMIX, LSMIX.replace("turn, undecided = false, true", "undecided = true"), T_LSM + T_LSA, "섞임인데 적자 전환 사유가 그대로 나감"),
-    ("S14", "tool", NOTES, LNOTE, LNOTE.replace("\t\t\tout =", '\t\t\tn.Basis = ""\n\t\t\tout ='), T_LSA, "논리 손절 근거에서 2순위 개념 생략"),
-    ("S15", "tool", NOTES, LNOTE, LNOTE.replace("\t\t\tout =", "\t\t\tn.Days = 0\n\t\t\tout ="), T_LSA, "논리 손절 근거에서 일수 생략"),
-    ("S16", "tool", NOTES, READ, READ.replace("if slices", "if true || slices"), T_LSA, "논리 손절 근거가 판정이 읽지 않은 보고서도 적음"),
+    ("S14", "tool", LOGIC, LNOTE, LNOTE + '\t\tfor i := range rec.InputNotes {\n\t\t\trec.InputNotes[i].Basis = ""\n\t\t}\n', T_LSA, "논리 손절 근거에서 2순위 개념 생략"),
+    ("S15", "tool", LOGIC, LNOTE, LNOTE + "\t\tfor i := range rec.InputNotes {\n\t\t\trec.InputNotes[i].Days = 0\n\t\t}\n", T_LSA, "논리 손절 근거에서 일수 생략"),
+    ("S16", "tool", LOGIC, LNOTE, "\t\tfor _, r := range ef.Reports {\n\t\t\tls.OperatingFacts = append(ls.OperatingFacts, ValFact{Name: valItemOperating.name, FilingID: r.Report.FilingID})\n\t\t}\n" + LNOTE, T_LSA, "논리 손절 근거가 판정이 읽지 않은 보고서도 적음"),
     ("S17", "tool", ED, FLOWDAY, FLOWDAY.replace("if c.flow {", "if c.flow && edgarOutsideNarrow(days, a.quarters) {"), ["TestLaneABases"] + T_LEN, "해석이 옛 폭 밖 일수만 담음(안쪽 일수 누락)"),
     ("S18a", "tool", NOTES, BASE, "\t\t\t_ = c\n\t\t\tm[f] = ValBasis{Days: r.FlowDays[f]}\n", ["TestLaneABases"] + T_MIX, "근거 묶음이 개념을 싣지 않음"),
     ("S18b", "tool", NOTES, BASE, "\t\t\tm[f] = ValBasis{Concept: c}\n", ["TestLaneABases"] + T_LEN, "근거 묶음이 일수를 싣지 않음"),
@@ -166,6 +179,30 @@ r4.M = [
     ("S20", "tool", LOGIC, "reports, laneABases(ef.Reports))\n", "reports, nil)\n", T_LSA, "논리 손절 조립이 근거를 넘기지 않음"),
     ("S21", "tool", RNOTES, 'mixed.part("개념 섞임 결측"), length.part("전년 기간 차이 결측"),', "", T_CNT + T_LINE, "리포트 줄의 섞임 · 기간 차이 건수 누락"),
     ("S22", "tool", REP, "\tr.usLogicNotesLine(line)\n", "", ["TestRunUSReportHeadHasLogicNotesLine"], "논리 손절 근거 줄이 리포트 머리에 안 붙음"),
+    # ── 둘째 적대 리뷰어의 변이(D10 166) ──
+    ("A01", "tool", SC, "\t\t\tif in.LatestQuarter > 1 {\n", "\t\t\tif in.LatestQuarter == 2 {\n", T_LEN, "단독 분기 차감을 2분기에서만(3 · 4분기는 누적 비교)"),
+    ("A02", "tool", SC, "d -= toDate(year, in.LatestQuarter-1)", "d -= toDate(year, 1)", T_LEN, "직전 누적 대신 1분기 누적을 뺌"),
+    ("A03", "tool", LS, "res.OperatingFacts, vr.missing = vr.take()", "res.OperatingFacts, _ = vr.take()", T_LSM, "① 의 결측 이름표를 되돌려 놓지 않음"),
+    ("A04", "tool", LS, LSIF, LSIF.replace("if len", "if !undecided && len"), T_LSM, "이미 판정 불가면 섞임 까닭을 안 적음"),
+    ("A05", "tool", CR, 'dps(old, false) + " → " + dps(now, false)', 'dps(old, true) + " → " + dps(now, true)', T_HARN, "하네스가 배당수익률 값을 찍음"),
+    ("A06", "tool", SC, MIX3, MIX3.replace("valMixedConcepts(read, in.Basis)", NO_OP), ["TestScoreItem3OperatingMixed"], "항목 3 의 섞임 검사에서 영업이익 생략"),
+    ("A07", "tool", LA, "DPS: d.dps, ObservedPrice: price})\n", "DPS: d.dps, ObservedPrice: price, Basis: ValBases{}})\n", ["TestAssembleLaneAKR"], "KR 채점이 빈(비 nil) 근거를 넘김"),
+    ("A08", "tool", LOGIC, KRCB, KRCB.replace("})", ", Basis: ValBases{}})"), ["TestL1tLaneAKRAuditUnread"], "KR 레인 A 논리 손절이 빈(비 nil) 근거를 넘김"),
+    ("A09", "tool", LB, KRCB, KRCB.replace("})", ", Basis: ValBases{}})"), ["TestAssembleLaneBKR"], "KR 레인 B 논리 손절이 빈(비 nil) 근거를 넘김"),
+    ("A10", "tool", VAL, "\t\tif mixed[f.Name] {\n", "\t\tif len(mixed) > 0 {\n", T_MIX, "안 섞인 항목의 개념도 근거에 적음"),
+    ("A11", "tool", NOTES, FILTER, FILTER.replace("if !slices", "if !(f == edgarLiabilitiesField && r.Report.FiscalYear == " + LASTR + ".FiscalYear) && !slices"), T_NOTE + T_READ, "부채 유도를 최신 회계연도의 모든 보고서에서 적음"),
+    ("A12", "tool", ED, "\t\t\t\t\tr.FlowDays[c.field] = days\n", "\t\t\t\t\tr.FlowDays[c.field] = a.quarters * edgarQuarterDays\n", ["TestLaneABases"] + T_LEN, "판정용 일수를 기준 일수로"),
+    ("A13", "tool", LOGIC, LNOTE, LNOTE.replace("ef.Reports,", "slices.DeleteFunc(slices.Clone(ef.Reports), func(r DiscReport) bool { return r.Report.FiscalYear < last.FiscalYear }),"), T_LSA, "논리 손절 근거에서 전년 보고서가 빠짐"),
+    ("A14", "tool", SC, PRIOR, PRIOR.replace("quarter(in.LatestFiscalYear-1)", "max(91, quarter(in.LatestFiscalYear-1))"), T_LEN, "전년 단독 일수가 91 미만이면 91 로 봄"),
+    ("A15", "tool", CR, "\t\tcase stop(old.LogicStop) != stop(now.LogicStop):\n", "\t\tcase stop(old.LogicStop) != stop(now.LogicStop) && now.LogicStop != nil:\n", T_HARN, "하네스가 「→ 판정 불가」 로 바뀐 종목을 달라진 것으로 세지 않음"),
+    # ── 읽은 값으로 좁힌 근거 기록 · 하네스(D10 166) ──
+    ("T01", "tool", NOTES, FILTER, FILTER.replace("if !slices", "if (r.Report.FiscalYear < " + LASTR + ".FiscalYear-1 || f == edgarLiabilitiesField && r.Report.FilingID != " + LASTR + ".FilingID) && !slices"), T_NOTE + T_READ, "근거 기록이 읽은 값으로 거르지 않음(해 · 마지막 보고서 기준으로 되돌림)"),
+    ("T02", "tool", NOTES, FILTER, FILTER.replace(" && v.Name == f", ""), T_NOTE + T_READ, "접수번호만으로 거름(항목을 가르지 않음)"),
+    ("T03", "tool", SC, ADDREAD + "\n\t// 항목 6 ", "\n\t// 항목 6 ", T_READ + T_ASM + ["TestDerivedLiabilitiesNotedOnlyWhenScored"], "항목 4 가 읽은 값이 거름에 안 들어감(부채총계 유도 기록 누락)"),
+    ("T04", "tool", SC, ADDREAD + "\n\t// 항목 3 ", "\n\t// 항목 3 ", T_READ, "항목 2 가 읽은 값이 거름에 안 들어감"),
+    ("T05", "tool", SC, ADDREAD + "\n\t// 항목 4 ", "\n\t// 항목 4 ", T_READ, "항목 3 이 읽은 값이 거름에 안 들어감"),
+    ("T06", "tool", LOGIC, LNOTE, "\t\tfor _, f := range ls.OperatingFacts {\n\t\t\tfor _, name := range laneANotedFields {\n\t\t\t\tls.OperatingFacts = append(ls.OperatingFacts, ValFact{Name: name, FilingID: f.FilingID})\n\t\t\t}\n\t\t}\n" + LNOTE, T_LSA, "논리 손절 근거가 접수번호만으로 거름"),
+    ("T07", "tool", CR, "\t\tcase !slices.Equal(old.Missing, now.Missing):\n", "\t\tcase false:\n", T_HARN, "하네스가 결측 까닭만 바뀐 종목을 세지 않음"),
 ]
 
 if __name__ == "__main__":

@@ -637,7 +637,9 @@ func laneAScoreUS(ctx context.Context, ds *discSession, ciks map[string]int, sym
 	} else {
 		rec.DPSBasis = ef.DPSBasis
 	}
-	rec.InputNotes = append(rec.InputNotes, laneAInputNotes(ef.Reports, last.FiscalYear)...)
 	rec.score(ScoreInput{Symbol: sym, LatestFiscalYear: last.FiscalYear, LatestQuarter: usQuarterOf[last.Kind], Reports: reports, DPS: ef.DPS, ObservedPrice: price, Basis: laneABases(ef.Reports)})
+	if rec.Score != nil { // 채점 함수 오류(score_error)면 읽은 목록이 없음
+		rec.InputNotes = append(rec.InputNotes, laneAInputNotes(ef.Reports, rec.Score.Read)...)
+	}
 	return rec.done(), sub, subWhy, nil
 }

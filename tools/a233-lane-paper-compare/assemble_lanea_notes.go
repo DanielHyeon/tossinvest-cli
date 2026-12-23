@@ -13,25 +13,20 @@ import (
 // laneANotedFields 는 근거를 기록하는 항목임 — 채점(항목 2 · 3 · 4)이 읽는 재무 항목. 자본 쪽 개념 선택은 D10 53 의 옛 규칙이라 적지 않음.
 var laneANotedFields = []string{"revenue", "operating_income", "net_income_owners", edgarLiabilitiesField}
 
-// laneAScoreYearsBack 은 채점이 최신 회계연도에서 거슬러 읽는 해의 수임(전년 같은 분기 · TTM — score.go ScoreEvaluate). 그보다 옛 보고서는 기록하지 않음.
-const laneAScoreYearsBack = 1
-
-// laneAInputNotes 는 채점이 읽는 보고서들(최신 회계연도와 그 전 해)에서 근거 기록을 뽑음. 순서는 보고서 순(회계연도 · 종류) → 항목 순.
+// laneAInputNotes 는 판정이 실제로 읽은 값(read — 채점은 ScoreResult.Read, US 논리 손절 ① 은 LogicStopResult.OperatingFacts)의 근거 기록임.
+// (접수번호, 항목) 쌍이 read 에 있는 자리만 적음 — 읽지 않은 보고서 · 항목이 근거처럼 보이지 않게 함(D10 166). 읽기 규칙(전년 동기 · TTM)은 여기 다시 쓰지 않음.
+// 순서는 보고서 순(회계연도 · 종류) → 항목 순.
 // 항목마다 1순위 개념이 아닌 근거(2순위 이름 · 유도 산식)와 옛 허용 폭 밖 기간 일수를 한 기록에 같이 적음. 둘 다 없으면 기록 없음.
-// 부채총계는 마지막 보고서(laneAScoreUS 의 last) 것만 적음 — 항목 4 가 그 보고서의 부채만 읽어, 앞 보고서의 유도는 채점에 쓰이지 않음.
-func laneAInputNotes(reports []DiscReport, lastFY int) []LaneAInputNote {
+func laneAInputNotes(reports []DiscReport, read []ValFact) []LaneAInputNote {
 	primary := map[string]string{}
 	for _, c := range edgarConcepts {
 		primary[c.field] = c.concepts[0]
 	}
 	var out []LaneAInputNote
-	for i, r := range reports {
-		if r.Report.FiscalYear < lastFY-laneAScoreYearsBack {
-			continue
-		}
+	for _, r := range reports {
 		period := fmt.Sprintf("%d %s", r.Report.FiscalYear, r.Report.Kind)
 		for _, f := range laneANotedFields {
-			if f == edgarLiabilitiesField && i != len(reports)-1 {
+			if !slices.ContainsFunc(read, func(v ValFact) bool { return v.FilingID == r.Report.FilingID && v.Name == f }) {
 				continue
 			}
 			n := LaneAInputNote{Period: period, Field: f, Days: r.WideDays[f]}
@@ -55,24 +50,6 @@ func laneABases(reports []DiscReport) ValBases {
 			m[f] = ValBasis{Concept: c, Days: r.FlowDays[f]}
 		}
 		out[r.Report.FilingID] = m
-	}
-	return out
-}
-
-// laneALogicNotes 는 US 논리 손절 ① 의 근거 기록임(사람 결정 2 — 2순위 개념 이름 · 옛 ± 7일 밖 실제 일수). read 는 ① 이 실제로 읽은 값들
-// (LogicStopResult.OperatingFacts)이고, 그 보고서의 영업이익만 적음 — 판정에 안 쓴 보고서 · 항목이 근거처럼 보이지 않게 함.
-func laneALogicNotes(reports []DiscReport, read []ValFact, lastFY int) []LaneAInputNote {
-	var used []DiscReport
-	for _, r := range reports {
-		if slices.ContainsFunc(read, func(f ValFact) bool { return f.FilingID == r.Report.FilingID }) {
-			used = append(used, r)
-		}
-	}
-	var out []LaneAInputNote
-	for _, n := range laneAInputNotes(used, lastFY) { // ① 이 읽는 해(최신 회계연도와 그 전 해)는 채점과 같음
-		if n.Field == valItemOperating.name {
-			out = append(out, n)
-		}
 	}
 	return out
 }

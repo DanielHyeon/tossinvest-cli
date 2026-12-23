@@ -59,6 +59,7 @@ type ScoreResult struct {
 	Subtotal       *int        `json:"subtotal,omitempty"`
 	SubtotalStatus string      `json:"subtotal_status"`
 	SubtotalMax    int         `json:"subtotal_max"`
+	Read           []ValFact   `json:"-"` // 항목 2 · 3 · 4 가 실제로 읽은 값들(그 항목이 결측으로 끝났어도 넣음) — 근거 기록(laneAInputNotes)을 거르는 데만 씀, 기록에 싣지 않음
 }
 
 // 채점 문턱(design D5). 모두 정확한 유리수 비교라 반올림 방향이 없음.
@@ -216,6 +217,7 @@ func ScoreEvaluate(in ScoreInput) (ScoreResult, error) {
 			})
 		}
 	}
+	res.Read = append(res.Read, read...)
 
 	// 항목 3 — 영업이익률(TTM 영업이익 ÷ TTM 매출)과 ROE(TTM 지배주주 순이익 ÷ 최근 분기말 지배주주 자본).
 	rev, err := vr.ttm(y, q, valItemRevenue)
@@ -247,6 +249,7 @@ func ScoreEvaluate(in ScoreInput) (ScoreResult, error) {
 			})
 		}
 	}
+	res.Read = append(res.Read, read...)
 
 	// 항목 4 — 부채비율 = 부채총계 ÷ 자본총계(최근 분기말).
 	liab, err := vr.read(y, valKindOf(q), valItemLiabilities)
@@ -258,7 +261,7 @@ func ScoreEvaluate(in ScoreInput) (ScoreResult, error) {
 		return res, err
 	}
 	item4 := scoreMissing(4, ScoreReasonInputMissing, nil)
-	if _, item4.Missing = vr.take(); len(item4.Missing) == 0 {
+	if read, item4.Missing = vr.take(); len(item4.Missing) == 0 {
 		if liab.Sign() < 0 {
 			// 음수 부채총계는 비율을 음수로 만들어 만점(2)이 붙음 — 0점 채점이 아니라 미채점(점수 칸 없음)으로 둬 소계 결측 규칙을 탐
 			item4 = scoreMissing(4, ScoreReasonLiabilitiesNeg, nil)
@@ -267,6 +270,7 @@ func ScoreEvaluate(in ScoreInput) (ScoreResult, error) {
 			item4 = scoreScored(4, scoreLeverage(ratio), map[string]string{"debt_ratio": scoreRatString(ratio)})
 		}
 	}
+	res.Read = append(res.Read, read...)
 
 	// 항목 6 — 배당수익률 = 직전 연도 DPS ÷ 관측가. 자사주는 공식 출처로 판정하지 않음.
 	item6 := scoreMissing(6, ScoreReasonInputMissing, []string{"dps"})
