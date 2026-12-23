@@ -1,0 +1,30 @@
+5.2 US 근거 기록 — 채점이 오류(score_error)로 끝나도 읽은 값의 근거를 남김(gstack 리뷰 지적) · 셋째 적대 리뷰의 시험 보강 — RED 기록
+시작 HEAD 1966bc0cf · 2026-12-23 · 실 API 호출 0 · 실 캐시 읽기 0 · 시험 문서는 전부 합성
+
+■ RED — 최종 시험을 수리 전 생산 코드(1966bc0cf 의 assemble_lanea.go 를 -overlay 로 끼움)에 돌린 것
+처음 RED 는 생산 코드를 고치기 전 작업 트리에서 봤고(같은 사례가 같은 까닭으로 실패), 그 뒤 시험 도우미를 정리해(배당 값을 모양의 vals 로 넘김) 최종 글자로 다시 돌림.
+$ rtk proxy go test ./tools/a233-lane-paper-compare/ -overlay <수리 전 assemble_lanea.go> -count=1 -v -run '^(TestInputNotesKeptOnScoreError|TestScoreReadUpToError|TestInputNotesOnlyWhatScoringRead|TestAssembleUSLogicStopBasis|TestCacheRescoreHarness)$'
+rc 1 — 실패 하나:
+  · TestInputNotesKeptOnScoreError 「negative dividend」: 음수 주당 배당이면 항목 2 · 3 · 4 를 다 읽고도 근거 기록이 비어 있음(기대 = 양수 배당일 때와 같은 기록).
+처음부터 통과한 것(기존 동작을 고정하는 보강 — RED 가 없음. 증거는 변이임):
+  · 같은 시험의 「bad price, nothing read」 · TestScoreReadUpToError(항목 4 를 읽다가 오류면 항목 2 · 3 이 읽은 값만 돌려줌)
+  · TestInputNotesOnlyWhatScoringRead 의 새 사례 여섯(변이 B01 · B03 ~ B07)
+  · TestAssembleUSLogicStopBasis 의 연간 결측(B13) · 연간 결측 + 섞임(B12) · TestCacheRescoreHarness 의 원문 없음(B11)
+
+── 출력 원문 ──
+=== RUN   TestCacheRescoreHarness
+--- PASS: TestCacheRescoreHarness (0.05s)
+=== RUN   TestAssembleUSLogicStopBasis
+--- PASS: TestAssembleUSLogicStopBasis (0.00s)
+=== RUN   TestInputNotesOnlyWhatScoringRead
+--- PASS: TestInputNotesOnlyWhatScoringRead (0.06s)
+=== RUN   TestInputNotesKeptOnScoreError
+    edgar_concepts_mixed_test.go:392: negative dividend: notes
+         got []
+        want [{Period:2025 H1 Field:revenue Basis:Revenues Days:174 Detail:} {Period:2025 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2025 Q3 Field:revenue Basis:Revenues Days:265 Detail:} {Period:2025 Q3 Field:operating_income Basis: Days:265 Detail:} {Period:2025 Q3 Field:net_income_owners Basis:NetIncomeLossAvailableToCommonStockholdersBasic Days:265 Detail:} {Period:2025 FY Field:revenue Basis:Revenues Days:356 Detail:} {Period:2025 FY Field:operating_income Basis: Days:356 Detail:} {Period:2025 FY Field:net_income_owners Basis:NetIncomeLossAvailableToCommonStockholdersBasic Days:356 Detail:} {Period:2026 Q1 Field:revenue Basis: Days:83 Detail:} {Period:2026 Q1 Field:operating_income Basis: Days:83 Detail:} {Period:2026 Q1 Field:net_income_owners Basis:NetIncomeLossAvailableToCommonStockholdersBasic Days:83 Detail:} {Period:2026 H1 Field:revenue Basis: Days:174 Detail:} {Period:2026 H1 Field:operating_income Basis: Days:174 Detail:} {Period:2026 H1 Field:net_income_owners Basis:NetIncomeLossAvailableToCommonStockholdersBasic Days:174 Detail:} {Period:2026 Q3 Field:revenue Basis: Days:265 Detail:} {Period:2026 Q3 Field:operating_income Basis: Days:265 Detail:} {Period:2026 Q3 Field:net_income_owners Basis:NetIncomeLossAvailableToCommonStockholdersBasic Days:265 Detail:} {Period:2026 Q3 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}]
+--- FAIL: TestInputNotesKeptOnScoreError (0.00s)
+=== RUN   TestScoreReadUpToError
+--- PASS: TestScoreReadUpToError (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.123s
+FAIL

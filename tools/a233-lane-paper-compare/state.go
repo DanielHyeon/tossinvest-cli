@@ -107,7 +107,7 @@ type LaneAScore struct {
 	InputNotes []LaneAInputNote `json:"input_notes,omitempty"`
 }
 
-// LaneAInputNote 는 US 채점 입력 하나의 근거 기록임. 세 가지를 적음:
+// LaneAInputNote 는 US 판정 입력 하나의 근거 기록임 — 채점(LaneAScore.InputNotes)과 논리 손절(LaneALogicRecord.InputNotes)이 같이 씀. 세 가지를 적음:
 // ① 1순위가 아닌 개념으로 읽었거나 유도한 값(Basis — 개념 이름 또는 산식) ② 옛 허용 폭 ± 7일 밖에서 받아들인 흐름 값의 실제 기간(Days)
 // ③ 공시 형식 오류의 세부 사유(Detail — 이때 Field 는 문서 이름이고 Period 는 빈 값).
 type LaneAInputNote struct {

@@ -23,6 +23,7 @@ type ebShape struct {
 	concept func(fy, q int, field string) string
 	days    func(fy, q int, field string) int // 누적 일수
 	op      map[string]int                    // "연도 분기" → 누적 영업이익(없으면 기본값)
+	vals    map[string]any                    // "연도 분기 개념" → 값(없으면 기본값)
 	derived bool                              // 모든 보고서가 부채총계 대신 부채와 자본 합계만 적음(부채총계는 유도)
 }
 
@@ -42,6 +43,9 @@ func ebFacts(s ebShape) []ecFact {
 				fp, form = "FY", "10-K"
 			}
 			add := func(concept, unit, start string, val any) {
+				if v, ok := s.vals[fmt.Sprintf("%d %d %s", fy, q, concept)]; ok {
+					val = v
+				}
 				out = append(out, ecFact{concept, unit, edgarFact(start, end.Format(time.DateOnly), val, accn, fy, fp, form, filed)})
 			}
 			for field, per := range perQuarter {
@@ -279,38 +283,70 @@ func TestReportConceptMixedAndPeriodCounts(t *testing.T) {
 // 적을 수 있는 자리마다 적을 것이 있음 — 그래서 기록된 자리가 곧 읽은 자리임. 기대 목록은 읽기 규칙(전년 동기 · 누적 차감 · TTM)을 손으로 푼 것임.
 func TestInputNotesOnlyWhatScoringRead(t *testing.T) {
 	const two, all = "revenue operating_income", "revenue operating_income net_income_owners"
-	days := map[string]int{ValKindQ1: 83, ValKindH1: 174, ValKindQ3: 265, ValKindFY: 356}
-	for _, tc := range []struct {
-		name    string
-		last    int
-		concept func(int, int, string) string
-		item3   string
-		want    [][2]string // 보고서 → 읽은 항목
-	}{
-		{"latest Q1", 1, nil, "", [][2]string{{"2025 Q1", all}, {"2025 H1", all}, {"2025 Q3", all}, {"2025 FY", all}, {"2026 Q1", all + " total_liabilities"}}},
-		{"latest H1", 2, nil, "", [][2]string{{"2025 Q1", two}, {"2025 H1", all}, {"2025 Q3", all}, {"2025 FY", all}, {"2026 Q1", all}, {"2026 H1", all + " total_liabilities"}}},
-		{"latest Q3 (PEP shape)", 3, nil, "", [][2]string{{"2025 H1", two}, {"2025 Q3", all}, {"2025 FY", all}, {"2026 Q1", all}, {"2026 H1", all}, {"2026 Q3", all + " total_liabilities"}}},
-		{"latest FY (CIEN shape)", 4, nil, "", [][2]string{{"2025 Q3", two}, {"2025 FY", two}, {"2026 Q1", all}, {"2026 H1", all}, {"2026 Q3", all}, {"2026 FY", all + " total_liabilities"}}},
-		// 항목 3 이 결측으로 끝나도 그 항목이 읽은 값은 적음(결측인 2025 연간 매출 자리만 빠짐).
-		{"item 3 is missing an input", 3, func(fy, q int, field string) string {
-			if fy == 2025 && q == 4 && field == "revenue" {
-				return "UnknownRevenueForTest"
+	short := func(_, q int, _ string) int { return 91*q - 8 }
+	at := func(fy, q int, concept string) func(int, int, string) string { // 매출 하나의 보고서만 다른 개념
+		return func(y, k int, field string) string {
+			if y == fy && k == q && field == "revenue" {
+				return concept
 			}
 			return ""
-		}, ScoreReasonInputMissing, [][2]string{{"2025 H1", two}, {"2025 Q3", all}, {"2025 FY", "operating_income net_income_owners"}, {"2026 Q1", all}, {"2026 H1", all}, {"2026 Q3", all + " total_liabilities"}}},
+		}
+	}
+	const unknown = "UnknownRevenueForTest"
+	q3 := [][2]string{{"2025 H1", two}, {"2025 Q3", all}, {"2025 FY", all}, {"2026 Q1", all}, {"2026 H1", all}, {"2026 Q3", all + " total_liabilities"}}
+	for _, tc := range []struct {
+		name    string
+		s       ebShape        // days 가 nil 이면 short
+		reasons map[int]string // 채점 항목 → 결측 사유(없으면 채점됨)
+		want    [][2]string    // 보고서 → 읽은 항목
+	}{
+		{"latest Q1", ebShape{last: 1}, nil, [][2]string{{"2025 Q1", all}, {"2025 H1", all}, {"2025 Q3", all}, {"2025 FY", all}, {"2026 Q1", all + " total_liabilities"}}},
+		{"latest H1", ebShape{last: 2}, nil, [][2]string{{"2025 Q1", two}, {"2025 H1", all}, {"2025 Q3", all}, {"2025 FY", all}, {"2026 Q1", all}, {"2026 H1", all + " total_liabilities"}}},
+		{"latest Q3 (PEP shape)", ebShape{last: 3}, nil, q3},
+		{"latest FY (CIEN shape)", ebShape{last: 4}, nil, [][2]string{{"2025 Q3", two}, {"2025 FY", two}, {"2026 Q1", all}, {"2026 H1", all}, {"2026 Q3", all}, {"2026 FY", all + " total_liabilities"}}},
+		// 항목이 결측으로 끝나도 그 항목이 읽은 값은 적음. 최신 3분기에서 항목 2 만 읽는 자리는 2025 반기, 항목 3 만 읽는 자리는 2025 연간 · 2026 1분기 · 순이익임.
+		{"item 2 is missing an input", ebShape{last: 3, concept: at(2025, 2, unknown)}, map[int]string{2: ScoreReasonInputMissing},
+			slices.Concat([][2]string{{"2025 H1", "operating_income"}}, q3[1:])},
+		{"item 3 is missing an input", ebShape{last: 3, concept: at(2025, 4, unknown)}, map[int]string{3: ScoreReasonInputMissing},
+			slices.Concat(q3[:2], [][2]string{{"2025 FY", "operating_income net_income_owners"}}, q3[3:])},
+		{"items 2 and 3 are mixed (CMI shape)", ebShape{last: 3, concept: ebCMI}, map[int]string{2: ScoreReasonConceptMixed, 3: ScoreReasonConceptMixed}, q3},
+		{"item 3 is mixed", ebShape{last: 3, concept: at(2026, 1, "Revenues")}, map[int]string{3: ScoreReasonConceptMixed}, q3},
+		{"item 2 quarters differ by 8 days", ebShape{last: 3, days: func(fy, q int, field string) int {
+			if fy == 2026 && q == 2 {
+				return 166 // 3분기 단독 99일 대 전년 91일
+			}
+			return short(fy, q, field)
+		}}, map[int]string{2: ScoreReasonPeriodLength}, q3},
+		// TTM 매출 = −200 + (400 − 300) = −100
+		{"item 3 revenue is not positive", ebShape{last: 3, vals: map[string]any{"2026 3 " + ecRevenue: -200}}, map[int]string{3: ScoreReasonRevenueNonPos}, q3},
+		{"item 4 derived liabilities are negative", ebShape{last: 3, vals: map[string]any{"2026 3 " + ecLSE: 300}}, map[int]string{4: ScoreReasonLiabilitiesNeg}, q3},
 	} {
-		a := ebScore(t, ebShape{last: tc.last, concept: tc.concept, derived: true, days: func(_, q int, _ string) int { return 91*q - 8 }})
-		ebCheck(t, tc.name, a, 2, "", nil)
-		ebCheck(t, tc.name, a, 4, "", nil)
-		if got := a.Score.Items[2].Reason; got != tc.item3 {
-			t.Errorf("%s: item 3 reason %q, want %q", tc.name, got, tc.item3)
+		tc.s.derived = true
+		if tc.s.days == nil {
+			tc.s.days = short
+		}
+		a := ebScore(t, tc.s)
+		for _, item := range []int{2, 3, 4} {
+			if it, want := a.Score.Items[item-1], tc.reasons[item]; it.Reason != want || (it.Points != nil) != (want == "") {
+				t.Errorf("%s: item %d %+v, want reason %q", tc.name, item, it, want)
+			}
 		}
 		var want []LaneAInputNote
 		for _, w := range tc.want {
+			var fy int
+			var kind string
+			if _, err := fmt.Sscan(w[0], &fy, &kind); err != nil {
+				t.Fatal(err)
+			}
 			for _, f := range strings.Fields(w[1]) {
-				n := LaneAInputNote{Period: w[0], Field: f, Days: days[strings.Fields(w[0])[1]]}
+				n := LaneAInputNote{Period: w[0], Field: f}
 				if f == "total_liabilities" {
-					n.Basis, n.Days = ecLSE+" - StockholdersEquity", 0
+					n.Basis = ecLSE + " - StockholdersEquity"
+				} else {
+					n.Days = tc.s.days(fy, usQuarterOf[kind], f)
+					if tc.s.concept != nil {
+						n.Basis = tc.s.concept(fy, usQuarterOf[kind], f)
+					}
 				}
 				want = append(want, n)
 			}
@@ -318,5 +354,59 @@ func TestInputNotesOnlyWhatScoringRead(t *testing.T) {
 		if !reflect.DeepEqual(a.InputNotes, want) {
 			t.Errorf("%s: notes\n got %+v\nwant %+v", tc.name, a.InputNotes, want)
 		}
+	}
+}
+
+// 채점이 오류(score_error)로 끝나도 그 앞에서 읽은 값의 근거는 남음(D10 166 「결측으로 끝났어도 읽은 값이면 포함」).
+// 주당 배당이 음수면 항목 2 · 3 · 4 를 다 읽은 뒤 항목 6 에서 오류가 남 — 근거 기록은 양수 배당일 때와 같아야 함. 값을 읽기 전의 오류(관측가 0)면 근거가 없음.
+func TestInputNotesKeptOnScoreError(t *testing.T) {
+	score := func(dps, price string) LaneAScore {
+		t.Helper()
+		body := ecBody(t, ebFacts(ebShape{last: 3, concept: ebCMI, derived: true, days: func(_, q int, _ string) int { return 91*q - 8 },
+			vals: map[string]any{"2025 4 " + edgarDPSConcept: json.Number(dps)}})...)
+		ds := testDiscSession(t, MarketUS, t.TempDir(), 10, ecDocs(t, ecFactsURL, body, 0), discTestAt)
+		a, _, _, err := laneAScoreUS(context.Background(), ds, map[string]int{"AAPL": aaplCIK}, "AAPL", "2026-12-07", price)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return a
+	}
+	ok := score("1.06", "100")
+	has := func(f func(LaneAInputNote) bool) bool { return slices.ContainsFunc(ok.InputNotes, f) }
+	if ok.Score == nil || !has(func(n LaneAInputNote) bool { return n.Field == "revenue" && n.Basis == "Revenues" && n.Days != 0 }) ||
+		!has(func(n LaneAInputNote) bool { return n.Field == "total_liabilities" && n.Basis != "" }) {
+		t.Fatalf("positive dividend: score %v notes %+v, want flow and liabilities notes", ok.Score, ok.InputNotes)
+	}
+	for _, tc := range []struct {
+		name, dps, price string
+		want             []LaneAInputNote
+	}{
+		{"negative dividend", "-1.06", "100", ok.InputNotes},
+		{"bad price, nothing read", "1.06", "0", nil},
+	} {
+		a := score(tc.dps, tc.price)
+		if a.Score != nil || !slices.Equal(a.Missing, []string{"score_error"}) {
+			t.Errorf("%s: score %v missing %v, want no score and score_error only", tc.name, a.Score, a.Missing)
+		}
+		if !reflect.DeepEqual(a.InputNotes, tc.want) {
+			t.Errorf("%s: notes\n got %+v\nwant %+v", tc.name, a.InputNotes, tc.want)
+		}
+	}
+}
+
+// 읽는 도중 오류면 그 앞에서 끝난 항목이 읽은 값만 돌려줌 — 부채총계 값이 깨지면 항목 2 · 3 의 값은 있고 항목 4 의 값은 없음.
+func TestScoreReadUpToError(t *testing.T) {
+	in := scoreBase()
+	in.Reports[7].TotalLiabilities = valS("4.5.0")
+	r, err := ScoreEvaluate(in)
+	if err == nil {
+		t.Fatal("bad liabilities accepted")
+	}
+	got := map[string]bool{}
+	for _, f := range r.Read {
+		got[f.Name] = true
+	}
+	if want := map[string]bool{"revenue": true, "operating_income": true, "net_income_owners": true, "equity_owners": true}; !reflect.DeepEqual(got, want) {
+		t.Errorf("read %v, want %v", got, want)
 	}
 }

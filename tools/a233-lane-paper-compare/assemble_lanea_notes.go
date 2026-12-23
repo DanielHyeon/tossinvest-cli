@@ -1,7 +1,8 @@
 package main
 
-// assemble_lanea_notes.go 는 US 채점 입력의 근거 기록(LaneAScore.InputNotes)을 만듦(사람 승인 2026-12-23, design D10 164).
-// 판정은 바꾸지 않음 — 2순위 개념 · 부채총계 유도 · 넓힌 기간 허용 폭이 실제로 쓰인 자리와 공시 형식 오류의 세부 사유를 기록에 남겨
+// assemble_lanea_notes.go 는 US 채점과 논리 손절의 입력 근거 기록(LaneAScore.InputNotes · LaneALogicRecord.InputNotes)을 만듦(사람 승인 2026-12-23, design D10 164 · 165).
+// 근거 기록은 판정을 바꾸지 않음. 다만 laneABases 는 기록이 아니라 판정 입력(개념 섞임 · 전년 기간 차이를 가르는 근거 묶음)을 만듦 — 고치면 판정이 바뀜.
+// 기록하는 까닭: 2순위 개념 · 부채총계 유도 · 넓힌 기간 허용 폭이 실제로 쓰인 자리와 공시 형식 오류의 세부 사유를 기록에 남겨
 // 리포트(report_input_notes.go)와 측정이 셀 수 있게 함.
 
 import (
@@ -10,7 +11,7 @@ import (
 	"slices"
 )
 
-// laneANotedFields 는 근거를 기록하는 항목임 — 채점(항목 2 · 3 · 4)이 읽는 재무 항목. 자본 쪽 개념 선택은 D10 53 의 옛 규칙이라 적지 않음.
+// laneANotedFields 는 근거를 기록하는 항목임 — 채점(항목 2 · 3 · 4)이 읽는 재무 항목. 논리 손절 ① 의 근거도 이 목록으로 거름(① 이 읽는 영업이익이 여기 듦). 자본 쪽 개념 선택은 D10 53 의 옛 규칙이라 적지 않음.
 var laneANotedFields = []string{"revenue", "operating_income", "net_income_owners", edgarLiabilitiesField}
 
 // laneAInputNotes 는 판정이 실제로 읽은 값(read — 채점은 ScoreResult.Read, US 논리 손절 ① 은 LogicStopResult.OperatingFacts)의 근거 기록임.

@@ -277,11 +277,12 @@ func discMissReason(doc string, err error) (string, bool) {
 }
 
 // score 는 채점하고 항목 결측 사유를 더함. 채점 함수 오류(값 모양 · 같은 보고서 둘)는 그 종목 결측.
-func (r *LaneAScore) score(in ScoreInput) {
+// 항목 2 · 3 · 4 가 읽은 값들을 돌려줌 — 오류면 Score 가 nil 이라 읽은 목록을 거기서 꺼낼 수 없음(근거 기록은 오류여도 남겨야 함, D10 166).
+func (r *LaneAScore) score(in ScoreInput) []ValFact {
 	res, err := ScoreEvaluate(in)
 	if err != nil {
 		r.Missing = append(r.Missing, "score_error")
-		return
+		return res.Read
 	}
 	r.Score = &res
 	for _, it := range res.Items {
@@ -289,6 +290,7 @@ func (r *LaneAScore) score(in ScoreInput) {
 			r.Missing = append(r.Missing, fmt.Sprintf("item%d_%s", it.Item, it.Reason))
 		}
 	}
+	return res.Read
 }
 
 // done 은 결측 사유를 정렬 · 중복 제거함(빈 목록 = 항목 2 · 3 · 4 · 6 과 업종을 다 채움).
@@ -637,9 +639,8 @@ func laneAScoreUS(ctx context.Context, ds *discSession, ciks map[string]int, sym
 	} else {
 		rec.DPSBasis = ef.DPSBasis
 	}
-	rec.score(ScoreInput{Symbol: sym, LatestFiscalYear: last.FiscalYear, LatestQuarter: usQuarterOf[last.Kind], Reports: reports, DPS: ef.DPS, ObservedPrice: price, Basis: laneABases(ef.Reports)})
-	if rec.Score != nil { // 채점 함수 오류(score_error)면 읽은 목록이 없음
-		rec.InputNotes = append(rec.InputNotes, laneAInputNotes(ef.Reports, rec.Score.Read)...)
-	}
+	read := rec.score(ScoreInput{Symbol: sym, LatestFiscalYear: last.FiscalYear, LatestQuarter: usQuarterOf[last.Kind], Reports: reports, DPS: ef.DPS, ObservedPrice: price, Basis: laneABases(ef.Reports)})
+	// 채점이 오류(score_error)로 끝나도 그 앞에서 읽은 값의 근거는 적음 — 예: 음수 주당 배당은 항목 2 · 3 · 4 를 다 읽은 뒤에 거절됨.
+	rec.InputNotes = append(rec.InputNotes, laneAInputNotes(ef.Reports, read)...)
 	return rec.done(), sub, subWhy, nil
 }

@@ -291,6 +291,37 @@ func TestAssembleUSLogicStopBasis(t *testing.T) {
 		t.Errorf("no loss: %+v, want no reason and only the 2026 Q3 note", rec)
 	}
 
+	// 연간 영업이익이 결측이라 판정 불가여도 읽은 보고서의 근거는 적음 — 결측만 있을 때와, 남은 값의 개념까지 섞였을 때.
+	const fyGone = "2025/FY operating_income"
+	for _, c := range []struct {
+		name    string
+		prior   string // 2025 나머지 보고서의 영업이익 개념("" = 1순위)
+		missing []string
+		want    []LaneAInputNote
+	}{
+		{"annual missing", "", []string{"logic_stop_undecided", fyGone}, []LaneAInputNote{
+			{Period: "2025 Q3", Field: "operating_income", Days: 251}, {Period: "2026 Q3", Field: "operating_income", Days: 281}}},
+		{"annual missing and mixed", ebOp2, []string{"logic_stop_undecided", fyGone, "logic_stop_concept_mixed"}, []LaneAInputNote{
+			{Period: "2025 H1", Field: "operating_income", Basis: ebOp2}, {Period: "2025 Q3", Field: "operating_income", Basis: ebOp2, Days: 251},
+			{Period: "2026 Q3", Field: "operating_income", Days: 281}}},
+	} {
+		rec = ebLogic(t, ebShape{last: 3, days: wide, op: loss, concept: func(fy, q int, field string) string {
+			switch {
+			case field != "operating_income" || fy != 2025:
+				return ""
+			case q == 4:
+				return "UnknownOperatingForTest"
+			}
+			return c.prior
+		}})
+		if rec.LogicStop != nil || !slices.Equal(rec.Missing, c.missing) {
+			t.Errorf("%s: %+v, want undecided with %v", c.name, rec, c.missing)
+		}
+		if !reflect.DeepEqual(rec.InputNotes, c.want) {
+			t.Errorf("%s: notes %+v\nwant %+v", c.name, rec.InputNotes, c.want)
+		}
+	}
+
 	// 적을 근거가 없으면 기록 글자가 옛 모양 그대로임.
 	if s := jsonOf(t, ebLogic(t, ebShape{last: 3})); strings.Contains(s, "input_notes") {
 		t.Errorf("nothing to note but %s", s)

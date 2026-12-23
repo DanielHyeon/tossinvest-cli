@@ -59,7 +59,7 @@ type ScoreResult struct {
 	Subtotal       *int        `json:"subtotal,omitempty"`
 	SubtotalStatus string      `json:"subtotal_status"`
 	SubtotalMax    int         `json:"subtotal_max"`
-	Read           []ValFact   `json:"-"` // 항목 2 · 3 · 4 가 실제로 읽은 값들(그 항목이 결측으로 끝났어도 넣음) — 근거 기록(laneAInputNotes)을 거르는 데만 씀, 기록에 싣지 않음
+	Read           []ValFact   `json:"-"` // 항목 2 · 3 · 4 가 실제로 읽은 값들(그 항목이 결측으로 끝났어도 넣음. 오류로 끝나면 그 앞에서 끝난 항목까지) — 근거 기록(laneAInputNotes)을 거르는 데만 씀, 기록에 싣지 않음
 }
 
 // 채점 문턱(design D5). 모두 정확한 유리수 비교라 반올림 방향이 없음.
@@ -145,7 +145,7 @@ func scoreRatString(r *big.Rat) string {
 
 // scoreGrowthDays 는 항목 2 가 견주는 단독 분기의 일수(매출 · 영업이익 각각 올해 · 전년 · 차이)와, 하나라도 차이가 문턱을 넘는지임.
 // 누적이 아니라 단독 분기로 잼: 53주 연도의 한 주가 앞 분기에 들면 뒤 분기의 누적만 밀리고 견주는 분기는 같음. 단독 = 그 분기 누적 − 직전 누적(1분기는 누적 그대로).
-// 입력 결측이 없을 때만 부름(네 보고서가 다 있음). Basis 가 nil(KR)이면 일수가 모두 0 이라 넘는 것이 없음.
+// 입력 결측이 없을 때만 부름 — 견주는 보고서가 다 있어 toDate 의 0 이 일수로 쓰이지 않음(최신이 1분기면 올해 · 전년 1분기 둘, 그 밖은 직전 누적까지 넷). Basis 가 nil(KR)이면 일수가 모두 0 이라 넘는 것이 없음.
 func scoreGrowthDays(in ScoreInput) (map[string]string, bool) {
 	values, over := map[string]string{}, false
 	for _, it := range []valItem{valItemRevenue, valItemOperating} {

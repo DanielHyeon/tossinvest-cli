@@ -255,6 +255,14 @@ func TestCacheRescoreHarness(t *testing.T) {
 		{"판정 불가 그대로, 까닭도 그대로", mixed, logic(nil, "logic_stop_concept_mixed", "logic_stop_undecided"), []string{
 			mixedNow + " | 같음 |", "판정이 달라진 종목 0(없음)", "결측 까닭만 바뀐 종목 0(없음)",
 		}},
+		// 티커 표에는 있으나 companyfacts 가 캐시에 없는 두 종목 — 이전 판정 · 까닭이 지금과 달라도 규칙이 바꾼 것으로 세지 않음.
+		{"논리 손절 원문이 캐시에 없음", ebShape{last: 3}, func(in *StageInput) {
+			in.LaneALogic = []LaneALogicRecord{{Symbol: "NVDA", LogicStop: &none, Missing: []string{}}, {Symbol: "GOOGL", Missing: []string{"logic_stop_undecided"}}}
+		}, []string{
+			"NVDA 논리 손절 | 최신  | 이전 사유 없음(결측 없음) → 이후 판정 불가(결측 companyfacts_" + discReasonBackfill + ") | 원문이 캐시에 없음(재판정 불가) |",
+			"US 2026-12-07 논리 손절 재판정 2종목: 판정이 달라진 종목 0(없음) · 원문이 캐시에 없는 종목 2",
+			"결측 까닭만 바뀐 종목 0(없음)",
+		}},
 		// 배당수익률 값만 다른 이전 기록 — 줄에는 상태만 실리고 값은 없음(도우미가 봄).
 		{"배당 결과 바뀜", ebShape{last: 3}, func(in *StageInput) {
 			in.LaneAScores[0].Score.Items[5].Values = map[string]string{"dividend_yield": "7/9"}

@@ -12,7 +12,10 @@ S01 ~ S21 은 사람 결정 셋(개념 섞임 · 전년 기간 차이 · 논리 
 S18 은 「개념 또는 일수」 라 둘(S18a · S18b)로 나눴다. S22 는 새 리포트 줄의 배선이라 구현 뒤에 더했다(N05 와 같은 꼴). N07 의 앵커는 판 올림 2026-12-23b 에 맞췄다.
 A01 ~ A15 는 둘째 적대 리뷰어의 변이, T01 ~ T07 은 그 리뷰로 좁힌 근거 기록(읽은 값만)과 하네스의 변이다(D10 166 — 뜻은 시험을 쓰기 전에 정함, 앵커는 구현 뒤).
 근거 기록의 거름이 「해 · 마지막 보고서」 에서 「읽은 (접수번호, 항목)」 하나로 바뀌고 논리 손절도 같은 함수를 쓰게 되어, 지워진 줄을 가리키던 M25 · N01 · N02 · R06 ·
-S14 ~ S16 · A11 · A13 을 뜻이 같은 새 줄로 옮겼다. A06 · A14 는 틀이 앵커 하나만 바꾸므로 import · 보조 함수 없이 같은 뜻으로 적었다. A05 · A15 · T07 의 대상은 시험 파일이다.
+S14 ~ S16 · A11 · A13 을 뜻이 같은 새 줄로 옮겼다. U01 은 gstack 리뷰로 고친 것(채점이 오류로 끝나도 읽은 값의 근거를 남김)을 되돌리는 변이고,
+그 수리로 바뀐 줄을 가리키던 N02 의 앵커를 새 줄로 옮겼다(read 가 쓰이지 않아 빌드가 깨지지 않게 `_ = read` 를 남김). B01 · B03 ~ B07 · B11 ~ B13 은 셋째 적대 리뷰(1966bc0cf)에서 살아남은 변이다. 그 리뷰의 B08(점수 nil 가드 삭제)은
+가드 줄이 수리로 없어져 싣지 않는다 — 같은 입력(score_error)의 근거 기록은 U01 이 잰다. M25 는 그 리뷰의 B09 글자로 바꿔 처음 뜻(더 옛 보고서를 거르지 않음)으로 되돌렸다 —
+거름 전체를 끄던 앞 글자는 T01(최근 두 해) · R06(부채총계) · 새 M25(더 옛 보고서)가 나눠 덮는다. A06 · A14 는 틀이 앵커 하나만 바꾸므로 import · 보조 함수 없이 같은 뜻으로 적었다. A05 · A15 · T07 의 대상은 시험 파일이다.
 첫 판(029fde5c8, 36개)에서 M21 은 빌드 실패(INVALID — 쓰이지 않는 frac)였다. 변이 글자를 빌드되는 꼴(자릿수 × 0)로 고쳐 M21 만 다시 돌렸다.
 변이마다 도구 시험 전체를 돌린다(좁히지 않음).
 """
@@ -53,6 +56,8 @@ NB = '\t\t\tif b := r.Basis[f]; b != "" && b != primary[f] {\n'
 ND = "\t\t\tn := LaneAInputNote{Period: period, Field: f, Days: r.WideDays[f]}\n"
 # 근거 기록의 거름 하나(D10 166) — 거름을 바꾸는 변이는 전부 이 조건을 고침(slices 참조는 남겨 빌드가 깨지지 않게 함).
 FILTER = "\t\t\tif !slices.ContainsFunc(read, func(v ValFact) bool { return v.FilingID == r.Report.FilingID && v.Name == f }) {\n"
+# US 채점의 근거 기록 배선(assemble_lanea.go) — N02 · U01.
+NOTE_US = "\trec.InputNotes = append(rec.InputNotes, laneAInputNotes(ef.Reports, read)...)\n"
 LASTR = "reports[len(reports)-1].Report"
 FMT = '\tif errors.As(err, &de) && (de.Reason == discReasonSchema || de.Reason == discReasonUnmeasured) && de.Detail != "" {\n'
 COUNT = "\t\tfor g := range hit {\n\t\t\tg.n++\n\t\t}\n"
@@ -106,6 +111,14 @@ KRCB = "CBDecisions: sl.cb, Audit: sl.audit})"
 PRIOR = "cur, prior := quarter(in.LatestFiscalYear), quarter(in.LatestFiscalYear-1)\n"
 ADDREAD = "\tres.Read = append(res.Read, read...)\n"
 
+
+# 항목이 어떤 사유로 결측이면 그 항목이 읽은 값을 싣지 않음(B01 ~ B07). nxt = 그 싣는 줄 바로 뒤에 오는 항목 번호.
+def _drop(nxt, cond):
+    after = "\n\t// 항목 %d " % nxt
+    return ADDREAD + after, "\tif " + cond + " {\n\t" + ADDREAD + "\t}\n" + after
+
+
+
 r4.M = [
     # ── 기간 허용 폭 ──
     ("M01", "tool", ED, "\tedgarFlowToleranceDays = 28\n", "\tedgarFlowToleranceDays = 7\n", T_TOL, "재무 항목 허용 폭 28 → 7(되돌림)"),
@@ -135,13 +148,13 @@ r4.M = [
     ("M22", "tool", NOTES, NB, '\t\t\tif b := r.Basis[f]; false && b != primary[f] {\n', T_NOTE, "2순위 · 유도 근거를 기록하지 않음"),
     ("M23", "tool", NOTES, NB, '\t\t\tif b := r.Basis[f]; b != "" {\n', T_NOTE, "1순위 개념에도 근거 기록"),
     ("M24", "tool", NOTES, ND, "\t\t\tn := LaneAInputNote{Period: period, Field: f}\n", T_NOTE, "일수 기록을 남기지 않음"),
-    ("M25", "tool", NOTES, FILTER, FILTER.replace("if !slices", "if false && !slices"), T_NOTE + T_READ, "기록 대상 거름을 없앰(모든 보고서 · 항목)"),
+    ("M25", "tool", NOTES, FILTER, FILTER.replace("if !slices", "if r.Report.FiscalYear >= " + LASTR + ".FiscalYear-1 && !slices"), T_NOTE, "최신보다 2년 이상 옛 보고서는 거르지 않음(회계연도 거름을 없앰)"),
     ("M26", "tool", NOTES, FMT, FMT.replace('de.Detail != "" {', 'de.Detail != "" && false {'), T_FMT, "형식 오류 세부를 기록하지 않음"),
     ("M27", "tool", NOTES, FMT, '\tif errors.As(err, &de) && de.Detail != "" {\n', T_FMT, "형식 오류가 아닌 실패에도 세부를 기록"),
     ("M28", "tool", RNOTES, COUNT, "\t\tfor g := range hit {\n\t\t\tg.n += len(s.InputNotes)\n\t\t}\n", T_LINE, "리포트 건수를 종목 · 일이 아니라 기록 수로 셈"),
     # ── 구현 뒤에 더한 것 ──
     ("N01", "tool", NOTES, FILTER, FILTER.replace("if !slices", "if r.Report.FiscalYear < " + LASTR + ".FiscalYear || !slices"), T_NOTE + T_READ, "기록에서 전년 보고서가 빠짐"),
-    ("N02", "tool", LA, "\t\trec.InputNotes = append(rec.InputNotes, laneAInputNotes(ef.Reports, rec.Score.Read)...)\n", "", T_ASM + T_READ, "채점 기록에 근거 기록을 싣지 않음(배선)"),
+    ("N02", "tool", LA, NOTE_US, "\t_ = read\n", T_ASM + T_READ, "채점 기록에 근거 기록을 싣지 않음(배선)"),
     ("N03", "tool", LA, "\t\tlaneANoteFormat(&rec, discDocSubmissions, err)\n", "", T_FMT, "접수 목록 문서의 형식 오류 세부를 싣지 않음(배선)"),
     ("N04", "tool", LA, "\t\tlaneANoteFormat(&rec, discDocCompanyFacts, err)\n", "", T_FMT, "companyfacts 의 형식 오류 세부를 싣지 않음(배선)"),
     ("N05", "tool", REP, "\tr.usInputNotesLines(line)\n", "", ["TestRunUSReportHeadHasInputNotesLines"], "리포트 머리에 새 두 줄을 싣지 않음(배선)"),
@@ -203,6 +216,18 @@ r4.M = [
     ("T05", "tool", SC, ADDREAD + "\n\t// 항목 4 ", "\n\t// 항목 4 ", T_READ, "항목 3 이 읽은 값이 거름에 안 들어감"),
     ("T06", "tool", LOGIC, LNOTE, "\t\tfor _, f := range ls.OperatingFacts {\n\t\t\tfor _, name := range laneANotedFields {\n\t\t\t\tls.OperatingFacts = append(ls.OperatingFacts, ValFact{Name: name, FilingID: f.FilingID})\n\t\t\t}\n\t\t}\n" + LNOTE, T_LSA, "논리 손절 근거가 접수번호만으로 거름"),
     ("T07", "tool", CR, "\t\tcase !slices.Equal(old.Missing, now.Missing):\n", "\t\tcase false:\n", T_HARN, "하네스가 결측 까닭만 바뀐 종목을 세지 않음"),
+    # ── gstack 리뷰 뒤 — 채점 오류여도 읽은 값의 근거를 남김(D10 166) ──
+    ("U01", "tool", LA, NOTE_US, "\tif rec.Score != nil {\n\t" + NOTE_US + "\t}\n", ["TestInputNotesKeptOnScoreError"], "채점 오류면 읽은 목록을 버림(되돌림)"),
+    # ── 셋째 적대 리뷰에서 살아남은 변이 ──
+    ("B01", "tool", SC, *_drop(3, "len(item2.Missing) == 0"), T_READ, "항목 2 가 입력 결측이면 읽은 값을 안 실음"),
+    ("B03", "tool", SC, *_drop(3, "item2.Reason != ScoreReasonConceptMixed"), T_READ, "항목 2 가 개념 섞임이면 읽은 값을 안 실음"),
+    ("B04", "tool", SC, *_drop(4, "item3.Reason != ScoreReasonConceptMixed"), T_READ, "항목 3 이 개념 섞임이면 읽은 값을 안 실음"),
+    ("B05", "tool", SC, *_drop(3, "item2.Reason != ScoreReasonPeriodLength"), T_READ, "항목 2 가 기간 차이면 읽은 값을 안 실음"),
+    ("B06", "tool", SC, *_drop(4, "item3.Reason != ScoreReasonRevenueNonPos"), T_READ, "항목 3 이 매출 0 이하면 읽은 값을 안 실음"),
+    ("B07", "tool", SC, *_drop(6, "item4.Reason != ScoreReasonLiabilitiesNeg"), T_READ, "항목 4 가 부채 음수면 읽은 값을 안 실음"),
+    ("B11", "tool", CR, "\t\tcase rescoreNoOriginal(now.Missing):\n", "\t\tcase false && rescoreNoOriginal(now.Missing):\n", T_HARN, "하네스가 원문 없는 논리 손절 종목을 판정 · 까닭이 바뀐 것으로 셈"),
+    ("B12", "tool", LOGIC, LNOTE, "\t\tif !slices.Contains(ls.Missing, logicStopMissConceptMixed) || len(ls.Missing) == 1 {\n\t" + LNOTE + "\t\t}\n", T_LSA, "논리 손절: 결측과 섞임이 같이 있으면 근거를 안 적음"),
+    ("B13", "tool", LOGIC, LNOTE, "\t\tif ls.Reason != nil || slices.Contains(ls.Missing, logicStopMissConceptMixed) {\n\t" + LNOTE + "\t\t}\n", T_LSA, "논리 손절: 입력 결측으로 판정 불가면 근거를 안 적음"),
 ]
 
 if __name__ == "__main__":
