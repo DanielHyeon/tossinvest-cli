@@ -1,0 +1,112 @@
+{
+  "file": "tools/a233-lane-paper-compare/disclosure_meter.go",
+  "source_sha256": "66644162969c4770caf2b9da6342ab7599c1ac06cf2cc070b533f0df75050dc3",
+  "package": "main",
+  "function": "String",
+  "receiver": "discMeter",
+  "signature": "discMeter.String(params=0, results=1)",
+  "start": {
+    "line": 35,
+    "column": 1
+  },
+  "end": {
+    "line": 46,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 38,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 41,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 45,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 37,
+        "column": 2
+      },
+      "text": "b.WriteString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 38,
+        "column": 20
+      },
+      "text": "slices.Sorted"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 38,
+        "column": 34
+      },
+      "text": "maps.Keys"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 39,
+        "column": 3
+      },
+      "text": "fmt.Fprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 41,
+        "column": 5
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 42,
+        "column": 3
+      },
+      "text": "b.WriteString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 44,
+        "column": 2
+      },
+      "text": "fmt.Fprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 45,
+        "column": 9
+      },
+      "text": "b.String"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

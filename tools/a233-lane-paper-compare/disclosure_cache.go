@@ -96,12 +96,14 @@ type discCacheEntry struct {
 // discTap 은 공시 클라이언트의 전송을 감싸 마지막 200 응답 본문 바이트를 붙잡음 — 기존 읽기 함수를 고치지 않고 받은 바이트를 캐시하려고 둠.
 // 본문은 클라이언트 상한(discMaxBody)보다 한 바이트 더까지만 읽어 넘김(상한 판정은 클라이언트가 그대로 함).
 type discTap struct {
-	base http.RoundTripper
-	body []byte
+	base  http.RoundTripper
+	body  []byte
+	meter discMeter // 응답 코드별 수 · 전송 오류 수(disclosure_meter.go — 세기만 함)
 }
 
 func (t *discTap) RoundTrip(req *http.Request) (*http.Response, error) {
 	resp, err := t.base.RoundTrip(req)
+	t.meter.note(resp, err) // 본문 읽기 앞에서 셈 — 본문 읽기가 실패한 200 도 서버가 200 으로 답한 요청임
 	if err != nil || resp.StatusCode != http.StatusOK {
 		return resp, err
 	}

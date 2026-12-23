@@ -1,0 +1,69 @@
+{
+  "file": "tools/a233-lane-paper-compare/disclosure_meter.go",
+  "source_sha256": "66644162969c4770caf2b9da6342ab7599c1ac06cf2cc070b533f0df75050dc3",
+  "package": "main",
+  "function": "note",
+  "receiver": "discMeter",
+  "signature": "discMeter.note(params=2, results=0)",
+  "start": {
+    "line": 23,
+    "column": 1
+  },
+  "end": {
+    "line": 32,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 24,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 28,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 26,
+        "column": 3
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": [
+    {
+      "kind": "++",
+      "at": {
+        "line": 25,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 29,
+        "column": 3
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 31,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

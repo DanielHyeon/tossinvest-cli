@@ -237,6 +237,7 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 		}
 		if !krFills {
 			err = fmt.Errorf("%w (disclosure HTTP attempts %d)", err, ds.group(m).calls)
+			err = fmt.Errorf("%w (공시 전송 계측 — %s)", err, ds.tap.meter.String()) // 멈추게 한 코드(429 · 5xx · 404)가 여기서 보임
 		}
 		if a.Transient() == officialReasonCallCap {
 			err = fmt.Errorf("%w — 호출 상한 도달: --max-calls 를 올려 다시 실행", err)
@@ -271,6 +272,8 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	}
 	if !krFills {
 		fmt.Fprintf(stdout, "run: 공시 HTTP 시도 %d / 상한 %d\n", ds.group(m).calls, discMax)
+		// 그 시도의 응답 코드별 수(disclosure_meter.go) — 합이 바로 위 줄의 시도 수와 같음.
+		fmt.Fprintf(stdout, "run: 공시 전송 계측 — %s\n", ds.tap.meter.String())
 	}
 	// 호출 간격 줄(run_pace.go — 끝점별 요청 수 · 가장 작은 한도 · 429 수 · 쉰 시간). 간격기가 붙은 실행에서만, 전송 계측 줄 앞에.
 	if rec.pace != nil {

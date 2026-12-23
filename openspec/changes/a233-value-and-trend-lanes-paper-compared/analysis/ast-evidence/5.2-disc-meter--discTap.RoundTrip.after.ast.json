@@ -1,0 +1,147 @@
+{
+  "file": "tools/a233-lane-paper-compare/disclosure_cache.go",
+  "source_sha256": "ca67d8a7e39e8c039d553549e3324aa00c0cea3a6702ae30487fb63dc0b34dc2",
+  "package": "main",
+  "function": "RoundTrip",
+  "receiver": "discTap",
+  "signature": "discTap.RoundTrip(params=1, results=2)",
+  "start": {
+    "line": 104,
+    "column": 1
+  },
+  "end": {
+    "line": 118,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 107,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 112,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 108,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 113,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 117,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 105,
+        "column": 15
+      },
+      "text": "t.base.RoundTrip"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 106,
+        "column": 2
+      },
+      "text": "t.meter.note"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 110,
+        "column": 12
+      },
+      "text": "io.ReadAll"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 110,
+        "column": 23
+      },
+      "text": "io.LimitReader"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 111,
+        "column": 2
+      },
+      "text": "resp.Body.Close"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 116,
+        "column": 14
+      },
+      "text": "io.NopCloser"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 116,
+        "column": 27
+      },
+      "text": "bytes.NewReader"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 105,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 110,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 115,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 116,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
