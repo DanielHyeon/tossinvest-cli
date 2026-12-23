@@ -1,0 +1,131 @@
+{
+  "file": "tools/a233-lane-paper-compare/assemble_lanea.go",
+  "source_sha256": "b5cf714333c7a09fa545fe242498e41f14210aca1fd88ca402c452c2c0c4ac2a",
+  "package": "main",
+  "function": "krReport",
+  "receiver": "krPeriodic",
+  "signature": "krPeriodic.krReport(params=5, results=3)",
+  "start": {
+    "line": 326,
+    "column": 1
+  },
+  "end": {
+    "line": 340,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 328,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 330,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 335,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 331,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 333,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 336,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 339,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 327,
+        "column": 20
+      },
+      "text": "ds.dartFinancials"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 329,
+        "column": 14
+      },
+      "text": "discMissReason"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 335,
+        "column": 16
+      },
+      "text": "krFiledBy"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 338,
+        "column": 12
+      },
+      "text": "fmt.Sprintf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 327,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 329,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 338,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

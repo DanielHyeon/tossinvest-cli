@@ -8,7 +8,7 @@ package main
 // 실패 구분은 레인 A 조립과 같음: 종목 · 문서 하나의 결정적 실패(모양 · 비 JSON · 없음)는 그 종목만 결측(사유 기록 · 단계 계속),
 // 일시 실패(5xx · 전송 · 시간 초과 · 401 · 403 걸쇠)와 시장 전체 문서의 그 밖 실패는 오류(그 단계를 쓰지 않음),
 // 한도(discLimit)는 단계를 쓰고 다 못 받은 종목을 통째로 refresh_deferred(비교 기업은 QueryFailed), 메우기(ds.backfill)는 캐시만 읽음.
-// 논리 손절 ③ LS1 의 감사의견은 종목마다 최근 사업보고서(주식 총수와 같은 사업연도) 하나를 받음(D10 84 — 보유 · 신규 후보 모두 종목당 1 호출, 같은 날 재개 0).
+// 논리 손절 ③ LS1 의 감사의견은 종목마다 최근 사업보고서(주식 총수와 같은 사업연도, 단 당일 접수된 새 사업보고서가 있으면 그 해 — D10 171) 하나를 받음(D10 84 — 보유 · 신규 후보 모두 종목당 1 호출, 같은 날 재개 0).
 
 import (
 	"cmp"
@@ -210,7 +210,7 @@ func laneBDone(m []string) []string {
 }
 
 // laneBLoad 는 레인 B 종목 하나의 문서를 sl 에 채움: 공통 묶음(loadKRStock — 정기보고서 · 업종 · 주당 배당) + 주식 총수(직전 사업보고서, D10 43)
-// + 감사의견(같은 사업보고서, D10 84 ③) + 전환사채 발행결정 상세(목록에 그 종목 행이 있을 때만 — D10 82 ②). 결정적 실패는 sl.d.missing, 일시 실패 · 한도는 오류.
+// + 감사의견(최근 사업보고서 — 당일 접수분 포함, D10 84 ③ · 171) + 전환사채 발행결정 상세(목록에 그 종목 행이 있을 때만 — D10 82 ②). 결정적 실패는 sl.d.missing, 일시 실패 · 한도는 오류.
 func laneBLoad(ctx context.Context, ds *discSession, ids map[string]string, cb DartCBList, sl *laneBSlot, sym, day string) error {
 	d, err := loadKRStock(ctx, ds, ids, sym, day)
 	sl.d = d
@@ -237,7 +237,9 @@ func laneBLoad(ctx context.Context, ds *discSession, ids map[string]string, cb D
 		}
 	}
 	// 감사의견: 단계 날짜 뒤 접수(정정본 등)는 미래 정보라 쓰지 않음, 013 · 결정적 실패는 못 읽음(③ 판정 불가 — 매도 없음).
-	a, noData, err := ds.dartAudit(ctx, d.corp, d.dpsYear, day)
+	// 연도: 새 사업보고서가 단계 날짜 당일에 접수됐으면 그 해로 물음 — dpsYear 는 당일 접수분을 뺀 연도라, 그대로 쓰면 새 비적정 의견을 하루 늦게 봄(design D10 171).
+	// 그 해 의견이 없거나 못 읽으면 결측으로 둠(지난해 의견으로 되돌아가면 새 보고서를 확인하지 않은 채 통과시킴).
+	a, noData, err := ds.dartAudit(ctx, d.corp, max(d.dpsYear, d.p.sameDayFY), day)
 	switch {
 	case err != nil:
 		w, ok := discMissReason(discDocAudit, err)

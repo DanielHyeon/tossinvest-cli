@@ -315,6 +315,7 @@ type krPeriodic struct {
 	corp             string
 	latestY, latestQ int
 	reports          map[string]DiscReport // "연도/종류" → 보고서
+	sameDayFY        int                   // 접수번호 날짜가 단계 날짜와 같아 값으로는 쓰지 않은 사업보고서의 가장 최근 연도(0 = 없음) — 감사의견 연도만 씀(design D10 171)
 }
 
 // krFiledBy 는 정기보고서를 단계 날짜에 쓸 수 있는지임 — 접수번호 날짜가 단계 날짜 **앞**이어야 함(당일 접수분은 다음 단계부터, krFiledBefore).
@@ -333,6 +334,10 @@ func (p *krPeriodic) krReport(ctx context.Context, ds *discSession, year int, re
 		return false, why, nil
 	}
 	if noData || !krFiledBy(r, day) {
+		// 당일 접수 사업보고서는 값으로는 내일부터 쓰지만 감사의견(제동)은 오늘 봐야 해서 연도만 적어 둠. 013 은 접수번호가 비어 걸리지 않음.
+		if reprt == dartReprtFY && krFiledOnOrBefore(r.Report.FilingID, day) {
+			p.sameDayFY = max(p.sameDayFY, year)
+		}
 		return false, "", nil
 	}
 	p.reports[fmt.Sprintf("%d/%s", year, r.Report.Kind)] = r

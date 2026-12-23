@@ -1,0 +1,26 @@
+# RED(구현 전) — 시험을 먼저 쓰고 감사의견을 dpsYear 로 묻는 코드(HEAD cf7130903 의 생산 Go)에서 돌림(design D10 171).
+# rtk proxy go test ./tools/a233-lane-paper-compare/ -count=1 -v -run 'TestAuditYear' → rc 1
+# TestAuditYearAddsNoCalls 와 TestAuditYearIgnoresSameDayQuarterlyReport 는 수리 전에도 통과하는 것이 맞음: 앞은 수리 전 요청 수(20)를 못 박는 기준이고, 뒤는 지금 맞는 동작을 지키는 시험임(변이 Y4 가 잡음).
+=== RUN   TestAuditYearFollowsSameDayAnnualReport
+    audit_year_test.go:102: filed the same day: accnutAdtorNmNdAdtOpinion asked for years [2024], want [2025]
+    audit_year_test.go:114: filed the same day: lane B audit &{Outcome:pass Reason: Word: Sentence: FilingID:20250311000100}, want nonclean from filing 20260310002820
+    audit_year_test.go:117: filed the same day: lane B logic stop "" filing "", want audit stop true
+    audit_year_test.go:114: filed the same day: lane A audit &{Outcome:pass Reason: Word: Sentence: FilingID:20250311000100}, want nonclean from filing 20260310002820
+    audit_year_test.go:117: filed the same day: lane A logic stop "" filing "", want audit stop true
+--- FAIL: TestAuditYearFollowsSameDayAnnualReport (0.12s)
+=== RUN   TestAuditYearIgnoresSameDayQuarterlyReport
+--- PASS: TestAuditYearIgnoresSameDayQuarterlyReport (0.09s)
+=== RUN   TestAuditYearNeverFallsBack
+    audit_year_test.go:151: audit_schema: audit asked for years [2024], want 2025 only
+    audit_year_test.go:155: audit_schema: audit &{Outcome:pass Reason: Word: Sentence: FilingID:20250311000100} logic stop "" missing [peer_set_unconfirmed valuation_hold], want undecided with that reason
+    audit_year_test.go:151: audit_report_absent: audit asked for years [2024], want 2025 only
+    audit_year_test.go:155: audit_report_absent: audit &{Outcome:pass Reason: Word: Sentence: FilingID:20250311000100} logic stop "" missing [peer_set_unconfirmed valuation_hold], want undecided with that reason
+--- FAIL: TestAuditYearNeverFallsBack (0.08s)
+=== RUN   TestAuditYearKeepsNewestAnnualReport
+    audit_year_test.go:174: 2026-03-10: audit asked for years [2024], want [2025]
+--- FAIL: TestAuditYearKeepsNewestAnnualReport (0.07s)
+=== RUN   TestAuditYearAddsNoCalls
+--- PASS: TestAuditYearAddsNoCalls (0.07s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.419s
+FAIL
