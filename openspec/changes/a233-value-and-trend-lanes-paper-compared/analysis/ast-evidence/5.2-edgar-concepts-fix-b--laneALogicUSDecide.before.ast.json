@@ -1,0 +1,61 @@
+{
+  "file": "tools/a233-lane-paper-compare/assemble_lanea_logic.go",
+  "source_sha256": "f17d05f205b9cc92ed70b5888818b4251de888c85b1a439cf97ed7eea3a5064b",
+  "package": "main",
+  "function": "laneALogicUSDecide",
+  "signature": "laneALogicUSDecide(params=3, results=2)",
+  "start": {
+    "line": 27,
+    "column": 1
+  },
+  "end": {
+    "line": 32,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 31,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 28,
+        "column": 14
+      },
+      "text": "LogicStopDecide"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 29,
+        "column": 35
+      },
+      "text": "string"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 28,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 30,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

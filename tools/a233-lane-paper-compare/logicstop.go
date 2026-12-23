@@ -19,6 +19,9 @@ const (
 	LogicStopConvertibleBond = "convertible_bond_ratio"
 	// LogicStopAuditNonClean 은 ③ LS1 감사의견 사유임: 최근 사업보고서(단계 날짜까지 접수) 당기 감사의견이 비적정(부적정 · 비적정 · 한정 · 의견거절 — opendart_audit.go 판정).
 	LogicStopAuditNonClean = "audit_nonclean"
+
+	// logicStopMissConceptMixed 는 ① 이 함께 읽은 영업이익 값들의 개념이 섞여 ① 을 못 정한 까닭임(사유가 아니라 결측 이름표 — 사람 결정 2, 2026-12-23, D10 165).
+	logicStopMissConceptMixed = "logic_stop_concept_mixed"
 )
 
 // logicStopCBRatioMin 은 ② 의 문턱(30%)임 — Go 상수 하나가 정본(R1 은 rules 파일 거울의 logicStopAuto.rules.cb_issue.ratio_min 에 찍기만 함 — 정본 뒤집기는 별도 로트, D10 110).
@@ -28,6 +31,7 @@ var logicStopCBRatioMin = big.NewRat(3, 10)
 // Reports = 단계 날짜까지 접수된 정기보고서(최신 = LatestFiscalYear · LatestQuarter). CBChecked = 최근 12개월 발행결정 상세를 끝까지 확인했는가
 // (목록 · 상세 조회가 성공 — false 면 ② 를 판정 불가로 둠). CBDecisions = 그 12개월 안 발행결정(상세, 단계 날짜까지 접수된 것).
 // Audit = 최근 사업보고서 당기 감사의견(단계 날짜까지 접수) — nil 이면 못 읽음(③ 판정 불가).
+// Basis = 값마다의 개념(EDGAR 만) — nil(KR)이면 ① 의 개념 섞임을 보지 않음.
 type LogicStopInput struct {
 	LatestFiscalYear int
 	LatestQuarter    int
@@ -35,6 +39,7 @@ type LogicStopInput struct {
 	CBChecked        bool
 	CBDecisions      []DartCBDecision
 	Audit            *LogicStopAudit
+	Basis            ValBases
 }
 
 // LogicStopAudit 는 ③ 의 입력이자 레인 B 기록(LaneBRecord.Audit)임 — DartAuditVerdict 에서 판정 · 기록에 쓰는 값만 옮김.
@@ -59,12 +64,15 @@ type LogicStopCB struct {
 // LogicStopResult 는 판정 결과임. Reason nil = 판정 불가(④ — 신규 매수 · 물타기 중단, 보유 유지), "" = 사유 없음, 그 밖 = 사유 코드.
 // FilingID 는 사유의 근거 접수번호(① 최신 정기보고서 · ② 그 발행결정) — 근거 없는 사유는 내지 않음(D10 82 (바)).
 // Ratio 는 ② 사유 건의 비율, CB 는 확인한 발행결정 건별 비율(사유 유무와 무관하게 남김), Missing 은 판정 불가 · 기록용 결측 이름표.
+// OperatingFacts 는 ① 이 실제로 읽은 영업이익 값들임(최근 분기가 0 이상이면 직전 4분기는 없음) — 호출자가 근거 기록을 이 목록으로 거름.
 type LogicStopResult struct {
 	Reason   *string
 	FilingID string
 	Ratio    string
 	CB       []LogicStopCB
 	Missing  []string
+
+	OperatingFacts []ValFact
 }
 
 // LogicStopDecide 는 ① → ② → ③ 순으로 보고, 걸린 사유가 있으면 그 사유(판정 불가가 섞여 있어도 확정된 사유가 이김), 아니고 못 정한 것이 있으면 nil,
@@ -108,6 +116,14 @@ func LogicStopDecide(in LogicStopInput) (LogicStopResult, error) {
 				vr.missing = append(vr.missing, "logic_stop_filing_absent")
 			}
 		}
+	}
+
+	// ① 이 읽은 값들의 개념이 섞이면 ① 은 판정 불가임 — 정의가 다른 값끼리 뺀 부호로 매도도 「사유 없음」 도 만들지 않음(D10 165 (마)②).
+	// take 가 비운 결측은 되돌려 놓음(② · ③ 의 결측과 함께 끝에서 꺼냄).
+	res.OperatingFacts, vr.missing = vr.take()
+	if len(valMixedConcepts(res.OperatingFacts, in.Basis)) > 0 {
+		turn, undecided = false, true
+		vr.missing = append(vr.missing, logicStopMissConceptMixed)
 	}
 
 	// ② 전환사채 — 건별 비율. 비율의 분모는 최신 정기보고서의 자본총계.

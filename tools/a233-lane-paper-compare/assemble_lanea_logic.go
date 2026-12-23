@@ -24,8 +24,9 @@ var laneALogicUSNotJudged = []string{LogicStopConvertibleBond, LogicStopAuditNon
 // laneALogicUSDecide 는 US ① 만 보는 얇은 판정임: LogicStopDecide 를 고치지 않고 ② · ③ 을 「해당 없음」 입력(발행결정 확인 끝 · 0건, 감사의견 통과)으로 부름.
 // 그 합성 입력은 판정을 통과시키는 자리일 뿐이라 결과의 CB 를 비우고, 호출자는 기록에 감사의견 · 전환사채 값을 싣지 않음(not_judged 로 적음).
 // US 판정 불가는 ① 을 못 정할 때뿐(최근 분기 · 직전 4분기 결측, 근거 접수번호 없음) — ② · ③ 결측 때문에 US 매수가 0 이 되지 않게 함.
-func laneALogicUSDecide(y, q int, reports []ValReport) (LogicStopResult, error) {
-	res, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: y, LatestQuarter: q, Reports: reports, CBChecked: true,
+// basis 는 값마다의 개념임 — ① 이 읽은 영업이익 개념이 섞여도 판정 불가(D10 165).
+func laneALogicUSDecide(y, q int, reports []ValReport, basis ValBases) (LogicStopResult, error) {
+	res, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: y, LatestQuarter: q, Reports: reports, Basis: basis, CBChecked: true,
 		Audit: &LogicStopAudit{Outcome: string(DartAuditPass)}})
 	res.CB = nil
 	return res, err
@@ -192,11 +193,12 @@ func laneALogicUS(ctx context.Context, ds *discSession, ciks map[string]int, sym
 	for _, r := range ef.Reports {
 		reports = append(reports, r.Report)
 	}
-	ls, err := laneALogicUSDecide(last.FiscalYear, usQuarterOf[last.Kind], reports)
+	ls, err := laneALogicUSDecide(last.FiscalYear, usQuarterOf[last.Kind], reports, laneABases(ef.Reports))
 	if err != nil {
 		rec.Missing = append(rec.Missing, "logic_stop_invalid")
 	} else {
 		rec.LogicStop, rec.LogicStopFiling = ls.Reason, ls.FilingID
+		rec.InputNotes = laneALogicNotes(ef.Reports, ls.OperatingFacts, last.FiscalYear)
 	}
 	if rec.LogicStop == nil {
 		rec.Missing = append(append(rec.Missing, "logic_stop_undecided"), ls.Missing...)

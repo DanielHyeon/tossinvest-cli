@@ -1,0 +1,126 @@
+{
+  "file": "tools/a233-lane-paper-compare/report_input_notes.go",
+  "source_sha256": "79119d93497382204ea48bd45a5c100014a4e86a29429fbcd75f2b810295d0f6",
+  "package": "main",
+  "function": "part",
+  "receiver": "noteGroup",
+  "signature": "noteGroup.part(params=1, results=1)",
+  "start": {
+    "line": 28,
+    "column": 1
+  },
+  "end": {
+    "line": 39,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 29,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 33,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 30,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 38,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 33,
+        "column": 20
+      },
+      "text": "sortedKeys"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 34,
+        "column": 8
+      },
+      "text": "slices.Clone"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 35,
+        "column": 3
+      },
+      "text": "slices.Sort"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 36,
+        "column": 10
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 36,
+        "column": 30
+      },
+      "text": "strings.Join"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 38,
+        "column": 9
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 38,
+        "column": 45
+      },
+      "text": "strings.Join"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 34,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 36,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

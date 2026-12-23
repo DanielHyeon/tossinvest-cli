@@ -1,0 +1,56 @@
+{
+  "file": "tools/a233-lane-paper-compare/report_input_notes.go",
+  "source_sha256": "79119d93497382204ea48bd45a5c100014a4e86a29429fbcd75f2b810295d0f6",
+  "package": "main",
+  "function": "add",
+  "receiver": "noteGroup",
+  "signature": "noteGroup.add(params=2, results=0)",
+  "start": {
+    "line": 21,
+    "column": 1
+  },
+  "end": {
+    "line": 25,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 22,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 22,
+        "column": 6
+      },
+      "text": "slices.Contains"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 23,
+        "column": 17
+      },
+      "text": "append"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": "=",
+      "at": {
+        "line": 23,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

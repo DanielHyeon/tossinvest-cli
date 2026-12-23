@@ -27,6 +27,9 @@ type LaneALogicRecord struct {
 	Missing         []string        `json:"missing"`
 	// CBCovered 는 LaneBRecord.CBCovered 와 같은 뜻(r1e6 — 같은 적재 laneBLoad 의 덮임 수, 관측만 · 판정에 안 씀). 0 이면 안 찍힘 — 옛 기록 바이트 불변.
 	CBCovered int `json:"cvbd_covered_by_amendment,omitempty"`
+	// InputNotes 는 ① 적자 전환이 실제로 읽은 영업이익의 근거임(US 만 — 2순위 개념 이름 · 옛 ± 7일 밖 실제 일수, 채점 기록과 같은 모양. 사람 결정 2, D10 165).
+	// 적을 것이 없으면 안 찍힘 — 옛 기록 바이트 불변.
+	InputNotes []LaneAInputNote `json:"input_notes,omitempty"`
 }
 
 // laneAHeld 는 직전 원장의 시장 m 계좌 A 열린 포지션 종목임(정렬 · 중복 없음 — 대기 주문 · 레인 B 계좌 제외, laneBHeld 와 짝).

@@ -161,7 +161,7 @@ func TestL1HeldUnjudgeableNoSell(t *testing.T) {
 			reps[i].FilingID = ""
 		}
 	}
-	turn, err := laneALogicUSDecide(2026, 1, reps)
+	turn, err := laneALogicUSDecide(2026, 1, reps, nil)
 	if err != nil || turn.Reason != nil {
 		t.Fatalf("turn without a filing id: %v %v, want undecided", turn, err)
 	}

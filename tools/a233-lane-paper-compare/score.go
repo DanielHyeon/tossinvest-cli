@@ -1,6 +1,9 @@
 package main
 
-import "math/big"
+import (
+	"math/big"
+	"strconv"
+)
 
 // 레인 A 채점 항목 상태. 항목 7(수급·차트)은 다른 로트 몫이라 여기서 만들지 않음.
 const (
@@ -13,7 +16,14 @@ const (
 	ScoreReasonRevenueNonPos    = "ttm_revenue_nonpositive"
 	// ScoreReasonLiabilitiesNeg 는 부채총계 음수(깨진 재무)로 항목 4 를 미채점한 사유임(외부 리뷰 둘째 라운드 9번, 사람 회신 2026-12-15).
 	ScoreReasonLiabilitiesNeg = "total_liabilities_negative"
-	ScoreNoteBuyback          = "buyback NOT_EVALUATED"
+	// ScoreReasonConceptMixed 는 그 채점 항목이 함께 읽은 값들의 개념이 하나로 같지 않아 미채점한 사유임(사람 결정 1, 2026-12-23, D10 165).
+	ScoreReasonConceptMixed = "concept_mixed"
+	// ScoreReasonPeriodLength 는 전년 같은 분기와 단독 분기 길이가 scoreQuarterDaysDiffMax 일을 넘게 달라 항목 2 를 미채점한 사유임(사람 결정 3, D10 165).
+	ScoreReasonPeriodLength = "period_length_mismatch"
+	ScoreNoteBuyback        = "buyback NOT_EVALUATED"
+
+	// scoreQuarterDaysDiffMax 는 항목 2 가 견주는 두 단독 분기의 허용 일수 차이임 — 7일은 통과(53주 연도의 14주 분기 98일 대 91일), 넘으면 결측.
+	scoreQuarterDaysDiffMax = 7
 
 	// ScoreSubtotalMax 는 항목 2·3·4·6 의 만점 합(각 2점).
 	ScoreSubtotalMax = 8
@@ -27,9 +37,11 @@ type ScoreInput struct {
 	Reports          []ValReport `json:"reports"`
 	DPS              *ValFact    `json:"dps,omitempty"` // 직전 연도 주당 배당
 	ObservedPrice    string      `json:"observed_price"`
+	Basis            ValBases    `json:"-"` // 값마다의 개념 · 기간(EDGAR 만). nil(KR)이면 개념 섞임 · 기간 차이를 보지 않음
 }
 
 // ScoreItem 은 항목 하나의 결과임. Points 는 채점된 항목만 가짐(결측·NOT_EVALUATED 는 nil — 0 과 구분).
+// Values 는 채점된 항목의 계산 값이거나, 개념 섞임 · 기간 차이 결측의 근거(「기간 항목」 → 개념, 단독 분기 일수)임 — 그 밖 결측은 비움.
 type ScoreItem struct {
 	Item    int               `json:"item"`
 	Status  string            `json:"status"`
@@ -117,12 +129,46 @@ func scoreMissing(item int, reason string, missing []string) ScoreItem {
 	return ScoreItem{Item: item, Status: ScoreStatusMissing, Reason: reason, Missing: missing}
 }
 
+// scoreUnfit 은 값은 다 있으나 서로 견줄 수 없어 미채점한 항목임(개념 섞임 · 기간 차이) — 근거를 values 에 남김.
+func scoreUnfit(item int, reason string, values map[string]string) ScoreItem {
+	return ScoreItem{Item: item, Status: ScoreStatusMissing, Reason: reason, Values: values}
+}
+
 // scoreRatString 은 nil 이면 ""(정의 안 됨)임.
 func scoreRatString(r *big.Rat) string {
 	if r == nil {
 		return ""
 	}
 	return r.RatString()
+}
+
+// scoreGrowthDays 는 항목 2 가 견주는 단독 분기의 일수(매출 · 영업이익 각각 올해 · 전년 · 차이)와, 하나라도 차이가 문턱을 넘는지임.
+// 누적이 아니라 단독 분기로 잼: 53주 연도의 한 주가 앞 분기에 들면 뒤 분기의 누적만 밀리고 견주는 분기는 같음. 단독 = 그 분기 누적 − 직전 누적(1분기는 누적 그대로).
+// 입력 결측이 없을 때만 부름(네 보고서가 다 있음). Basis 가 nil(KR)이면 일수가 모두 0 이라 넘는 것이 없음.
+func scoreGrowthDays(in ScoreInput) (map[string]string, bool) {
+	values, over := map[string]string{}, false
+	for _, it := range []valItem{valItemRevenue, valItemOperating} {
+		toDate := func(year, q int) int { // 회계연도 첫날부터 q 분기 말까지
+			for _, r := range in.Reports {
+				if r.FiscalYear == year && r.Kind == valKindOf(q) {
+					return in.Basis[r.FilingID][it.name].Days
+				}
+			}
+			return 0
+		}
+		quarter := func(year int) int {
+			d := toDate(year, in.LatestQuarter)
+			if in.LatestQuarter > 1 {
+				d -= toDate(year, in.LatestQuarter-1)
+			}
+			return d
+		}
+		cur, prior := quarter(in.LatestFiscalYear), quarter(in.LatestFiscalYear-1)
+		diff := max(cur-prior, prior-cur)
+		over = over || diff > scoreQuarterDaysDiffMax
+		values[it.name+"_q_days"], values[it.name+"_q_prior_year_days"], values[it.name+"_q_days_diff"] = strconv.Itoa(cur), strconv.Itoa(prior), strconv.Itoa(diff)
+	}
+	return values, over
 }
 
 // ScoreEvaluate 는 레인 A 채점 항목 1~6 을 순서대로 냄. 1·5 는 공식 출처가 없어 NOT_EVALUATED, 7 은 다른 로트 몫.
@@ -155,12 +201,20 @@ func ScoreEvaluate(in ScoreInput) (ScoreResult, error) {
 			return res, err
 		}
 	}
+	// 사유는 하나만, 이 순서로: 입력 결측 → 개념 섞임 → 기간 차이(D10 165 (라)).
+	var read []ValFact
 	item2 := scoreMissing(2, ScoreReasonInputMissing, nil)
-	if _, item2.Missing = vr.take(); len(item2.Missing) == 0 {
-		item2 = scoreScored(2, scoreGrowth(growth[0], growth[1], growth[2], growth[3]), map[string]string{
-			"revenue_q": growth[0].RatString(), "revenue_q_prior_year": growth[1].RatString(),
-			"operating_income_q": growth[2].RatString(), "operating_income_q_prior_year": growth[3].RatString(),
-		})
+	if read, item2.Missing = vr.take(); len(item2.Missing) == 0 {
+		if mixed := valMixedConcepts(read, in.Basis); len(mixed) > 0 {
+			item2 = scoreUnfit(2, ScoreReasonConceptMixed, mixed)
+		} else if days, over := scoreGrowthDays(in); over {
+			item2 = scoreUnfit(2, ScoreReasonPeriodLength, days)
+		} else {
+			item2 = scoreScored(2, scoreGrowth(growth[0], growth[1], growth[2], growth[3]), map[string]string{
+				"revenue_q": growth[0].RatString(), "revenue_q_prior_year": growth[1].RatString(),
+				"operating_income_q": growth[2].RatString(), "operating_income_q_prior_year": growth[3].RatString(),
+			})
+		}
 	}
 
 	// 항목 3 — 영업이익률(TTM 영업이익 ÷ TTM 매출)과 ROE(TTM 지배주주 순이익 ÷ 최근 분기말 지배주주 자본).
@@ -181,8 +235,10 @@ func ScoreEvaluate(in ScoreInput) (ScoreResult, error) {
 		return res, err
 	}
 	item3 := scoreMissing(3, ScoreReasonInputMissing, nil)
-	if _, item3.Missing = vr.take(); len(item3.Missing) == 0 {
-		if rev.Sign() <= 0 {
+	if read, item3.Missing = vr.take(); len(item3.Missing) == 0 {
+		if mixed := valMixedConcepts(read, in.Basis); len(mixed) > 0 {
+			item3 = scoreUnfit(3, ScoreReasonConceptMixed, mixed)
+		} else if rev.Sign() <= 0 {
 			item3 = scoreMissing(3, ScoreReasonRevenueNonPos, nil) // 영업이익률이 정의되지 않음
 		} else {
 			opm, roe := new(big.Rat).Quo(oi, rev), finRatio(ni, eqOwners)

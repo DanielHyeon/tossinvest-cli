@@ -1,0 +1,29 @@
+{
+  "file": "tools/a233-lane-paper-compare/report_input_notes.go",
+  "source_sha256": "79119d93497382204ea48bd45a5c100014a4e86a29429fbcd75f2b810295d0f6",
+  "package": "main",
+  "function": "newNoteGroup",
+  "signature": "newNoteGroup(params=0, results=1)",
+  "start": {
+    "line": 18,
+    "column": 1
+  },
+  "end": {
+    "line": 18,
+    "column": 82
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 18,
+        "column": 34
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

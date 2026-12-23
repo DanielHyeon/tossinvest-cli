@@ -52,8 +52,8 @@ var ecFlowItems = []struct {
 	{"net_income_owners", ecIncome, func(v ValReport) *string { return v.NetIncomeOwners }},
 }
 
-// ecFacts 는 합성 사실들로 만든 companyfacts 의 전체 해석 결과임.
-func ecFacts(t *testing.T, facts ...ecFact) EdgarFacts {
+// ecBody 는 합성 사실들로 만든 companyfacts 본문임(AAPL CIK — 조립 시험이 표본 티커 표와 같이 씀).
+func ecBody(t *testing.T, facts ...ecFact) []byte {
 	t.Helper()
 	us := map[string]any{}
 	for _, f := range facts {
@@ -70,7 +70,13 @@ func ecFacts(t *testing.T, facts ...ecFact) EdgarFacts {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ef, err := parseEdgarFacts(body, aaplCIK, "2026-12-07", testObservedAt)
+	return body
+}
+
+// ecFacts 는 합성 사실들로 만든 companyfacts 의 전체 해석 결과임.
+func ecFacts(t *testing.T, facts ...ecFact) EdgarFacts {
+	t.Helper()
+	ef, err := parseEdgarFacts(ecBody(t, facts...), aaplCIK, "2026-12-07", testObservedAt)
 	if err != nil {
 		t.Fatal(err)
 	}

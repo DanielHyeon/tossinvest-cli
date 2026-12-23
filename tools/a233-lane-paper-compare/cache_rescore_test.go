@@ -9,11 +9,13 @@ package main
 //	  go test ./tools/a233-lane-paper-compare/ -run TestCacheRescoreUS -count=1 -v
 //
 // 찍는 것은 종목 · 사유 · 개념 이름 · 일수 · 건수뿐임(가격 · 재무 값 · 점수는 찍지 않음).
+// 레인 A 논리 손절도 같은 캐시로 다시 판정해 기록된 판정과 종목별로 견줌(사람 결정 2, 2026-12-23, D10 165 — 「판정이 달라진 종목을 보고」).
 
 import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -27,6 +29,16 @@ func TestCacheRescoreUS(t *testing.T) {
 	if root == "" || cache == "" || day == "" {
 		t.Skip("A233_RESCORE_STATE · A233_RESCORE_CACHE · A233_RESCORE_DAY 가 없음 — 캐시 재채점은 사람이 켤 때만 돎")
 	}
+	for _, line := range rescoreUS(t, root, cache, day) {
+		t.Log(line)
+	}
+}
+
+// rescoreUS 는 하네스 몸통임 — 찍을 줄을 돌려줌(합성 상태로 하네스 자신을 돌려 보는 시험이 같은 몸통을 씀).
+func rescoreUS(t *testing.T, root, cache, day string) []string {
+	t.Helper()
+	var out []string
+	logf := func(format string, a ...any) { out = append(out, fmt.Sprintf(format, a...)) }
 	raw, err := os.ReadFile(filepath.Join(root, "days", string(MarketUS), day, stageSignals, "inputs.json"))
 	if err != nil {
 		t.Fatalf("신호 단계 입력을 못 읽음: %v", errRescoreNoPath(err))
@@ -44,7 +56,8 @@ func TestCacheRescoreUS(t *testing.T) {
 	if err != nil {
 		t.Fatalf("티커 표 캐시: %v", err)
 	}
-	dps := func(r LaneAScore) string {
+	// 배당 결과는 둘로 봄: 견줄 때는 배당수익률 값까지(withValues — 찍지 않음), 찍을 때는 상태 · 사유만(값은 가격에서 나옴).
+	dps := func(r LaneAScore, withValues bool) string {
 		s := "근거 " + r.DPSBasis
 		for _, m := range r.Missing {
 			if strings.HasPrefix(m, "dps_") {
@@ -54,7 +67,10 @@ func TestCacheRescoreUS(t *testing.T) {
 		if r.Score != nil {
 			for _, it := range r.Score.Items {
 				if it.Item == 6 { // 배당수익률은 항목 6 — 항목 5 는 언제나 NOT_EVALUATED(score.go)
-					s += fmt.Sprintf(" 항목6 %s %s %v", it.Status, it.Reason, it.Values)
+					s += strings.TrimRight(fmt.Sprintf(" 항목6 %s %s", it.Status, it.Reason), " ")
+					if withValues {
+						s += fmt.Sprintf(" %v", it.Values)
+					}
 				}
 			}
 		}
@@ -87,39 +103,129 @@ func TestCacheRescoreUS(t *testing.T) {
 		if bare(old) == bare(now) {
 			verdict, same = "같음", same+1
 		}
-		if slices.ContainsFunc(now.Missing, func(m string) bool { return strings.HasSuffix(m, "_"+discReasonBackfill) }) {
+		if rescoreNoOriginal(now.Missing) {
 			verdict, noOriginal = "원문이 캐시에 없음(재채점 불가)", noOriginal+1
 		}
-		if dps(old) != dps(now) && !strings.HasPrefix(verdict, "원문") {
+		if dps(old, true) != dps(now, true) && !strings.HasPrefix(verdict, "원문") {
 			dpsDiff++
-			verdict += " · 배당 결과 바뀜"
+			verdict += " · 배당 결과 바뀜(" + dps(old, false) + " → " + dps(now, false) + ")"
 		}
-		var items, notes []string
+		var items []string
 		if now.Score != nil {
 			for _, it := range now.Score.Items {
 				if it.Status == "missing" {
-					items = append(items, fmt.Sprintf("항목%d %s(%s)", it.Item, it.Reason, strings.Join(it.Missing, " · ")))
+					why := slices.Clone(it.Missing)
+					if it.Reason == ScoreReasonConceptMixed || it.Reason == ScoreReasonPeriodLength { // 이 두 사유의 values 는 개념 이름 · 일수뿐(금액 아님)
+						for _, k := range sortedKeys(it.Values) {
+							why = append(why, k+" = "+it.Values[k])
+						}
+					}
+					items = append(items, fmt.Sprintf("항목%d %s(%s)", it.Item, it.Reason, strings.Join(why, " · ")))
 				}
 			}
 		}
-		for _, n := range now.InputNotes {
-			s := n.Period + " " + n.Field
-			if n.Basis != "" {
-				s += " = " + n.Basis
-			}
-			if n.Days != 0 {
-				s += fmt.Sprintf(" 기간 %d일", n.Days)
-			}
-			if n.Detail != "" {
-				s += " 세부 " + n.Detail
-			}
-			notes = append(notes, strings.TrimSpace(s))
-		}
-		t.Logf("%s | 최신 %s | 옛 결측 %s | 새 결측 %s | 새 결측 항목 %s | %s | 근거 기록 %s", old.Symbol, now.Latest,
-			rescoreList(old.Missing), rescoreList(now.Missing), rescoreList(items), verdict, rescoreList(notes))
+		logf("%s | 최신 %s | 옛 결측 %s | 새 결측 %s | 새 결측 항목 %s | %s | 근거 기록 %s", old.Symbol, now.Latest,
+			rescoreList(old.Missing), rescoreList(now.Missing), rescoreList(items), verdict, rescoreNotes(now.InputNotes))
 	}
-	t.Logf("US %s 재채점 %d종목: 결측 없음 옛 %d → 새 %d · 기록이 그대로인 종목 %d · 원문이 캐시에 없는 종목 %d · 배당 결과가 바뀐 종목 %d",
+	logf("US %s 재채점 %d종목: 결측 없음 옛 %d → 새 %d · 기록이 그대로인 종목 %d · 원문이 캐시에 없는 종목 %d · 배당 결과가 바뀐 종목 %d",
 		day, len(in.LaneAScores), oldOK, newOK, same, noOriginal, dpsDiff)
+
+	// 논리 손절: 기록된 판정(이전)마다 같은 캐시로 다시 판정(이후). 근거 기록은 개념 이름 · 일수뿐임.
+	stop := func(p *string) string {
+		switch {
+		case p == nil:
+			return "판정 불가"
+		case *p == "":
+			return "사유 없음"
+		}
+		return *p
+	}
+	var changed []string
+	lost := 0
+	for _, old := range in.LaneALogic {
+		now, err := laneALogicUS(ctx, ds, ciks, old.Symbol, day)
+		if err != nil {
+			t.Errorf("%s 논리 손절: %v", old.Symbol, err)
+			continue
+		}
+		now.Missing = laneBDone(now.Missing)
+		verdict := "같음"
+		switch {
+		case rescoreNoOriginal(now.Missing):
+			verdict, lost = "원문이 캐시에 없음(재판정 불가)", lost+1
+		case stop(old.LogicStop) != stop(now.LogicStop):
+			verdict, changed = "바뀜", append(changed, old.Symbol)
+		}
+		logf("%s 논리 손절 | 최신 %s | 이전 %s(결측 %s) → 이후 %s(결측 %s) | %s | 근거 기록 %s", old.Symbol, now.Latest,
+			stop(old.LogicStop), rescoreList(old.Missing), stop(now.LogicStop), rescoreList(now.Missing), verdict, rescoreNotes(now.InputNotes))
+	}
+	logf("US %s 논리 손절 재판정 %d종목: 판정이 달라진 종목 %d(%s) · 원문이 캐시에 없는 종목 %d", day, len(in.LaneALogic), len(changed), rescoreList(changed), lost)
+	return out
+}
+
+// rescoreNoOriginal 은 결측 까닭이 「캐시에 원문 없음」 인지임 — 규칙이 바뀐 것과 섞어 세지 않음.
+func rescoreNoOriginal(missing []string) bool {
+	return slices.ContainsFunc(missing, func(m string) bool { return strings.HasSuffix(m, "_"+discReasonBackfill) })
+}
+
+func rescoreNotes(ns []LaneAInputNote) string {
+	var notes []string
+	for _, n := range ns {
+		s := n.Period + " " + n.Field
+		if n.Basis != "" {
+			s += " = " + n.Basis
+		}
+		if n.Days != 0 {
+			s += fmt.Sprintf(" 기간 %d일", n.Days)
+		}
+		if n.Detail != "" {
+			s += " 세부 " + n.Detail
+		}
+		notes = append(notes, strings.TrimSpace(s))
+	}
+	return rescoreList(notes)
+}
+
+// 하네스 자신을 합성 상태 · 합성 캐시로 돌려 봄(환경변수 없이, 사람 폴더 0): 새 사유와 근거가 보이고, 달라진 논리 손절이 요약에 실리고, 값(배당수익률)은 찍히지 않음.
+func TestCacheRescoreHarness(t *testing.T) {
+	const day = "2026-12-07"
+	root, cache := t.TempDir(), t.TempDir()
+	docs := usAAPLDocs(t, nil)
+	body := ecBody(t, ebFacts(ebShape{last: 3, concept: ebCMI, days: ebDays("operating_income", map[string]int{"2026 3": 281}), op: map[string]int{"2026 3": -5}})...)
+	mem := &discMem{resp: func(hp string, q url.Values) (int, []byte) {
+		if hp == ecFactsURL {
+			return 200, body
+		}
+		return docs(hp, q)
+	}}
+	in := StageInput{Stage: stageSignals, Day: laneADay(t, MarketUS, day, map[string][]dspec{"AAPL": laneAPullback(260)}, "AAPL")}
+	ds := testDiscSession(t, MarketUS, cache, 10, mem, discTestAt)
+	if err := (laneADisc{}).Assemble(context.Background(), ds, &in); err != nil {
+		t.Fatal(err)
+	}
+	none := ""
+	in.LaneALogic = []LaneALogicRecord{{Symbol: "AAPL", LogicStop: &none, Missing: []string{}}} // 이전 기록은 「사유 없음」 — 이후는 적자 전환
+	dir := filepath.Join(root, "days", string(MarketUS), day, stageSignals)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "inputs.json"), []byte(jsonOf(t, in)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got := strings.Join(rescoreUS(t, root, cache, day), "\n")
+	for _, want := range []string{
+		"항목2 concept_mixed(2025 H1 revenue = Revenues · 2025 Q3 revenue = Revenues · 2026 H1 revenue = " + ecRevenue + " · 2026 Q3 revenue = " + ecRevenue + ")",
+		"배당 결과가 바뀐 종목 0",
+		"AAPL 논리 손절 | 최신 2026 Q3 | 이전 사유 없음(결측 없음) → 이후 operating_loss_turn(결측 없음) | 바뀜 | 근거 기록 2026 Q3 operating_income 기간 281일",
+		"US 2026-12-07 논리 손절 재판정 1종목: 판정이 달라진 종목 1(AAPL) · 원문이 캐시에 없는 종목 0",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("harness output lacks %q\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "dividend_yield") {
+		t.Errorf("harness printed a value taken from the price\n%s", got)
+	}
 }
 
 func rescoreList(s []string) string {

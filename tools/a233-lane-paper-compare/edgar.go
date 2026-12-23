@@ -686,6 +686,7 @@ func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts,
 		r := DiscReport{Report: ValReport{FiscalYear: a.fy, Kind: a.kind, Currency: "USD", FilingID: accn, Period: key, ObservedAt: observedAt}}
 		r.Basis = map[string]string{}
 		liabilitiesAbsent := false
+		r.FlowDays = map[string]int{}
 		for _, c := range edgarConcepts {
 			v, concept, days, reason := edgarPickOrdered(byConcept, c.concepts, accn, *a, c.flow, edgarFlowToleranceDays)
 			switch {
@@ -696,6 +697,9 @@ func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts,
 			default:
 				c.set(&r.Report, &v)
 				r.Basis[c.field] = concept
+				if c.flow {
+					r.FlowDays[c.field] = days
+				}
 				if c.flow && edgarOutsideNarrow(days, a.quarters) {
 					if r.WideDays == nil {
 						r.WideDays = map[string]int{}

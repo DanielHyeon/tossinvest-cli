@@ -1,0 +1,162 @@
+5.2 US 채점 · 논리 손절 — 개념 섞임 결측 · 전년 기간 차이 결측 · 논리 손절 근거 기록(design D10 165) RED → GREEN 기록
+시작 HEAD 0dd23caa5 · 2026-12-23 · 실 API 호출 0 · 실 캐시 읽기 0 · 시험 문서는 전부 합성
+
+■ RED 1 — 값(생산 코드를 고치기 전, edgar_concepts_basis_test.go 는 새 선언을 써서 빌드가 안 되므로 잠시 뺀 상태)
+$ go test ./tools/a233-lane-paper-compare/ -count=1 -run '^(TestScoreConceptMixed|TestScorePeriodLength|TestReportConceptMixed)'
+rc 1 — 네 시험 실패. 옛 코드가 섞인 개념 · 기간이 다른 전년 분기를 채점(Status:scored)했음
+--- FAIL: TestScoreConceptMixedShapes (0.05s)
+    edgar_concepts_mixed_test.go:159: CMI shape: item 2 {Item:2 Status:scored Points:0x2f8f52598458 Reason: Missing:[] Values:map[operating_income_q:11 operating_income_q_prior_year:10 revenue_q:101 revenue_q_prior_year:100] Note:}
+        want missing concept_mixed map[2025 H1 revenue:Revenues 2025 Q3 revenue:Revenues 2026 H1 revenue:RevenueFromContractWithCustomerExcludingAssessedTax 2026 Q3 revenue:RevenueFromContractWithCustomerExcludingAssessedTax]
+    edgar_concepts_mixed_test.go:159: CMI shape: subtotal 0x2f8f52598d00 missing [], want no subtotal and item2_concept_mixed
+    edgar_concepts_mixed_test.go:159: CMI shape: item 3 {Item:3 Status:scored Points:0x2f8f52598bc0 Reason: Missing:[] Values:map[operating_margin_ttm:43/403 roe:23/400] Note:}
+        want missing concept_mixed map[2025 FY revenue:Revenues 2025 Q3 revenue:Revenues 2026 H1 revenue:RevenueFromContractWithCustomerExcludingAssessedTax 2026 Q1 revenue:RevenueFromContractWithCustomerExcludingAssessedTax 2026 Q3 revenue:RevenueFromContractWithCustomerExcludingAssessedTax]
+    edgar_concepts_mixed_test.go:159: CMI shape: subtotal 0x2f8f52598d00 missing [], want no subtotal and item3_concept_mixed
+    edgar_concepts_mixed_test.go:159: only net income changes concept → item 2 stays: item 3 {Item:3 Status:scored Points:0x2f8f52416930 Reason: Missing:[] Values:map[operating_margin_ttm:43/403 roe:23/400] Note:}
+        want missing concept_mixed map[2025 FY net_income_owners:NetIncomeLossAvailableToCommonStockholdersBasic 2025 Q3 net_income_owners:NetIncomeLossAvailableToCommonStockholdersBasic 2026 H1 net_income_owners:NetIncomeLoss 2026 Q1 net_income_owners:NetIncomeLoss 2026 Q3 net_income_owners:NetIncomeLoss]
+    edgar_concepts_mixed_test.go:159: only net income changes concept → item 2 stays: subtotal 0x2f8f52416a70 missing [], want no subtotal and item3_concept_mixed
+    edgar_concepts_mixed_test.go:159: mixed in a report only item 3 reads → item 2 stays: item 3 {Item:3 Status:scored Points:0x2f8f527574b8 Reason: Missing:[] Values:map[operating_margin_ttm:43/403 roe:23/400] Note:}
+        want missing concept_mixed map[2025 FY revenue:RevenueFromContractWithCustomerExcludingAssessedTax 2025 Q3 revenue:RevenueFromContractWithCustomerExcludingAssessedTax 2026 H1 revenue:RevenueFromContractWithCustomerExcludingAssessedTax 2026 Q1 revenue:Revenues 2026 Q3 revenue:RevenueFromContractWithCustomerExcludingAssessedTax]
+    edgar_concepts_mixed_test.go:159: mixed in a report only item 3 reads → item 2 stays: subtotal 0x2f8f527575f8 missing [], want no subtotal and item3_concept_mixed
+    edgar_concepts_mixed_test.go:159: mixed in a report only item 2 reads → item 3 stays: item 2 {Item:2 Status:scored Points:0x2f8f52726ee8 Reason: Missing:[] Values:map[operating_income_q:11 operating_income_q_prior_year:10 revenue_q:101 revenue_q_prior_year:100] Note:}
+        want missing concept_mixed map[2025 H1 revenue:Revenues 2025 Q3 revenue:RevenueFromContractWithCustomerExcludingAssessedTax 2026 H1 revenue:RevenueFromContractWithCustomerExcludingAssessedTax 2026 Q3 revenue:RevenueFromContractWithCustomerExcludingAssessedTax]
+    edgar_concepts_mixed_test.go:159: mixed in a report only item 2 reads → item 3 stays: subtotal 0x2f8f52727790 missing [], want no subtotal and item2_concept_mixed
+--- FAIL: TestScorePeriodLengthMismatch (0.06s)
+    edgar_concepts_mixed_test.go:214: 63 days last year · 119 this year: item 2 {Item:2 Status:scored Points:0x2f8f52667808 Reason: Missing:[] Values:map[operating_income_q:11 operating_income_q_prior_year:10 revenue_q:101 revenue_q_prior_year:100] Note:}
+        want missing period_length_mismatch map[operating_income_q_days:119 operating_income_q_days_diff:56 operating_income_q_prior_year_days:63 revenue_q_days:119 revenue_q_days_diff:56 revenue_q_prior_year_days:63]
+    edgar_concepts_mixed_test.go:214: 63 days last year · 119 this year: subtotal 0x2f8f526c6130 missing [], want no subtotal and item2_period_length_mismatch
+    edgar_concepts_mixed_test.go:214: 119 days last year · 63 this year: item 2 {Item:2 Status:scored Points:0x2f8f52537c78 Reason: Missing:[] Values:map[operating_income_q:11 operating_income_q_prior_year:10 revenue_q:101 revenue_q_prior_year:100] Note:}
+        want missing period_length_mismatch map[operating_income_q_days:63 operating_income_q_days_diff:56 operating_income_q_prior_year_days:119 revenue_q_days:63 revenue_q_days_diff:56 revenue_q_prior_year_days:119]
+    edgar_concepts_mixed_test.go:214: 119 days last year · 63 this year: subtotal 0x2f8f5260e5a0 missing [], want no subtotal and item2_period_length_mismatch
+    edgar_concepts_mixed_test.go:214: difference 8 (99 vs 91): item 2 {Item:2 Status:scored Points:0x2f8f526f4278 Reason: Missing:[] Values:map[operating_income_q:11 operating_income_q_prior_year:10 revenue_q:101 revenue_q_prior_year:100] Note:}
+        want missing period_length_mismatch map[operating_income_q_days:99 operating_income_q_days_diff:8 operating_income_q_prior_year_days:91 revenue_q_days:99 revenue_q_days_diff:8 revenue_q_prior_year_days:91]
+    edgar_concepts_mixed_test.go:214: difference 8 (99 vs 91): subtotal 0x2f8f526f4b20 missing [], want no subtotal and item2_period_length_mismatch
+    edgar_concepts_mixed_test.go:214: year-to-date is equal, the quarter alone differs by 8: item 2 {Item:2 Status:scored Points:0x2f8f526483e8 Reason: Missing:[] Values:map[operating_income_q:11 operating_income_q_prior_year:10 revenue_q:101 revenue_q_prior_year:100] Note:}
+        want missing period_length_mismatch map[operating_income_q_days:87 operating_income_q_days_diff:8 operating_income_q_prior_year_days:95 revenue_q_days:87 revenue_q_days_diff:8 revenue_q_prior_year_days:95]
+    edgar_concepts_mixed_test.go:214: year-to-date is equal, the quarter alone differs by 8: subtotal 0x2f8f52648c90 missing [], want no subtotal and item2_period_length_mismatch
+    edgar_concepts_mixed_test.go:214: revenue only: item 2 {Item:2 Status:scored Points:0x2f8f5254b6a8 Reason: Missing:[] Values:map[operating_income_q:11 operating_income_q_prior_year:10 revenue_q:101 revenue_q_prior_year:100] Note:}
+        want missing period_length_mismatch map[operating_income_q_days:91 operating_income_q_days_diff:0 operating_income_q_prior_year_days:91 revenue_q_days:99 revenue_q_days_diff:8 revenue_q_prior_year_days:91]
+    edgar_concepts_mixed_test.go:214: revenue only: subtotal 0x2f8f5254bf50 missing [], want no subtotal and item2_period_length_mismatch
+    edgar_concepts_mixed_test.go:214: operating income only: item 2 {Item:2 Status:scored Points:0x2f8f526053f8 Reason: Missing:[] Values:map[operating_income_q:11 operating_income_q_prior_year:10 revenue_q:101 revenue_q_prior_year:100] Note:}
+        want missing period_length_mismatch map[operating_income_q_days:99 operating_income_q_days_diff:8 operating_income_q_prior_year_days:91 revenue_q_days:91 revenue_q_days_diff:0 revenue_q_prior_year_days:91]
+    edgar_concepts_mixed_test.go:214: operating income only: subtotal 0x2f8f52605ca0 missing [], want no subtotal and item2_period_length_mismatch
+--- FAIL: TestScoreConceptMixedBeforePeriodLength (0.01s)
+    edgar_concepts_mixed_test.go:222: mixed and mismatched: item 2 {Item:2 Status:scored Points:0x2f8f525375f8 Reason: Missing:[] Values:map[operating_income_q:11 operating_income_q_prior_year:10 revenue_q:101 revenue_q_prior_year:100] Note:}
+        want missing concept_mixed map[2025 Q1 revenue:Revenues 2026 Q1 revenue:RevenueFromContractWithCustomerExcludingAssessedTax]
+    edgar_concepts_mixed_test.go:222: mixed and mismatched: subtotal 0x2f8f52537ea0 missing [], want no subtotal and item2_concept_mixed
+--- FAIL: TestReportConceptMixedAndPeriodCounts (0.02s)
+    edgar_concepts_mixed_test.go:238: lines ["US 채점 입력 근거(종목 · 일 건수 — 1순위가 아닌 길로 읽은 값, D10 164): 부채총계 유도 0 · 매출 2순위 개념 2(Revenues: CMX) · 그 밖 2순위 개념 2(net_income_owners NetIncomeLossAvailableToCommonStockholdersBasic: CMX) · 옛 ± 7일 밖 기간(실제 일수) 1(GAP: 119 · 63)" "US 공시 형식 오류 세부(종목 · 일 건수 — 종목 문서: 해석기 문구): 기록 0"]
+        want suffix " · 개념 섞임 결측 2(CMX: 항목2 · 항목3) · 전년 기간 차이 결측 1(GAP: 매출 119일 대 63일 · 영업이익 91일 대 91일)"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.145s
+FAIL
+
+■ RED 2 — 빌드(새 선언을 쓰는 시험, 생산 코드 변경 전)
+$ go test ./tools/a233-lane-paper-compare/ -count=1 -run TestLaneABases
+rc 1
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.test]
+tools/a233-lane-paper-compare/edgar_concepts_basis_test.go:21:114: r.FlowDays undefined (type *DiscReport has no field or method FlowDays)
+tools/a233-lane-paper-compare/edgar_concepts_basis_test.go:22:39: r.FlowDays undefined (type *DiscReport has no field or method FlowDays)
+tools/a233-lane-paper-compare/edgar_concepts_basis_test.go:30:7: undefined: laneABases
+tools/a233-lane-paper-compare/edgar_concepts_basis_test.go:36:17: undefined: ValBasis
+tools/a233-lane-paper-compare/edgar_concepts_basis_test.go:38:39: undefined: ValBasis
+tools/a233-lane-paper-compare/edgar_concepts_basis_test.go:39:49: undefined: ValBasis
+tools/a233-lane-paper-compare/edgar_concepts_basis_test.go:40:39: undefined: ValBasis
+tools/a233-lane-paper-compare/edgar_concepts_basis_test.go:41:45: undefined: ValBasis
+tools/a233-lane-paper-compare/edgar_concepts_basis_test.go:50:37: undefined: ValBases
+tools/a233-lane-paper-compare/edgar_concepts_basis_test.go:135:50: undefined: ValBases
+tools/a233-lane-paper-compare/edgar_concepts_basis_test.go:41:45: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [build failed]
+FAIL
+한계: edgar_concepts_basis_test.go 의 시험(논리 손절 섞임 · 근거 기록 · 리포트 논리 손절 줄)은 빌드 실패로만 RED 를 봤음.
+각 시험이 규칙 하나를 실제로 잡는지는 아래 S05 · S12 ~ S18 · S20 · S22 로 봄.
+
+■ GREEN
+$ go build -o /dev/null ./tools/a233-lane-paper-compare/          rc 0
+$ gofmt -l tools/a233-lane-paper-compare                          rc 0 · 출력 없음
+$ go vet ./tools/a233-lane-paper-compare/                         rc 0
+$ go test ./tools/a233-lane-paper-compare/ -count=1               rc 0 · ok 127.962s
+$ go test ./internal/accountbudgetruntime/ -run TestA166WiringCensus -count=1   rc 0
+첫 전체 판은 rc 1 이었음: 새 시험 TestRunUSReportHeadHasLogicNotesLine 이 usLaneARun 을 썼는데 그 픽스처의 공시 조립기(laneAUSBump)는
+논리 손절을 조립하지 않아 표지가 꺼짐(생산 조립기 laneABDisc 는 늘 켬). 표지를 켠 기록을 쓰고 다시 읽는 시험으로 고침 — 생산 코드는 안 고침.
+
+■ S 변이 — 어느 시험이 잡는지(2026-12-23, 구현자가 확인)
+방법: 하네스 목록(analysis/harness/review4_mutation/mutate_edgar_concepts.py)의 앵커 · 변이 글자를 `go test -overlay` 로 넣어 지정 시험만 돌림.
+실제 파일은 안 바뀜 · 메모리 상한 6 GB. 무변이 대조군: 지정 시험 10개 전부 PASS. CAUGHT = 지정 시험이 전부 실패.
+S18 은 둘(S18a 개념 · S18b 일수)로 나눔. S22(리포트 줄 배선)는 설계 목록에 없고 구현 뒤 더함. S 항목의 뜻은 하네스 목록에 있음.
+S01 CAUGHT rc 1 fail ['TestScoreConceptMixedShapes']
+S02 CAUGHT rc 1 fail ['TestScoreConceptMixedShapes']
+S03 CAUGHT rc 1 fail ['TestScoreConceptMixedShapes']
+S04 CAUGHT rc 1 fail ['TestScoreConceptMixedShapes']
+S05 CAUGHT rc 1 fail ['TestLogicStopConceptMixed', 'TestScoreEvaluateFull']
+S06 CAUGHT rc 1 fail ['TestScorePeriodLengthMismatch']
+S07 CAUGHT rc 1 fail ['TestScorePeriodLengthMismatch']
+S08 CAUGHT rc 1 fail ['TestScorePeriodLengthMismatch']
+S09 CAUGHT rc 1 fail ['TestScorePeriodLengthMismatch']
+S10 CAUGHT rc 1 fail ['TestScorePeriodLengthMismatch']
+S11 CAUGHT rc 1 fail ['TestScoreConceptMixedBeforePeriodLength']
+S12 CAUGHT rc 1 fail ['TestAssembleUSLogicStopBasis', 'TestLogicStopConceptMixed']
+S13 CAUGHT rc 1 fail ['TestAssembleUSLogicStopBasis', 'TestLogicStopConceptMixed']
+S14 CAUGHT rc 1 fail ['TestAssembleUSLogicStopBasis']
+S15 CAUGHT rc 1 fail ['TestAssembleUSLogicStopBasis']
+S16 CAUGHT rc 1 fail ['TestAssembleUSLogicStopBasis']
+S17 CAUGHT rc 1 fail ['TestLaneABases', 'TestScorePeriodLengthMismatch']
+S18a CAUGHT rc 1 fail ['TestLaneABases', 'TestScoreConceptMixedShapes']
+S18b CAUGHT rc 1 fail ['TestLaneABases', 'TestScorePeriodLengthMismatch']
+S19 CAUGHT rc 1 fail ['TestScoreConceptMixedShapes', 'TestScorePeriodLengthMismatch']
+S20 CAUGHT rc 1 fail ['TestAssembleUSLogicStopBasis']
+S21 CAUGHT rc 1 fail ['TestReportConceptMixedAndPeriodCounts', 'TestReportUSInputNotesLines']
+S22 CAUGHT rc 1 fail ['TestRunUSReportHeadHasLogicNotesLine']
+
+■ 기존 항목 M · N · R — 같은 방법(지정 시험만)
+N07 은 판 올림(2026-12-23b)으로 앵커가 사라져 새 판 글자로 고침. 나머지 41개는 앵커 그대로 1회. 뜻이 사라진 변이 없음.
+control rc 0 fail [] pass 8 / 8
+M01 CAUGHT rc 1 fail ['TestEdgarFlowDurationTolerance']
+M02 CAUGHT rc 1 fail ['TestEdgarFlowDurationTolerance']
+M03 CAUGHT rc 1 fail ['TestEdgarFlowDurationTolerance']
+M04 CAUGHT rc 1 fail ['TestEdgarFlowDurationTolerance']
+M05 CAUGHT rc 1 fail ['TestEdgarWideDaysRecorded']
+M06 CAUGHT rc 1 fail ['TestEdgarWideDaysRecorded']
+M07 CAUGHT rc 1 fail ['TestEdgarWideDaysRecorded']
+M08 CAUGHT rc 1 fail ['TestEdgarDPSDurationStaysNarrow']
+M09 CAUGHT rc 1 fail ['TestEdgarSecondConcepts']
+M10 CAUGHT rc 1 fail ['TestEdgarSecondConcepts']
+M11 CAUGHT rc 1 fail ['TestEdgarSecondConcepts']
+M12 CAUGHT rc 1 fail ['TestEdgarSecondConcepts']
+M13 CAUGHT rc 1 fail ['TestEdgarSecondConcepts']
+M14 CAUGHT rc 1 fail ['TestEdgarDerivedLiabilities']
+M15 CAUGHT rc 1 fail ['TestEdgarDerivedLiabilities']
+M16 CAUGHT rc 1 fail ['TestEdgarDerivedLiabilities']
+M17 CAUGHT rc 1 fail ['TestEdgarDerivedLiabilities']
+M18 CAUGHT rc 1 fail ['TestEdgarDerivedLiabilities']
+M19 CAUGHT rc 1 fail ['TestEdgarDerivedLiabilities']
+M20 CAUGHT rc 1 fail ['TestEdgarDerivedLiabilities']
+M21 CAUGHT rc 1 fail ['TestEdgarDerivedLiabilities']
+M22 CAUGHT rc 1 fail ['TestLaneAInputNotes']
+M23 CAUGHT rc 1 fail ['TestLaneAInputNotes']
+M24 CAUGHT rc 1 fail ['TestLaneAInputNotes']
+M25 CAUGHT rc 1 fail ['TestLaneAInputNotes']
+M26 CAUGHT rc 1 fail ['TestAssembleLaneAUSFormatDetail']
+M27 CAUGHT rc 1 fail ['TestAssembleLaneAUSFormatDetail']
+M28 CAUGHT rc 1 fail ['TestReportUSInputNotesLines']
+rc 0
+control rc 0 fail [] pass 7 / 7
+N01 CAUGHT rc 1 fail ['TestLaneAInputNotes']
+N02 CAUGHT rc 1 fail ['TestAssembleLaneAUSInputNotes']
+N03 CAUGHT rc 1 fail ['TestAssembleLaneAUSFormatDetail']
+N04 CAUGHT rc 1 fail ['TestAssembleLaneAUSFormatDetail']
+N05 CAUGHT rc 1 fail ['TestRunUSReportHeadHasInputNotesLines']
+N06 CAUGHT rc 1 fail ['TestEdgarWideDaysOnlyOnFlows']
+N07 CAUGHT rc 1 fail ['TestRulesPastEditionFilesKept']
+N08 CAUGHT rc 1 fail ['TestEdgarDerivedLiabilities']
+rc 0
+control rc 0 fail [] pass 8 / 8
+R01 CAUGHT rc 1 fail ['TestEdgarDerivedLiabilitiesPerReport']
+R02 CAUGHT rc 1 fail ['TestEdgarDerivedLiabilities']
+R03 CAUGHT rc 1 fail ['TestEdgarLSECountsTowardAccessions']
+R04 CAUGHT rc 1 fail ['TestEdgarFlowDurationTolerance']
+R05 CAUGHT rc 1 fail ['TestEdgarWideDaysRecorded']
+R06 CAUGHT rc 1 fail ['TestAssembleLaneAUSInputNotes', 'TestDerivedLiabilitiesNotedOnlyWhenScored', 'TestLaneAInputNotes']
+rc 0
+
+하네스 앵커: 65개 전부 대상 파일에 정확히 1회(기존 42 + S 23), 식별자 중복 없음.
+안 한 것: 하네스 전체 판(분리 워크트리 · 도구 시험 전체 · 앞뒤 대조군)은 안 돌림 — Manager 몫.

@@ -246,7 +246,7 @@ func TestRunUSReportHeadHasInputNotesLines(t *testing.T) {
 	_, _, w := usLaneARun(t, false, false)
 	rep := reportOf(t, w, "2026-12-08")
 	for _, want := range []string{
-		"- US 채점 입력 근거(종목 · 일 건수 — 1순위가 아닌 길로 읽은 값, D10 164): 부채총계 유도 0 · 매출 2순위 개념 0 · 그 밖 2순위 개념 0 · 옛 ± 7일 밖 기간(실제 일수) 0\n",
+		"- US 채점 입력 근거(종목 · 일 건수 — 1순위가 아닌 길로 읽은 값과 개념 · 기간이 안 맞아 둔 결측, D10 164 · 165): 부채총계 유도 0 · 매출 2순위 개념 0 · 그 밖 2순위 개념 0 · 옛 ± 7일 밖 기간(실제 일수) 0 · 개념 섞임 결측 0 · 전년 기간 차이 결측 0\n",
 		"- US 공시 형식 오류 세부(종목 · 일 건수 — 종목 문서: 해석기 문구): 기록 0\n",
 	} {
 		if !strings.Contains(rep, want) {
@@ -274,8 +274,8 @@ func TestReportUSInputNotesLines(t *testing.T) {
 		st("2026-12-23", pep, LaneAScore{Symbol: "HON", InputNotes: []LaneAInputNote{{Period: "2026 Q3", Field: "total_liabilities", Basis: formula}}}),
 	}}}
 	want := []string{
-		"US 채점 입력 근거(종목 · 일 건수 — 1순위가 아닌 길로 읽은 값, D10 164): 부채총계 유도 2(" + formula + ": HON · UPS) · 매출 2순위 개념 2(Revenues: PEP) · " +
-			"그 밖 2순위 개념 1(net_income_owners " + ecIncome2 + ": CMI) · 옛 ± 7일 밖 기간(실제 일수) 2(PEP: 167 · 83)",
+		"US 채점 입력 근거(종목 · 일 건수 — 1순위가 아닌 길로 읽은 값과 개념 · 기간이 안 맞아 둔 결측, D10 164 · 165): 부채총계 유도 2(" + formula + ": HON · UPS) · 매출 2순위 개념 2(Revenues: PEP) · " +
+			"그 밖 2순위 개념 1(net_income_owners " + ecIncome2 + ": CMI) · 옛 ± 7일 밖 기간(실제 일수) 2(PEP: 167 · 83) · 개념 섞임 결측 0 · 전년 기간 차이 결측 0",
 		"US 공시 형식 오류 세부(종목 · 일 건수 — 종목 문서: 해석기 문구): 기록 1(ALAB companyfacts: companyfacts: Liabilities 3 accn or val shape)",
 	}
 	if got := w2bLines(r.usInputNotesLines); !slices.Equal(got, want) {
@@ -283,7 +283,7 @@ func TestReportUSInputNotesLines(t *testing.T) {
 	}
 	r.st[MarketUS] = []loaded{st("2026-12-22", LaneAScore{Symbol: "TSLA"})}
 	want = []string{
-		"US 채점 입력 근거(종목 · 일 건수 — 1순위가 아닌 길로 읽은 값, D10 164): 부채총계 유도 0 · 매출 2순위 개념 0 · 그 밖 2순위 개념 0 · 옛 ± 7일 밖 기간(실제 일수) 0",
+		"US 채점 입력 근거(종목 · 일 건수 — 1순위가 아닌 길로 읽은 값과 개념 · 기간이 안 맞아 둔 결측, D10 164 · 165): 부채총계 유도 0 · 매출 2순위 개념 0 · 그 밖 2순위 개념 0 · 옛 ± 7일 밖 기간(실제 일수) 0 · 개념 섞임 결측 0 · 전년 기간 차이 결측 0",
 		"US 공시 형식 오류 세부(종목 · 일 건수 — 종목 문서: 해석기 문구): 기록 0",
 	}
 	if got := w2bLines(r.usInputNotesLines); !slices.Equal(got, want) {

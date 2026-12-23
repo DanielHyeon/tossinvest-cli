@@ -173,6 +173,8 @@ type DiscReport struct {
 	Basis map[string]string `json:"basis,omitempty"`
 	// WideDays 는 항목 → 흐름 값의 실제 기간(일)임(EDGAR 만) — 옛 허용 폭 ± 7일 밖에서 받아들인 값만 적음(사람 승인 2026-12-23, D10 164).
 	WideDays map[string]int `json:"wide_duration_days,omitempty"`
+	// FlowDays 는 항목 → 받아들인 흐름 값 전부의 실제 기간(일)임(EDGAR 만) — 전년 같은 분기와 길이를 견주는 데 씀(laneABases). 기록에 싣지 않음.
+	FlowDays map[string]int `json:"-"`
 }
 
 // 결측 사유.

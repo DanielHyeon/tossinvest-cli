@@ -71,6 +71,16 @@ type ValFact struct {
 	ObservedAt string `json:"observed_at"`
 }
 
+// ValBasis 는 보고서 항목 값 하나의 근거임: 값을 읽은 개념 이름과 흐름 값의 실제 기간(일 — 시점 값은 0). 출처가 개념을 고르는 EDGAR 만 있음.
+type ValBasis struct {
+	Concept string
+	Days    int
+}
+
+// ValBases 는 접수번호(ValReport.FilingID) → 항목 이름(valItem.name) → 근거임. nil 이면 근거를 모르는 출처(KR — 계정 하나로 고정)라 개념 · 기간 검사를 하지 않음.
+// 기록(JSON)에 싣지 않음 — 판정에만 쓰고, 남길 것은 결과(ScoreItem.Values · input_notes)에 적음(사람 결정 2026-12-23, D10 165).
+type ValBases map[string]map[string]ValBasis
+
 // ValInput 은 종목 하나의 적정가 계산 입력임. LatestQuarter 는 최근 분기(1~4, 4 = 사업보고서).
 type ValInput struct {
 	Symbol           string      `json:"symbol"`
@@ -283,6 +293,32 @@ func (vr *valReader) take() ([]ValFact, []string) {
 	facts = slices.CompactFunc(facts, func(a, b ValFact) bool { return a == b })
 	sort.Strings(missing)
 	return facts, slices.Compact(missing)
+}
+
+// valMixedConcepts 는 실제로 읽은 값들(valReader.take 의 사실 목록)을 항목 이름별로 묶어, 개념이 하나로 같지 않은 이름의 「기간 항목」 → 개념을 전부 돌려줌(빈 표 = 섞임 없음).
+// 서로 다른 개념의 값을 빼거나 견주면 회사가 바뀐 것이 아니라 정의가 바뀐 차이를 실적으로 읽게 됨(사람 결정 1, D10 165).
+// 읽기 규칙(전년 동기 · 누적 차감 · TTM)을 여기 다시 쓰지 않음 — 읽은 목록을 그대로 받음. 근거를 넘겼는데 그 값의 근거가 없으면 같다고 확인할 수 없어 섞임 쪽으로 닫음.
+func valMixedConcepts(facts []ValFact, basis ValBases) map[string]string {
+	out := map[string]string{}
+	if basis == nil {
+		return out
+	}
+	first, mixed := map[string]string{}, map[string]bool{}
+	for _, f := range facts {
+		c := basis[f.FilingID][f.Name].Concept
+		if _, seen := first[f.Name]; !seen {
+			first[f.Name] = c
+		}
+		if c == "" || c != first[f.Name] {
+			mixed[f.Name] = true
+		}
+	}
+	for _, f := range facts {
+		if mixed[f.Name] {
+			out[f.Period+" "+f.Name] = basis[f.FilingID][f.Name].Concept
+		}
+	}
+	return out
 }
 
 // valCheckLatest 는 최근 분기 번호를 확인함.

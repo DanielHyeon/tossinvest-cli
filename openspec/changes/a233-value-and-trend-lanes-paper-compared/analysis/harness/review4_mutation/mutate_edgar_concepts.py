@@ -8,6 +8,8 @@ M01 ~ M28 은 시험을 쓰기 전에 정한 목록이다(analysis/tdd/5.2-edgar
 N01 ~ N08 은 구현 뒤에 더했다(배선 · 해 수 상수 · 판 글자 · 시점 값) — 「시험 전에 정함」 이 아니다.
 R01 ~ 은 적대 리뷰(2026-12-23) 뒤에 더함 — R01 · R03 ~ R05 는 그 리뷰에서 살아남은 변이, R02 는 그 리뷰로 고친 음수 뺄셈을 옛 동작으로 되돌리는 변이,
 R06 은 그 리뷰로 좁힌 부채총계 근거 기록을 옛 범위로 되돌리는 변이다.
+S01 ~ S21 은 사람 결정 셋(개념 섞임 · 전년 기간 차이 · 논리 손절 근거 기록, D10 165)의 변이다 — 뜻은 시험을 쓰기 전에 정했고(design D10 165) 앵커와 변이 글자는 구현 뒤에 적었다.
+S18 은 「개념 또는 일수」 라 둘(S18a · S18b)로 나눴다. S22 는 새 리포트 줄의 배선이라 구현 뒤에 더했다(N05 와 같은 꼴). N07 의 앵커는 판 올림 2026-12-23b 에 맞췄다.
 첫 판(029fde5c8, 36개)에서 M21 은 빌드 실패(INVALID — 쓰이지 않는 frac)였다. 변이 글자를 빌드되는 꼴(자릿수 × 0)로 고쳐 M21 만 다시 돌렸다.
 변이마다 도구 시험 전체를 돌린다(좁히지 않음).
 """
@@ -19,6 +21,7 @@ r4 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(r4)
 
 ED, NOTES, LA, REP, RNOTES = "edgar.go", "assemble_lanea_notes.go", "assemble_lanea.go", "report.go", "report_input_notes.go"
+SC, VAL, LS, LOGIC = "score.go", "valuation.go", "logicstop.go", "assemble_lanea_logic.go"
 T_TOL = ["TestEdgarFlowDurationTolerance"]
 T_WIDE = ["TestEdgarWideDaysRecorded"]
 T_DPS = ["TestEdgarDPSDurationStaysNarrow"]
@@ -64,6 +67,32 @@ HEADS = "\tfor _, facts := range byConcept {\n"
 FLOW_TOL = "accn, *a, c.flow, edgarFlowToleranceDays)\n"
 LAST_ONLY = "\t\t\tif f == edgarLiabilitiesField && i != len(reports)-1 {\n"
 
+# ── S: 개념 섞임 · 전년 기간 차이 · 논리 손절 근거(D10 165) ──
+T_MIX = ["TestScoreConceptMixedShapes"]
+T_LEN = ["TestScorePeriodLengthMismatch"]
+T_ORD = ["TestScoreConceptMixedBeforePeriodLength"]
+T_LSM = ["TestLogicStopConceptMixed"]
+T_LSA = ["TestAssembleUSLogicStopBasis"]
+T_CNT = ["TestReportConceptMixedAndPeriodCounts"]
+MIX2 = "\t\tif mixed := valMixedConcepts(read, in.Basis); len(mixed) > 0 {\n\t\t\titem2 ="
+MIX3 = MIX2.replace("item2", "item3")
+LEN2 = "\t\t} else if days, over := scoreGrowthDays(in); over {\n\t\t\titem2 = scoreUnfit(2, ScoreReasonPeriodLength, days)\n"
+BRANCH2 = MIX2 + " scoreUnfit(2, ScoreReasonConceptMixed, mixed)\n" + LEN2
+SWAP2 = (
+    "\t\tif days, over := scoreGrowthDays(in); over {\n\t\t\titem2 = scoreUnfit(2, ScoreReasonPeriodLength, days)\n"
+    "\t\t} else if mixed := valMixedConcepts(read, in.Basis); len(mixed) > 0 {\n\t\t\titem2 = scoreUnfit(2, ScoreReasonConceptMixed, mixed)\n"
+)
+FIRST = "\t\tif _, seen := first[f.Name]; !seen {\n\t\t\tfirst[f.Name] = c\n\t\t}\n\t\tif c == \"\" || c != first[f.Name] {\n"
+ONE = '\t\tif _, seen := first[""]; !seen {\n\t\t\tfirst[""] = c\n\t\t}\n\t\tif c == "" || c != first[""] {\n'
+FACTS = "\tfirst, mixed := map[string]string{}, map[string]bool{}\n\tfor _, f := range facts {\n"
+OVER = "\t\tover = over || diff > scoreQuarterDaysDiffMax\n"
+SUBQ = "\t\t\tif in.LatestQuarter > 1 {\n\t\t\t\td -= toDate(year, in.LatestQuarter-1)\n\t\t\t}\n"
+LSMIX = "\tif len(valMixedConcepts(res.OperatingFacts, in.Basis)) > 0 {\n\t\tturn, undecided = false, true\n"
+LNOTE = "\t\tif n.Field == valItemOperating.name {\n\t\t\tout = append(out, n)\n"
+READ = "\t\tif slices.ContainsFunc(read, func(f ValFact) bool { return f.FilingID == r.Report.FilingID }) {\n"
+FLOWDAY = "\t\t\t\tif c.flow {\n\t\t\t\t\tr.FlowDays[c.field] = days\n"
+BASE = "\t\t\tm[f] = ValBasis{Concept: c, Days: r.FlowDays[f]}\n"
+
 r4.M = [
     # ── 기간 허용 폭 ──
     ("M01", "tool", ED, "\tedgarFlowToleranceDays = 28\n", "\tedgarFlowToleranceDays = 7\n", T_TOL, "재무 항목 허용 폭 28 → 7(되돌림)"),
@@ -104,7 +133,7 @@ r4.M = [
     ("N04", "tool", LA, "\t\tlaneANoteFormat(&rec, discDocCompanyFacts, err)\n", "", T_FMT, "companyfacts 의 형식 오류 세부를 싣지 않음(배선)"),
     ("N05", "tool", REP, "\tr.usInputNotesLines(line)\n", "", ["TestRunUSReportHeadHasInputNotesLines"], "리포트 머리에 새 두 줄을 싣지 않음(배선)"),
     ("N06", "tool", ED, WIDE_IF, "\t\t\t\tif edgarOutsideNarrow(days, a.quarters) {\n", ["TestEdgarWideDaysOnlyOnFlows"], "시점 값에도 일수 기록을 붙임"),
-    ("N07", "tool", "rules_dump.go", 'const rulesMirrorEdition = "2026-12-23"', 'const rulesMirrorEdition = "2026-12-21b"', ["TestRulesPastEditionFilesKept"], "판 글자를 앞 판으로 되돌림"),
+    ("N07", "tool", "rules_dump.go", 'const rulesMirrorEdition = "2026-12-23b"', 'const rulesMirrorEdition = "2026-12-23"', ["TestRulesPastEditionFilesKept"], "판 글자를 앞 판으로 되돌림"),
     ("N08", "tool", ED, "\tfor _, c := range []string{edgarInventoryConcept, edgarLSEConcept} {\n", "\tfor _, c := range []string{edgarInventoryConcept} {\n", T_DER, "부채와 자본 합계 개념을 읽지 않음"),
     # ── 적대 리뷰(2026-12-23) 뒤에 더한 것 ──
     ("R01", "tool", ED, LOOP + LOOP_BODY + "\t\tliabilitiesAbsent := false\n", "\tliabilitiesAbsent := false\n" + LOOP + LOOP_BODY, ["TestEdgarDerivedLiabilitiesPerReport"], "「Liabilities 없음」 표지를 루프 밖에 선언(앞 보고서 것이 뒤로 샘)"),
@@ -113,6 +142,30 @@ r4.M = [
     ("R04", "tool", ED, FLOW_TOL, 'accn, *a, c.flow, map[bool]int{true: edgarFlowToleranceDays, false: edgarNarrowToleranceDays}[c.field == "revenue"])\n', T_TOL, "영업이익 · 순이익만 옛 폭 7"),
     ("R05", "tool", ED, WIDE_IF, WIDE_IF.replace("c.flow &&", 'c.field == "revenue" &&'), T_WIDE, "일수 기록을 매출에만 남김"),
     ("R06", "tool", NOTES, LAST_ONLY, LAST_ONLY.replace("i != len(reports)-1", "i < 0"), T_NOTE + T_ASM + ["TestDerivedLiabilitiesNotedOnlyWhenScored"], "부채총계 근거를 모든 보고서에서 적음"),
+    # ── 사람 결정 셋(D10 165) ──
+    ("S01", "tool", SC, MIX2, MIX2.replace("len(mixed) > 0", "len(mixed) < 0"), T_MIX, "항목 2 의 섞임 검사 삭제"),
+    ("S02", "tool", SC, MIX3, MIX3.replace("len(mixed) > 0", "len(mixed) < 0"), T_MIX, "항목 3 의 섞임 검사 삭제"),
+    ("S03", "tool", VAL, FIRST, ONE, T_MIX, "섞임 판정이 항목 이름을 가르지 않음"),
+    ("S04", "tool", VAL, FACTS, FACTS.replace("range facts", "range facts[:min(2, len(facts))]"), T_MIX, "섞임 판정이 처음 두 값만 봄"),
+    ("S05", "tool", VAL, "\tif basis == nil {\n", "\tif false {\n", ["TestScoreEvaluateFull"] + T_LSM, "근거 없는 입력(KR)에서도 검사가 걸림"),
+    ("S06", "tool", SC, "\tscoreQuarterDaysDiffMax = 7\n", "\tscoreQuarterDaysDiffMax = 8\n", T_LEN, "기간 문턱 7 → 8"),
+    ("S07", "tool", SC, OVER, OVER.replace("diff >", "diff >="), T_LEN, "기간 비교 > → >="),
+    ("S08", "tool", SC, SUBQ, "", T_LEN, "단독 분기 대신 누적 일수를 견줌"),
+    ("S09", "tool", SC, OVER, OVER.replace("diff >", "it.name != valItemOperating.name && diff >"), T_LEN, "기간 검사에서 영업이익 생략"),
+    ("S10", "tool", SC, OVER, OVER.replace("diff >", "it.name != valItemRevenue.name && diff >"), T_LEN, "기간 검사에서 매출 생략"),
+    ("S11", "tool", SC, BRANCH2, SWAP2, T_ORD, "사유 순서 뒤집기(기간이 섞임보다 먼저)"),
+    ("S12", "tool", LS, LSMIX, LSMIX.replace("> 0", "< 0"), T_LSM + T_LSA, "논리 손절의 섞임 검사 삭제"),
+    ("S13", "tool", LS, LSMIX, LSMIX.replace("turn, undecided = false, true", "undecided = true"), T_LSM + T_LSA, "섞임인데 적자 전환 사유가 그대로 나감"),
+    ("S14", "tool", NOTES, LNOTE, LNOTE.replace("\t\t\tout =", '\t\t\tn.Basis = ""\n\t\t\tout ='), T_LSA, "논리 손절 근거에서 2순위 개념 생략"),
+    ("S15", "tool", NOTES, LNOTE, LNOTE.replace("\t\t\tout =", "\t\t\tn.Days = 0\n\t\t\tout ="), T_LSA, "논리 손절 근거에서 일수 생략"),
+    ("S16", "tool", NOTES, READ, READ.replace("if slices", "if true || slices"), T_LSA, "논리 손절 근거가 판정이 읽지 않은 보고서도 적음"),
+    ("S17", "tool", ED, FLOWDAY, FLOWDAY.replace("if c.flow {", "if c.flow && edgarOutsideNarrow(days, a.quarters) {"), ["TestLaneABases"] + T_LEN, "해석이 옛 폭 밖 일수만 담음(안쪽 일수 누락)"),
+    ("S18a", "tool", NOTES, BASE, "\t\t\t_ = c\n\t\t\tm[f] = ValBasis{Days: r.FlowDays[f]}\n", ["TestLaneABases"] + T_MIX, "근거 묶음이 개념을 싣지 않음"),
+    ("S18b", "tool", NOTES, BASE, "\t\t\tm[f] = ValBasis{Concept: c}\n", ["TestLaneABases"] + T_LEN, "근거 묶음이 일수를 싣지 않음"),
+    ("S19", "tool", LA, ", Basis: laneABases(ef.Reports)})\n", "})\n", T_MIX + T_LEN, "채점 조립이 근거를 넘기지 않음"),
+    ("S20", "tool", LOGIC, "reports, laneABases(ef.Reports))\n", "reports, nil)\n", T_LSA, "논리 손절 조립이 근거를 넘기지 않음"),
+    ("S21", "tool", RNOTES, 'mixed.part("개념 섞임 결측"), length.part("전년 기간 차이 결측"),', "", T_CNT + T_LINE, "리포트 줄의 섞임 · 기간 차이 건수 누락"),
+    ("S22", "tool", REP, "\tr.usLogicNotesLine(line)\n", "", ["TestRunUSReportHeadHasLogicNotesLine"], "논리 손절 근거 줄이 리포트 머리에 안 붙음"),
 ]
 
 if __name__ == "__main__":

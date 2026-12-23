@@ -403,7 +403,7 @@ func TestL1USDecideSyntheticInputs(t *testing.T) {
 		{"loss continues", lsSeq("-1", "-1", "-1", "-1", "-5"), `""`},
 	}
 	for _, cs := range cases {
-		res, err := laneALogicUSDecide(2026, 1, lsReports(t, "", cs.qs...))
+		res, err := laneALogicUSDecide(2026, 1, lsReports(t, "", cs.qs...), nil)
 		if err != nil || l1StopText(res.Reason) != cs.want || res.CB != nil {
 			t.Errorf("%s: %s %v (cb %v), want %s", cs.name, l1StopText(res.Reason), err, res.CB, cs.want)
 		}

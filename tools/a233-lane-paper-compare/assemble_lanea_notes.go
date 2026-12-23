@@ -7,6 +7,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"slices"
 )
 
 // laneANotedFields 는 근거를 기록하는 항목임 — 채점(항목 2 · 3 · 4)이 읽는 재무 항목. 자본 쪽 개념 선택은 D10 53 의 옛 규칙이라 적지 않음.
@@ -40,6 +41,37 @@ func laneAInputNotes(reports []DiscReport, lastFY int) []LaneAInputNote {
 			if n.Basis != "" || n.Days != 0 {
 				out = append(out, n)
 			}
+		}
+	}
+	return out
+}
+
+// laneABases 는 해석한 보고서들의 근거를 판정 함수가 읽는 모양(접수번호 → 항목 → 개념 · 일수)으로 묶음(D10 165 (가)).
+func laneABases(reports []DiscReport) ValBases {
+	out := ValBases{}
+	for _, r := range reports {
+		m := map[string]ValBasis{}
+		for f, c := range r.Basis {
+			m[f] = ValBasis{Concept: c, Days: r.FlowDays[f]}
+		}
+		out[r.Report.FilingID] = m
+	}
+	return out
+}
+
+// laneALogicNotes 는 US 논리 손절 ① 의 근거 기록임(사람 결정 2 — 2순위 개념 이름 · 옛 ± 7일 밖 실제 일수). read 는 ① 이 실제로 읽은 값들
+// (LogicStopResult.OperatingFacts)이고, 그 보고서의 영업이익만 적음 — 판정에 안 쓴 보고서 · 항목이 근거처럼 보이지 않게 함.
+func laneALogicNotes(reports []DiscReport, read []ValFact, lastFY int) []LaneAInputNote {
+	var used []DiscReport
+	for _, r := range reports {
+		if slices.ContainsFunc(read, func(f ValFact) bool { return f.FilingID == r.Report.FilingID }) {
+			used = append(used, r)
+		}
+	}
+	var out []LaneAInputNote
+	for _, n := range laneAInputNotes(used, lastFY) { // ① 이 읽는 해(최신 회계연도와 그 전 해)는 채점과 같음
+		if n.Field == valItemOperating.name {
+			out = append(out, n)
 		}
 	}
 	return out

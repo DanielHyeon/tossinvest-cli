@@ -1,0 +1,29 @@
+{
+  "file": "tools/a233-lane-paper-compare/score.go",
+  "source_sha256": "6ae572302c9e01659403e2cfe2c1c30fce2b4572c4c2a19e4fdb28498aeea012",
+  "package": "main",
+  "function": "scoreUnfit",
+  "signature": "scoreUnfit(params=3, results=1)",
+  "start": {
+    "line": 133,
+    "column": 1
+  },
+  "end": {
+    "line": 135,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 134,
+        "column": 2
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

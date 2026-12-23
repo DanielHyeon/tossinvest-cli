@@ -638,6 +638,6 @@ func laneAScoreUS(ctx context.Context, ds *discSession, ciks map[string]int, sym
 		rec.DPSBasis = ef.DPSBasis
 	}
 	rec.InputNotes = append(rec.InputNotes, laneAInputNotes(ef.Reports, last.FiscalYear)...)
-	rec.score(ScoreInput{Symbol: sym, LatestFiscalYear: last.FiscalYear, LatestQuarter: usQuarterOf[last.Kind], Reports: reports, DPS: ef.DPS, ObservedPrice: price})
+	rec.score(ScoreInput{Symbol: sym, LatestFiscalYear: last.FiscalYear, LatestQuarter: usQuarterOf[last.Kind], Reports: reports, DPS: ef.DPS, ObservedPrice: price, Basis: laneABases(ef.Reports)})
 	return rec.done(), sub, subWhy, nil
 }
