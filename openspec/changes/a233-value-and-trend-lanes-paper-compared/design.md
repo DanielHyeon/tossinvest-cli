@@ -2025,6 +2025,35 @@
       - 그 밖: ELV 의 `dps_duration_mismatch`(주당 배당의 연간 기간 검사)는 보지 않았다.
       - **제안(사람 결정 대기)**: (가) 매출 2순위에 `Revenues` 추가. (나) `Liabilities` 가 없을 때 부채총계 = `LiabilitiesAndStockholdersEquity` − 자본총계로 유도(임시 자본이 부채 쪽에 들어가 부채비율이 높게 나오는 보수 방향). (다) 지배주주 순이익 2순위에 `NetIncomeLossAvailableToCommonStockholdersBasic` 추가(우선주 배당만큼 작아지는 보수 방향). (라) 기간 허용 폭을 ± 7일에서 ± 28일로 넓힘 — 분기 수별 구간이 63 ~ 119 · 154 ~ 210 · 245 ~ 301 · 336 ~ 392일로 서로 겹치지 않는다. (마) 형식 오류의 세부 사유를 기록에 남김(출력만 바뀜 — ALAB · VG 를 가르려면 필요). 영업이익 대체 · 20-F · 40-F 읽기는 제안하지 않는다(결측 유지).
       - 제안을 다 넣었을 때의 효과(Manager 추정 — 돌려 보지 않음): 결측이 풀리는 종목 UPS · HON · CIEN · CMI · PEP 5 → 평가 15 / 24. 일부만 풀리는 종목 ELV(배당) · KR(2025 FY) · ROK(영업이익). 그대로인 종목 ALNY · CNQ · WPM · AER · ALAB · VG.
+164. **EDGAR 채점 입력 규칙 변경 — 제안 다섯 반영 · 규칙 판 2026-12-23(2026-12-23, 사람 승인, 코드 `029fde5c8`)**.
+      - 사람의 승인(2026-12-23, 원문): 「제안 1~5 전부 승인합니다. 도구 코드에 반영해 주세요. 다만 2번(부채총계 fallback)은 사용 여부와 산식을, 4번(기간 허용 폭 ±28일)은 기존 ±7일 밖으로 벗어난 실제 일수를 출력·측정 기록에 남겨 주세요. ROK 영업이익과 20-F/40-F는 제안대로 결측 유지하고, ELV의 `dps_duration_mismatch`는 후속 확인 항목으로 남겨 주세요. 반영 후 오프라인 회귀/캐시 재채점으로 10종목→15종목 추정을 실측해 보고해 주세요.」 제안 1 ~ 5 는 D10 163 의 (가) ~ (마)다.
+      - 바꾼 것(전부 `tools/a233-lane-paper-compare` — 생산 매매 코드 0줄):
+        (가) 매출 2순위 개념 `Revenues`(`edgar.go` `edgarConcepts`).
+        (나) `Liabilities` 가 그 기말에 없으면 부채총계 = `LiabilitiesAndStockholdersEquity` − 자본총계(`edgarDerivedLiabilities`). 근거(`Basis`)에 산식 글자를 적는다 — 예 `LiabilitiesAndStockholdersEquity - StockholdersEquity`. 자본총계가 결측이거나 합계가 그 기말에 없으면 결측이고(0 으로 채우지 않음), 합계가 충돌이면 `value_conflict` 다.
+        (다) 지배주주 순이익 2순위 개념 `NetIncomeLossAvailableToCommonStockholdersBasic`.
+        (라) 재무 항목(매출 · 영업이익 · 순이익)의 기간 허용 폭 ± 7일 → ± 28일(`edgarFlowToleranceDays`). 옛 폭 밖에서 받아들인 값은 실제 일수를 `DiscReport.WideDays` 에 적는다.
+        (마) 근거 기록: 채점 기록에 `input_notes`(`LaneAScore.InputNotes` — 보고서 · 항목 · 근거 · 일수 · 형식 오류의 해석기 문구)를 더하고, 리포트 머리에 두 줄(「US 채점 입력 근거」 · 「US 공시 형식 오류 세부」)을 더했다. 기록이 없으면 `omitempty` 라 옛 기록 바이트와 같다.
+      - Manager 가 정한 것 넷(사람 지시 아님 — 이의가 오면 그 답으로 바꾼다):
+        ① **주당 배당의 기간 허용 폭은 ± 7일 그대로 둔다**(`edgarDPS` 가 `edgarNarrowToleranceDays` 를 넘김). 승인 문장이 ELV 의 `dps_duration_mismatch` 를 「후속 확인 항목」 으로 남기라고 했으므로, 배당까지 넓혀 그 결측을 확인 없이 바꾸지 않았다. 캐시 재채점에서 배당 결과가 바뀐 종목은 0 이다.
+        ② 2순위 개념은 1순위가 그 기말에 「없을」 때만 쓴다(`edgarPickOrdered` 의 옛 규칙 그대로). 1순위가 충돌이거나 기간이 안 맞으면 2순위로 가리지 않고 결측이다.
+        ③ 부채총계 유도는 `Liabilities` 의 사유가 `concept_absent` 일 때만 한다. 빼는 자본총계는 그 보고서가 고른 값이다(1순위 `StockholdersEquity`, 없으면 비지배지분 포함 개념).
+        ④ 근거 기록은 채점이 읽는 보고서(최신 회계연도와 그 전 해)의 재무 네 항목(매출 · 영업이익 · 순이익 · 부채총계)만 적는다.
+      - 유지(사람 지시): ROK 의 영업이익과 20-F · 40-F 회사(CNQ · WPM · AER)는 결측 그대로. ELV 의 `dps_duration_mismatch` 는 후속 확인 항목 — 이번에 보지 않았다.
+      - 규칙 판: `2026-12-21b` → `2026-12-23`(sha256 앞 12자 `240059ced1c4`). 거울 키는 그대로이고 판정을 바꾸는 코드가 들어와 판 글자만 올렸다(D10 132 (아)). 앞 판 파일은 그대로 있고 `rulesPastEditions` 에 더했다. 새 코드로 기존 시험용 상태 폴더(옛 판으로 쓴 여섯 단계)를 `verify` 하면 rc 0 「6 단계 바이트 동일」 이다 — `verify` 는 단계 입력의 채점 기록을 읽고 공시를 다시 조립하지 않는다.
+      - **캐시 재채점 실측**(외부 호출 0 — 측정 파일 `analysis/measurements/5.2-edgar-concepts-rescore-2026-12-23.txt`, 하네스 `cache_rescore_test.go`): 2026-12-22 US 후보 24종목에서 결측 없는 종목 **10 → 15**. 추정(D10 163)과 같다. 풀린 종목은 PEP · UPS · HON · CMI · CIEN. 원래 채점되던 10종목의 기록은 그대로이고, 배당 결과가 바뀐 종목은 0 이다.
+        - 부채총계 유도를 쓴 종목: UPS · HON · ROK(읽은 보고서 전부) · NXPI(2025 FY 하나 — 채점이 읽는 최신 보고서가 아니라 점수는 그대로). 산식은 전부 `LiabilitiesAndStockholdersEquity - StockholdersEquity`.
+        - 옛 ± 7일 밖에서 받아들인 기간: PEP 83 · 167 · 251일(기준보다 8 · 15 · 22일 짧음), KR 111 · 195일(기준보다 20 · 13일 김).
+        - 남은 결측 9: ELV(배당) · ROK(영업이익) · KR(2025 FY 를 두 접수가 주장) · ALNY(2026 Q1 자료 없음) · AER(20-F) · CNQ · WPM · ALAB · VG(형식 오류 — 원문이 캐시에 없어 재채점 불가. ALAB · VG 의 세부 사유는 다음 실호출부터 `input_notes` 에 남는다).
+      - **남은 위험**(측정 파일 3절 — 두 길이 「둘 다 있는」 자리의 값 대조, `edgar_concept_agree.py`, 캐시의 20개 회사):
+        - 부채총계 유도: 같은 자리 824 · 유도가 큰 자리 949(보수 방향) · **유도가 작은 자리 194(회사 3 — 전부 5% 미만)**. 유도가 작으면 부채비율이 낮게 읽힌다. 문턱(100% · 200%) 바로 위의 회사가 문턱 아래로 읽힐 수 있다. 유도를 쓴 종목은 리포트와 기록에 이름이 남는다.
+        - 매출 `Revenues`: 같은 자리 139 · 다른 자리 170(대부분 `Revenues` 가 더 크고 전부 5% 미만). 한 회사 안에서 해마다 길이 섞이면(CMI — 2025 는 `Revenues`, 2026 은 1순위) 전년 대비 증가율이 그 차이만큼 틀어질 수 있다.
+        - 지배주주 순이익 2순위: 같은 자리 237 · 다른 자리 373(대부분 2순위가 더 작음 — ROE 가 낮게 나오는 보수 방향, 10 자리는 5% 이상).
+        - 이 수치는 두 길이 다 있는 회사에서 잰 참고다. 2순위만 있는 회사의 차이는 직접 잴 수 없다.
+        - 개념을 더 읽으므로(`Revenues` · `LiabilitiesAndStockholdersEquity` 등) 「버린 접수가 최신 보고서보다 늦다」(`latest_report_dropped`)에 걸리는 종목이 늘 수 있다(채점하지 않는 보수 방향). 캐시 20개 회사에서는 0 이었다.
+      - 절차 어긋남(사실대로): 구현을 시험보다 먼저 썼다. RED 는 구현 전 커밋(`abd9b0eba`)의 임시 작업 폴더에서 따로 확인했다(`analysis/tdd/5.2-edgar-concepts-red.txt` — 값 시험 셋 실패 · 새 선언 시험은 빌드 실패). 변이 목록 M01 ~ M28 은 시험보다 먼저 썼고, N01 ~ N08 은 구현 뒤에 더했다.
+      - 검증: 도구 패키지 시험 rc 0(132.0초) · `TestA166WiringCensus` rc 0 · `go vet` rc 0 · gofmt 변경 없음. 변이 판(분리 작업 폴더 · 커밋 `029fde5c8` 고정 · 메모리 상한 6G · 변이마다 도구 시험 전체 · 대조군 앞뒤 GREEN): 변이 36(미리 정한 28 + 구현 뒤 8) **CAUGHT 36 · 살아남은 것 0**. 본 판에서 35 가 잡혔고, 하나(소수 자릿수 버림)는 변이 글자가 빌드되지 않아 무효였다 — 빌드되는 꼴로 고쳐 그것만 다시 돌려 잡혔다. 그 앞에 시작 둘을 무효로 버렸다(기대 커밋 값 오타 · `-trimpath` 로 대조군 RED — 둘 다 변이 0개 실행). 기록 `analysis/mutation/5.2-edgar-concepts-mutation-2026-12-23.txt`.
+      - FLM: `not-applicable` — 이 change 가 새로 만든 도구의 함수다. 선례대로 바꾼 함수 일곱의 before · after 와 새 함수 여섯의 after AST 를 `analysis/ast-evidence/5.2-edgar-concepts--*.json` 에 남겼다. 변이 원장은 위 판으로 갈음하고, 다중 적대 리뷰는 `not-applicable`(도구 코드 — 비례 원칙) — Manager 가 diff 를 직접 읽었다(review §89).
+      - 다음 실호출(D10 160 ② — 2026-12-24 06:31 KST, 실행 날짜 2026-12-23)부터 새 규칙 판으로 돈다. 일회용 타이머는 새 코드 커밋을 기준으로 다시 등록했다.
 
 
 ## D12. `run` 배선 — 로트 분할과 기술 결정(Manager, 2026-12-07)

@@ -1,0 +1,74 @@
+5.2 EDGAR 채점 입력 규칙 변경(design D10 164) — 변이 판 기록 (2026-12-23 KST)
+
+하네스: analysis/harness/review4_mutation/mutate_edgar_concepts.py (틀은 옆 mutate.py — 대조군 앞뒤 · 원복 sha256 대조 · 변이마다 도구 시험 전체)
+자리: 분리 작업 폴더 TossOS.worktrees/a233-ec-r4-mut (커밋 029fde5c8 고정, 끝난 뒤 지움) · 메모리 상한 6G(systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue) · 전용 GOCACHE.
+목록: M01 ~ M28 은 시험을 쓰기 전에 정함(analysis/tdd/5.2-edgar-concepts-mutation-list.txt). N01 ~ N08 은 구현 뒤에 더함.
+
+== 무효로 버린 시작 둘(변이 0개 실행 — 채택한 결과 없음) ==
+1) 기대 커밋 값 오타 — 하네스가 시작 전에 멈춤:
+HEAD 029fde5c8a4acafbd5422bbbffb20d29a508aa80 != 기대 029fde5c8ce4cafbd5422bbbffb20d29a508aa80
+mut rc=1
+2) GOFLAGS=-trimpath 를 줌 — 소스 경로를 읽는 시험이 경로를 못 찾아 대조군(앞)이 RED, 하네스가 「판 무효」 로 멈춤:
+시작 2026-12-23 08:54:30 KST HEAD 029fde5c8a4acafbd5422bbbffb20d29a508aa80 DISK 여유 330.5 GB 변이 36
+대조군 앞: census rc 0 · 도구 시험 rc 1 실패 ['TestBacktestReachOffline', 'TestFetchReachIsSeparate', 'TestOfficialCallCapComesFromMaxCallsFlag', 'TestOfficialClientNamesEqualWhitelist', 'TestOfficialClosureHasNoForbiddenPackages', 'TestOfficialForbiddenListCoversEveryWriteMethod', 'TestOfficialNoOrderMethodNamedInSource', 'TestOfficialOpenReachedOnlyThroughRecorder', 'TestOfficialOrder
+대조군이 GREEN 이 아님 — 판 무효
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	1.293s
+
+mut rc=1
+
+== 본 판(36개, -trimpath 없음) — 출력 원문 ==
+시작 2026-12-23 08:57:11 KST HEAD 029fde5c8a4acafbd5422bbbffb20d29a508aa80 DISK 여유 330.1 GB 변이 36
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+M01 | tool | 재무 항목 허용 폭 28 → 7(되돌림) | CAUGHT | 실패 3: TestEdgarDurationConstants, TestEdgarFlowDurationTolerance, TestEdgarWideDaysRecorded
+M02 | tool | 재무 항목 허용 폭 28 → 29 | CAUGHT | 실패 3: TestEdgarDurationConstants, TestEdgarFlowDurationTolerance, TestEdgarWideDaysRecorded
+M03 | tool | 아래쪽 경계 비교 < → <= | CAUGHT | 실패 3: TestEdgarDPSDurationStaysNarrow, TestEdgarFlowDurationTolerance, TestEdgarWideDaysRecorded
+M04 | tool | 위쪽 경계 비교 > → >= | CAUGHT | 실패 3: TestEdgarDPSDurationStaysNarrow, TestEdgarFlowDurationTolerance, TestEdgarWideDaysRecorded
+M05 | tool | 옛 폭 밖 기록 문턱 7 → 28 | CAUGHT | 실패 1: TestEdgarWideDaysRecorded
+M06 | tool | 옛 폭 밖 기록 문턱 7 → 0 | CAUGHT | 실패 4: TestAssembleLaneAUSFormatDetail, TestAssembleLaneAUSInputNotes, TestEdgarWideDaysRecorded, TestRunUSReportHeadHasInputNotesLines
+M07 | tool | 기록 일수를 실제 일수 대신 기준 일수로 | CAUGHT | 실패 1: TestEdgarWideDaysRecorded
+M08 | tool | 주당 배당 허용 폭 7 → 28 | CAUGHT | 실패 1: TestEdgarDPSDurationStaysNarrow
+M09 | tool | 매출 2순위 Revenues 삭제 | CAUGHT | 실패 3: TestAssembleLaneAUSFormatDetail, TestAssembleLaneAUSInputNotes, TestEdgarSecondConcepts
+M10 | tool | 매출 개념 순서 뒤바꿈 | CAUGHT | 실패 5: TestAssembleLaneAUSFormatDetail, TestAssembleLaneAUSInputNotes, TestEdgarSecondConcepts, TestLaneAInputNotes, TestRunUSReportHeadHasInputNotesLines
+DISK 여유 329.7 GB
+M11 | tool | 지배주주 순이익 2순위 삭제 | CAUGHT | 실패 2: TestAssembleLaneAUSInputNotes, TestEdgarSecondConcepts
+M12 | tool | 지배주주 순이익 개념 순서 뒤바꿈 | CAUGHT | 실패 5: TestAssembleLaneAUSFormatDetail, TestAssembleLaneAUSInputNotes, TestEdgarSecondConcepts, TestLaneAInputNotes, TestRunUSReportHeadHasInputNotesLines
+M13 | tool | 1순위 충돌을 2순위로 가림 | CAUGHT | 실패 3: TestEdgarFactsRules, TestEdgarSecondConcepts, TestEdgarUSPriorityConflictNotMasked
+M14 | tool | 유도 조건을 모든 결측 사유로 넓힘 | CAUGHT | 실패 1: TestEdgarDerivedLiabilities
+M15 | tool | Liabilities 가 있어도 유도 값을 씀 | CAUGHT | 실패 1: TestEdgarDerivedLiabilities
+M16 | tool | 뺄셈 방향 뒤바꿈 | CAUGHT | 실패 2: TestAssembleLaneAUSInputNotes, TestEdgarDerivedLiabilities
+M17 | tool | 자본총계 대신 지배주주 자본을 뺌 | CAUGHT | 실패 1: TestEdgarDerivedLiabilities
+M18 | tool | 자본총계 결측을 0 으로 보고 유도 | CAUGHT | 실패 1: TestEdgarDerivedLiabilities
+M19 | tool | 합계가 충돌이면 첫 값을 씀 | CAUGHT | 실패 1: TestEdgarDerivedLiabilities
+M20 | tool | 근거 글자에 고정 자본 개념 이름 | CAUGHT | 실패 1: TestEdgarDerivedLiabilities
+DISK 여유 329.2 GB
+M21 | tool | 소수 자릿수를 버림 | INVALID | 빌드 실패: tools/a233-lane-paper-compare/edgar.go:519:2: declared and not used: frac
+M22 | tool | 2순위 · 유도 근거를 기록하지 않음 | CAUGHT | 실패 2: TestAssembleLaneAUSInputNotes, TestLaneAInputNotes
+M23 | tool | 1순위 개념에도 근거 기록 | CAUGHT | 실패 4: TestAssembleLaneAUSFormatDetail, TestAssembleLaneAUSInputNotes, TestLaneAInputNotes, TestRunUSReportHeadHasInputNotesLines
+M24 | tool | 일수 기록을 남기지 않음 | CAUGHT | 실패 1: TestLaneAInputNotes
+M25 | tool | 기록 대상 회계연도 거름을 없앰 | CAUGHT | 실패 1: TestLaneAInputNotes
+M26 | tool | 형식 오류 세부를 기록하지 않음 | CAUGHT | 실패 1: TestAssembleLaneAUSFormatDetail
+M27 | tool | 형식 오류가 아닌 실패에도 세부를 기록 | CAUGHT | 실패 1: TestAssembleLaneAUSFormatDetail
+M28 | tool | 리포트 건수를 종목 · 일이 아니라 기록 수로 셈 | CAUGHT | 실패 1: TestReportUSInputNotesLines
+N01 | tool | 기록 대상 해 수 1 → 0(전년 보고서가 빠짐) | CAUGHT | 실패 1: TestLaneAInputNotes
+N02 | tool | 채점 기록에 근거 기록을 싣지 않음(배선) | CAUGHT | 실패 1: TestAssembleLaneAUSInputNotes
+DISK 여유 328.8 GB
+N03 | tool | 접수 목록 문서의 형식 오류 세부를 싣지 않음(배선) | CAUGHT | 실패 1: TestAssembleLaneAUSFormatDetail
+N04 | tool | companyfacts 의 형식 오류 세부를 싣지 않음(배선) | CAUGHT | 실패 1: TestAssembleLaneAUSFormatDetail
+N05 | tool | 리포트 머리에 새 두 줄을 싣지 않음(배선) | CAUGHT | 실패 1: TestRunUSReportHeadHasInputNotesLines
+N06 | tool | 시점 값에도 일수 기록을 붙임 | CAUGHT | 실패 1: TestEdgarWideDaysOnlyOnFlows
+N07 | tool | 판 글자를 앞 판으로 되돌림 | CAUGHT | 실패 2: TestReportGoldenAndDeterministic, TestRulesPastEditionFilesKept
+N08 | tool | 부채와 자본 합계 개념을 읽지 않음 | CAUGHT | 실패 2: TestAssembleLaneAUSInputNotes, TestEdgarDerivedLiabilities
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-23 10:19:08 KST DISK 여유 328.5 GB 집계 {"CAUGHT": 35, "INVALID": 1} git status: ''
+mut rc=0
+
+== M21 다시 돌림 — 출력 원문 ==
+까닭: 본 판의 M21 은 빌드 실패(INVALID — 변이가 frac 을 안 쓰게 만들어 컴파일이 안 됨)라 잡힌 것으로 치지 않는다. 변이 글자를 빌드되는 꼴(자릿수 × 0)로 고쳐 M21 만 다시 돌렸다.
+시작 2026-12-23 10:19:22 KST HEAD 029fde5c8a4acafbd5422bbbffb20d29a508aa80 DISK 여유 328.5 GB 변이 1
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+M21 | tool | 소수 자릿수를 버림 | CAUGHT | 실패 1: TestEdgarDerivedLiabilities
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-23 10:26:01 KST DISK 여유 328.5 GB 집계 {"CAUGHT": 1} git status: ''
+
+== 집계 ==
+변이 36: CAUGHT 36(본 판 35 + M21 다시 돌림 1) · SURVIVED 0 · 지정 시험 밖 0 · panic 0. 대조군은 두 판 모두 앞뒤 GREEN. 디스크 여유 330.1 → 328.5 GB.

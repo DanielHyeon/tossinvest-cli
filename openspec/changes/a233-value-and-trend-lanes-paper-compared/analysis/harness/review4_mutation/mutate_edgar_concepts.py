@@ -6,6 +6,7 @@
 틀(대조군 앞뒤 · 원복 sha256 대조 · 판정)은 옆 파일 mutate.py 의 것을 그대로 쓰고 목록만 바꾼다(-I 라 경로로 직접 싣는다).
 M01 ~ M28 은 시험을 쓰기 전에 정한 목록이다(analysis/tdd/5.2-edgar-concepts-mutation-list.txt, 2026-12-23). 앵커는 구현 뒤에 적었다.
 N01 ~ N08 은 구현 뒤에 더했다(배선 · 해 수 상수 · 판 글자 · 시점 값) — 「시험 전에 정함」 이 아니다.
+첫 판(029fde5c8, 36개)에서 M21 은 빌드 실패(INVALID — 쓰이지 않는 frac)였다. 변이 글자를 빌드되는 꼴(자릿수 × 0)로 고쳐 M21 만 다시 돌렸다.
 변이마다 도구 시험 전체를 돌린다(좁히지 않음).
 """
 import importlib.util
@@ -71,7 +72,7 @@ r4.M = [
     ("M18", "tool", ED, EQ_NIL, '\tif equity == nil {\n\t\tzero := "0"\n\t\tequity = &zero\n\t}\n', T_DER, "자본총계 결측을 0 으로 보고 유도"),
     ("M19", "tool", ED, LSE_PICK, LSE_PICK + '\tif reason == "value_conflict" {\n\t\tfor _, f := range lse {\n\t\t\tif f.Accn == accn && f.End == a.end && f.Start == nil {\n\t\t\t\ttotal, reason = string(f.Val), ""\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t}\n', T_DER, "합계가 충돌이면 첫 값을 씀"),
     ("M20", "tool", ED, BASIS, '\treturn v, edgarLSEConcept + " - StockholdersEquity", ""\n', T_DER, "근거 글자에 고정 자본 개념 이름"),
-    ("M21", "tool", ED, FRAC, "\treturn new(big.Rat).Sub(x, y).FloatString(0), nil\n", T_DER, "소수 자릿수를 버림"),
+    ("M21", "tool", ED, FRAC, "\treturn new(big.Rat).Sub(x, y).FloatString(max(frac(a), frac(b)) * 0), nil\n", T_DER, "소수 자릿수를 버림"),
     # ── 채점 기록 · 리포트 ──
     ("M22", "tool", NOTES, NB, '\t\t\tif b := r.Basis[f]; false && b != primary[f] {\n', T_NOTE, "2순위 · 유도 근거를 기록하지 않음"),
     ("M23", "tool", NOTES, NB, '\t\t\tif b := r.Basis[f]; b != "" {\n', T_NOTE, "1순위 개념에도 근거 기록"),

@@ -1,0 +1,99 @@
+5.2 EDGAR 채점 입력 규칙 변경 — 캐시 재채점 실측 (2026-12-23 KST, design D10 164)
+
+사람 요청(2026-12-23): 「반영 후 오프라인 회귀/캐시 재채점으로 10종목→15종목 추정을 실측해 보고해 주세요.」
+코드: a233 기능 브랜치 HEAD 029fde5c8(규칙 판 2026-12-23). 외부 호출 0 — 2026-12-23 06:31 KST 실호출(D10 162)이 남긴 공시 캐시와 상태 폴더를 읽기만 했다.
+경로는 가렸다: <시험용> = 시험용 상태 · 캐시 폴더. 값 · 가격 · 점수는 찍지 않았다(종목 · 사유 · 개념 이름 · 일수 · 건수만).
+
+== 1. 캐시 재채점 (2026-12-22 US 신호 단계 후보 24종목) ==
+명령: A233_RESCORE_STATE=<시험용>/state A233_RESCORE_CACHE=<시험용>/disclosure-cache A233_RESCORE_DAY=2026-12-22 \
+      go test ./tools/a233-lane-paper-compare/ -run TestCacheRescoreUS -count=1 -v   (rc 0)
+방법: 그 신호 단계 inputs.json 이 기록한 옛 채점(lane_a_scores)과, 같은 날 캐시 원문(companyfacts · submissions)을 지금 코드로 다시 채점한 결과를 종목별로 견줌.
+      관측가는 그 단계 입력의 D 일 종가. 캐시 전용 세션(요청이 나갈 자리 없음 · 파일을 쓰지 않음).
+      「같음」 = 근거 기록(새 필드)과 실적 구간 까닭(다른 조립 단계가 붙임)을 뺀 기록 바이트가 옛 기록과 같음.
+커밋 전 작업 트리에서 돌린 출력과 줄마다 같다(실행 시간만 다름).
+출력 원문:
+=== RUN   TestCacheRescoreUS
+    cache_rescore_test.go:118: TSLA | 최신 2026 Q3 | 옛 결측 없음 | 새 결측 없음 | 새 결측 항목 없음 | 같음 | 근거 기록 없음
+    cache_rescore_test.go:118: PEP | 최신 2026 Q3 | 옛 결측 item2_input_missing; item3_input_missing | 새 결측 없음 | 새 결측 항목 없음 | 바뀜 | 근거 기록 2025 Q1 revenue = Revenues 기간 83일; 2025 Q1 operating_income 기간 83일; 2025 Q1 net_income_owners 기간 83일; 2025 H1 revenue = Revenues 기간 167일; 2025 H1 operating_income 기간 167일; 2025 H1 net_income_owners 기간 167일; 2025 Q3 revenue = Revenues 기간 251일; 2025 Q3 operating_income 기간 251일; 2025 Q3 net_income_owners 기간 251일; 2025 FY revenue = Revenues; 2026 Q1 revenue = Revenues 기간 83일; 2026 Q1 operating_income 기간 83일; 2026 Q1 net_income_owners 기간 83일; 2026 H1 revenue = Revenues 기간 167일; 2026 H1 operating_income 기간 167일; 2026 H1 net_income_owners 기간 167일; 2026 Q3 revenue = Revenues 기간 251일; 2026 Q3 operating_income 기간 251일; 2026 Q3 net_income_owners 기간 251일
+    cache_rescore_test.go:118: UPS | 최신 2026 Q3 | 옛 결측 item4_input_missing | 새 결측 없음 | 새 결측 항목 없음 | 바뀜 | 근거 기록 2025 Q1 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2025 H1 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2025 Q3 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2025 FY total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2026 Q1 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2026 H1 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2026 Q3 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity
+    cache_rescore_test.go:118: CNQ | 최신  | 옛 결측 companyfacts_unmeasured_shape | 새 결측 companyfacts_backfill_no_original | 새 결측 항목 없음 | 원문이 캐시에 없음(재채점 불가) | 근거 기록 없음
+    cache_rescore_test.go:118: MCO | 최신 2026 Q3 | 옛 결측 없음 | 새 결측 없음 | 새 결측 항목 없음 | 같음 | 근거 기록 없음
+    cache_rescore_test.go:118: ELV | 최신 2026 Q3 | 옛 결측 dps_duration_mismatch; item2_input_missing; item3_input_missing; item6_input_missing | 새 결측 dps_duration_mismatch; item6_input_missing | 새 결측 항목 항목6 input_missing(dps) | 바뀜 | 근거 기록 2025 Q1 revenue = Revenues; 2025 H1 revenue = Revenues; 2025 Q3 revenue = Revenues; 2025 FY revenue = Revenues; 2026 Q1 revenue = Revenues; 2026 H1 revenue = Revenues; 2026 Q3 revenue = Revenues
+    cache_rescore_test.go:118: INTU | 최신 2027 Q1 | 옛 결측 없음 | 새 결측 없음 | 새 결측 항목 없음 | 같음 | 근거 기록 없음
+    cache_rescore_test.go:118: HON | 최신 2026 Q3 | 옛 결측 item4_input_missing | 새 결측 없음 | 새 결측 항목 없음 | 바뀜 | 근거 기록 2025 Q1 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2025 H1 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2025 Q3 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2025 FY total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2026 Q1 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2026 H1 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2026 Q3 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity
+    cache_rescore_test.go:118: NXPI | 최신 2026 Q3 | 옛 결측 없음 | 새 결측 없음 | 새 결측 항목 없음 | 같음 | 근거 기록 2025 FY total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity
+    cache_rescore_test.go:118: CMI | 최신 2026 Q3 | 옛 결측 item2_input_missing; item3_input_missing | 새 결측 없음 | 새 결측 항목 없음 | 바뀜 | 근거 기록 2025 Q1 revenue = Revenues; 2025 Q1 net_income_owners = NetIncomeLossAvailableToCommonStockholdersBasic; 2025 H1 revenue = Revenues; 2025 H1 net_income_owners = NetIncomeLossAvailableToCommonStockholdersBasic; 2025 Q3 revenue = Revenues; 2025 Q3 net_income_owners = NetIncomeLossAvailableToCommonStockholdersBasic; 2025 FY revenue = Revenues; 2025 FY net_income_owners = NetIncomeLossAvailableToCommonStockholdersBasic; 2026 Q1 net_income_owners = NetIncomeLossAvailableToCommonStockholdersBasic; 2026 H1 net_income_owners = NetIncomeLossAvailableToCommonStockholdersBasic; 2026 Q3 net_income_owners = NetIncomeLossAvailableToCommonStockholdersBasic
+    cache_rescore_test.go:118: WPM | 최신  | 옛 결측 companyfacts_unmeasured_shape | 새 결측 companyfacts_backfill_no_original | 새 결측 항목 없음 | 원문이 캐시에 없음(재채점 불가) | 근거 기록 없음
+    cache_rescore_test.go:118: VEEV | 최신 2027 Q3 | 옛 결측 없음 | 새 결측 없음 | 새 결측 항목 없음 | 같음 | 근거 기록 없음
+    cache_rescore_test.go:118: ROK | 최신 2026 FY | 옛 결측 item2_input_missing; item3_input_missing; item4_input_missing | 새 결측 item2_input_missing; item3_input_missing | 새 결측 항목 항목2 input_missing(2025/Q3 operating_income · 2026/FY operating_income); 항목3 input_missing(2026/FY operating_income) | 바뀜 | 근거 기록 2025 Q1 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2025 H1 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2025 Q3 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2025 FY total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2026 Q1 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2026 H1 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2026 Q3 total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity; 2026 FY total_liabilities = LiabilitiesAndStockholdersEquity - StockholdersEquity
+    cache_rescore_test.go:118: KR | 최신 2026 Q3 | 옛 결측 item2_input_missing; item3_input_missing | 새 결측 item3_input_missing | 새 결측 항목 항목3 input_missing(2025/FY net_income_owners · 2025/FY operating_income · 2025/FY revenue) | 바뀜 | 근거 기록 2025 Q1 revenue 기간 111일; 2025 Q1 operating_income 기간 111일; 2025 Q1 net_income_owners 기간 111일; 2025 H1 revenue 기간 195일; 2025 H1 operating_income 기간 195일; 2025 H1 net_income_owners 기간 195일; 2026 Q1 revenue 기간 111일; 2026 Q1 operating_income 기간 111일; 2026 Q1 net_income_owners 기간 111일; 2026 H1 revenue 기간 195일; 2026 H1 operating_income 기간 195일; 2026 H1 net_income_owners 기간 195일
+    cache_rescore_test.go:118: CBRE | 최신 2026 Q3 | 옛 결측 없음 | 새 결측 없음 | 새 결측 항목 없음 | 같음 | 근거 기록 없음
+    cache_rescore_test.go:118: MLM | 최신 2026 Q3 | 옛 결측 없음 | 새 결측 없음 | 새 결측 항목 없음 | 같음 | 근거 기록 없음
+    cache_rescore_test.go:118: CIEN | 최신 2026 FY | 옛 결측 item2_input_missing; item3_input_missing | 새 결측 없음 | 새 결측 항목 없음 | 바뀜 | 근거 기록 2025 Q1 revenue = Revenues; 2025 H1 revenue = Revenues; 2025 Q3 revenue = Revenues; 2025 FY revenue = Revenues; 2026 Q1 revenue = Revenues; 2026 H1 revenue = Revenues; 2026 Q3 revenue = Revenues; 2026 FY revenue = Revenues
+    cache_rescore_test.go:118: ALAB | 최신  | 옛 결측 companyfacts_schema | 새 결측 companyfacts_backfill_no_original | 새 결측 항목 없음 | 원문이 캐시에 없음(재채점 불가) | 근거 기록 없음
+    cache_rescore_test.go:118: RMD | 최신 2027 Q1 | 옛 결측 없음 | 새 결측 없음 | 새 결측 항목 없음 | 같음 | 근거 기록 없음
+    cache_rescore_test.go:118: STLD | 최신 2026 Q3 | 옛 결측 없음 | 새 결측 없음 | 새 결측 항목 없음 | 같음 | 근거 기록 없음
+    cache_rescore_test.go:118: VG | 최신  | 옛 결측 companyfacts_schema | 새 결측 companyfacts_backfill_no_original | 새 결측 항목 없음 | 원문이 캐시에 없음(재채점 불가) | 근거 기록 없음
+    cache_rescore_test.go:118: AER | 최신  | 옛 결측 no_periodic_report | 새 결측 no_periodic_report | 새 결측 항목 없음 | 같음 | 근거 기록 없음
+    cache_rescore_test.go:118: ALNY | 최신 2026 Q3 | 옛 결측 item3_input_missing | 새 결측 item3_input_missing | 새 결측 항목 항목3 input_missing(2026/Q1 net_income_owners · 2026/Q1 operating_income · 2026/Q1 revenue) | 같음 | 근거 기록 없음
+    cache_rescore_test.go:118: MDB | 최신 2027 Q3 | 옛 결측 없음 | 새 결측 없음 | 새 결측 항목 없음 | 같음 | 근거 기록 없음
+    cache_rescore_test.go:121: US 2026-12-22 재채점 24종목: 결측 없음 옛 10 → 새 15 · 기록이 그대로인 종목 12 · 원문이 캐시에 없는 종목 4 · 배당 결과가 바뀐 종목 0
+--- PASS: TestCacheRescoreUS (1.79s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	1.794s
+
+읽는 법 · 요약:
+- 결측 없음(채점 평가) 10 → 15. 추정(D10 163)과 같다. 풀린 종목 다섯: PEP · UPS · HON · CMI · CIEN.
+- 원래 채점되던 10종목(TSLA · MCO · INTU · NXPI · VEEV · CBRE · MLM · RMD · STLD · MDB)은 기록이 그대로다.
+  NXPI 는 2025 FY 한 보고서에서 부채총계가 유도 값으로 바뀌었지만(근거 기록에 남음) 채점이 읽는 최신 보고서가 아니라 점수 기록은 같다.
+- 주당 배당 결과(근거 · dps_ 결측 · 항목 5)가 바뀐 종목 0 — 배당의 기간 허용 폭은 ± 7일 그대로다.
+- 부채총계 유도를 쓴 종목(산식은 전부 LiabilitiesAndStockholdersEquity - StockholdersEquity): UPS · HON · ROK(읽은 보고서 전부) · NXPI(2025 FY 하나).
+- 매출을 2순위 Revenues 로 읽은 종목: PEP · ELV · CIEN(읽은 보고서 전부) · CMI(2025 회계연도 넷 — 2026 은 1순위).
+- 지배주주 순이익을 2순위로 읽은 종목: CMI(2025 · 2026 전부).
+- 옛 ± 7일 밖에서 받아들인 기간(실제 일수): PEP Q1 83일 · H1 167일 · Q3 251일(2025 · 2026), KR Q1 111일 · H1 195일(2025 · 2026).
+  기준(분기 수 × 91)과의 차이: PEP −8 · −15 · −22일, KR +20 · +13일. 전부 ± 28일 안.
+- 남은 결측 9종목:
+  ELV  — dps_duration_mismatch · 항목 6(주당 배당). 후속 확인 항목(사람 지시 — 이번에 보지 않음). 매출 쪽 결측은 풀렸다.
+  ROK  — 영업이익(OperatingIncomeLoss 없음 — 사람 결정대로 결측 유지). 부채총계 결측은 풀렸다.
+  KR   — 2025 FY 를 접수번호 둘이 주장해 버려짐(설계대로) → 항목 3. 기간 쪽 결측(항목 2)은 풀렸다.
+  ALNY — companyfacts 에 2026 Q1 10-Q 사실이 없음(EDGAR 자료 공백).
+  AER  — 20-F 만 냄(no_periodic_report — 사람 결정대로 결측 유지).
+  CNQ · WPM · ALAB · VG — 형식 오류라 원문이 캐시에 저장되지 않았다(재채점 불가). 옛 사유는 CNQ · WPM unmeasured_shape, ALAB · VG schema.
+  ALAB · VG 의 세부 사유는 다음 실호출부터 input_notes 에 남는다(이번 변경 ⑤).
+
+== 2. 새 코드로 기존 상태 폴더 재검증 ==
+명령: go run ./tools/a233-lane-paper-compare verify --state <시험용>/state   (rc 0)
+verify: 6 단계 바이트 동일
+뜻: 옛 판(2026-12-21b)으로 쓰인 여섯 단계는 새 코드에서도 다시 계산이 같다. verify 는 inputs.json 의 채점 기록을 입력으로 읽고 공시를 다시 조립하지 않기 때문이다.
+리포트(report --as-of 2026-12-22, rc 0)는 268줄(앞 266줄 + 새 두 줄). 새 두 줄은 옛 기록에 근거 기록이 없어 전부 0 으로 찍힌다.
+
+== 3. 1순위 길과 2순위 길이 「둘 다 있는」 자리의 값 대조 (남은 위험의 크기) ==
+명령: python3 -I analysis/harness/first_run_count/edgar_concept_agree.py <시험용>/disclosure-cache 2026-12-22   (rc 0)
+자리 = (접수번호, 시작일, 기말)이 같은 10-K · 10-Q 사실 한 쌍. 회사는 캐시에 원문이 있는 20개.
+출력 원문:
+companyfacts 캐시 파일 20개(2026-12-22)
+매출 같음 | 자리 139 | 회사 7
+매출 다름(2순위가 작음 · 1% 미만) | 자리 2 | 회사 1
+매출 다름(2순위가 큼 · 1 ~ 5%) | 자리 119 | 회사 2
+매출 다름(2순위가 큼 · 1% 미만) | 자리 49 | 회사 3
+부채총계 같음 | 자리 824 | 회사 8
+부채총계 유도가 작음(1 ~ 5%) | 자리 21 | 회사 1
+부채총계 유도가 작음(1% 미만) | 자리 173 | 회사 3
+부채총계 유도가 큼(1 ~ 5%) | 자리 374 | 회사 8
+부채총계 유도가 큼(1% 미만) | 자리 401 | 회사 9
+부채총계 유도가 큼(5% 이상) | 자리 174 | 회사 5
+지배주주 순이익 같음 | 자리 237 | 회사 5
+지배주주 순이익 다름(2순위가 작음 · 1 ~ 5%) | 자리 52 | 회사 2
+지배주주 순이익 다름(2순위가 작음 · 1% 미만) | 자리 283 | 회사 5
+지배주주 순이익 다름(2순위가 작음 · 5% 이상) | 자리 10 | 회사 2
+지배주주 순이익 다름(2순위가 큼 · 1 ~ 5%) | 자리 4 | 회사 1
+지배주주 순이익 다름(2순위가 큼 · 1% 미만) | 자리 24 | 회사 2
+
+읽는 법:
+- 이 표는 두 길이 다 있는 회사에서 잰 것이다. 도구는 1순위가 없을 때만 2순위를 쓰므로, 2순위만 있는 회사(PEP · ELV · CIEN · UPS · HON · ROK …)의 차이는 직접 잴 수 없다 — 위 수치는 그 대신 보는 참고다.
+- 매출: 같은 자리 139, 다른 자리 170. 다른 자리는 대부분 Revenues 가 더 크고(168 / 170) 차이는 전부 5% 미만이다.
+- 지배주주 순이익: 같은 자리 237, 다른 자리 373. 다른 자리는 대부분 2순위가 더 작고(345 / 373) 그 가운데 10 자리(회사 2)는 5% 이상 작다. 작게 읽히면 ROE 가 낮게 나온다(보수 방향).
+- 부채총계: 같은 자리 824, 유도가 큰 자리 949(그 가운데 174 는 5% 이상 — 부채비율이 높게 나오는 보수 방향), 유도가 작은 자리 194(회사 3 — 전부 5% 미만, 그 가운데 21 자리는 1 ~ 5%).
+  유도가 작은 쪽은 보수 방향이 아니다. 부채비율 문턱(100% · 200%) 바로 위에 있는 회사가 문턱 아래로 읽힐 수 있다(최대 5% 미만의 차이).
+- 한 회사 안에서 해마다 길이 섞이는 경우(CMI 매출 — 2025 는 Revenues, 2026 은 1순위): 전년 대비 증가율이 두 개념의 차이만큼 틀어질 수 있다.
+  CMI 는 근거 기록에 해마다 어느 길로 읽었는지 남는다.
