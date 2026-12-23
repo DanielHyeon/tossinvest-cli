@@ -159,28 +159,31 @@ func TestEdgarForm4WindowEdge(t *testing.T) {
 // 옛 폭은 ± 7일이었음(사람 승인 2026-12-23, design D10 164 — 12 · 16주 분기 달력). 옛 경계 ± 7 · ± 8 은 이제 둘 다 통과.
 // 종류 넷(분기 수 1 ~ 4)을 다 잼. 주당 배당의 폭은 edgar_concepts_test.go 가 따로 고정함(± 7일 그대로).
 func TestEdgarFlowDurationTolerance(t *testing.T) {
-	const rev = "RevenueFromContractWithCustomerExcludingAssessedTax"
 	start := time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC)
 	kinds := []struct {
 		fp, form string
 		quarters int
 	}{{"FY", "10-K", 4}, {"Q1", "10-Q", 1}, {"Q2", "10-Q", 2}, {"Q3", "10-Q", 3}}
-	for _, k := range kinds {
-		for _, off := range []int{-29, -28, -8, -7, 7, 8, 28, 29} {
-			days := k.quarters*91 + off
-			end := start.AddDate(0, 0, days).Format("2006-01-02")
-			body := edgarSynthFacts(t, rev, "USD", edgarFact(start.Format("2006-01-02"), end, json.Number("5"), "0000000001-26-000001", 2025, k.fp, k.form, "2026-06-01"))
-			ef, err := parseEdgarFacts(body, aaplCIK, "2026-12-07", testObservedAt)
-			if err != nil || len(ef.Reports) != 1 {
-				t.Fatalf("%s %+d: reports %+v err %v", k.fp, off, ef.Reports, err)
-			}
-			r := ef.Reports[0]
-			pass := off >= -28 && off <= 28
-			if pass && (valStr(r.Report.Revenue) != "5" || slices.Contains(r.Missing, "revenue: duration_mismatch")) {
-				t.Fatalf("%s %d days (%+d): want revenue 5, got %s missing %v", k.fp, days, off, valStr(r.Report.Revenue), r.Missing)
-			}
-			if !pass && (r.Report.Revenue != nil || !slices.Contains(r.Missing, "revenue: duration_mismatch")) {
-				t.Fatalf("%s %d days (%+d): want duration_mismatch, got %s missing %v", k.fp, days, off, valStr(r.Report.Revenue), r.Missing)
+	for _, it := range ecFlowItems { // 항목마다 따로 잼 — 한 항목만 옛 폭으로 돌아가도 잡힘
+		mismatch := it.field + ": duration_mismatch"
+		for _, k := range kinds {
+			for _, off := range []int{-29, -28, -8, -7, 7, 8, 28, 29} {
+				days := k.quarters*91 + off
+				end := start.AddDate(0, 0, days).Format("2006-01-02")
+				body := edgarSynthFacts(t, it.concept, "USD", edgarFact(start.Format("2006-01-02"), end, json.Number("5"), "0000000001-26-000001", 2025, k.fp, k.form, "2026-06-01"))
+				ef, err := parseEdgarFacts(body, aaplCIK, "2026-12-07", testObservedAt)
+				if err != nil || len(ef.Reports) != 1 {
+					t.Fatalf("%s %s %+d: reports %+v err %v", it.field, k.fp, off, ef.Reports, err)
+				}
+				r := ef.Reports[0]
+				got := it.get(r.Report)
+				pass := off >= -28 && off <= 28
+				if pass && (valStr(got) != "5" || slices.Contains(r.Missing, mismatch)) {
+					t.Fatalf("%s %s %d days (%+d): want 5, got %s missing %v", it.field, k.fp, days, off, valStr(got), r.Missing)
+				}
+				if !pass && (got != nil || !slices.Contains(r.Missing, mismatch)) {
+					t.Fatalf("%s %s %d days (%+d): want duration_mismatch, got %s missing %v", it.field, k.fp, days, off, valStr(got), r.Missing)
+				}
 			}
 		}
 	}

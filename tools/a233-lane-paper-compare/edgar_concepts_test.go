@@ -42,8 +42,18 @@ func ecFlow(concept, unit string, val any, days int) ecFact {
 // ecYear 는 연간(364일) 흐름 값임.
 func ecYear(concept string, val any) ecFact { return ecFlow(concept, "USD", val, 364) }
 
-// ecParse 는 합성 사실들로 만든 companyfacts 의 회계연도 2025 보고서와 전체 해석 결과임.
-func ecParse(t *testing.T, facts ...ecFact) (*DiscReport, EdgarFacts) {
+// ecFlowItems 는 넓힌 기간 허용 폭이 걸리는 흐름 항목 셋임 — 폭 · 일수 기록 시험이 매출만 재지 않게 함.
+var ecFlowItems = []struct {
+	field, concept string
+	get            func(ValReport) *string
+}{
+	{"revenue", ecRevenue, func(v ValReport) *string { return v.Revenue }},
+	{"operating_income", "OperatingIncomeLoss", func(v ValReport) *string { return v.OperatingIncome }},
+	{"net_income_owners", ecIncome, func(v ValReport) *string { return v.NetIncomeOwners }},
+}
+
+// ecFacts 는 합성 사실들로 만든 companyfacts 의 전체 해석 결과임.
+func ecFacts(t *testing.T, facts ...ecFact) EdgarFacts {
 	t.Helper()
 	us := map[string]any{}
 	for _, f := range facts {
@@ -64,6 +74,13 @@ func ecParse(t *testing.T, facts ...ecFact) (*DiscReport, EdgarFacts) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	return ef
+}
+
+// ecParse 는 ecFacts 의 회계연도 2025 보고서와 전체 해석 결과임.
+func ecParse(t *testing.T, facts ...ecFact) (*DiscReport, EdgarFacts) {
+	t.Helper()
+	ef := ecFacts(t, facts...)
 	return usReport(t, ef, 2025, ValKindFY), ef
 }
 
@@ -132,6 +149,9 @@ func TestEdgarDerivedLiabilities(t *testing.T) {
 		{"total conflicts → missing", []ecFact{ecAt(ecLSE, 1000), ecAt(ecLSE, 1001), ecAt(eq, 400)}, "", "", "value_conflict"},
 		{"decimals keep their digits", []ecFact{ecAt(ecLSE, json.Number("10.5")), ecAt(eq, json.Number("0.25"))}, "10.25", ecLSE + " - " + eq, ""},
 		{"negative result is not clamped", []ecFact{ecAt(ecLSE, 100), ecAt(eq, 400)}, "-300", ecLSE + " - " + eq, ""},
+		// 자본 잠식 회사는 음수 자본총계를 실제로 적음 — 결측이 아니라 합계보다 큰 부채총계임.
+		{"negative equity", []ecFact{ecAt(ecLSE, 1000), ecAt(eq, -500)}, "1500", ecLSE + " - " + eq, ""},
+		{"negative total", []ecFact{ecAt(ecLSE, json.Number("-100.5")), ecAt(eq, 400)}, "-500.5", ecLSE + " - " + eq, ""},
 	} {
 		r, _ := ecParse(t, tc.facts...)
 		if got := valStr(r.Report.TotalLiabilities); (tc.value == "") != (r.Report.TotalLiabilities == nil) || (tc.value != "" && got != tc.value) {
@@ -154,6 +174,41 @@ func TestEdgarDerivedLiabilities(t *testing.T) {
 	}
 	if n != 1 || !slices.IsSorted(r.Missing) {
 		t.Errorf("missing %v: total_liabilities listed %d times or unsorted", r.Missing, n)
+	}
+}
+
+// 「Liabilities 없음」 은 보고서마다 따로 봄 — 앞 보고서가 유도여도 뒤 보고서는 자기 Liabilities 값과 근거를 씀.
+func TestEdgarDerivedLiabilitiesPerReport(t *testing.T) {
+	q1 := func(concept string, val any) ecFact {
+		return ecFact{concept, "USD", edgarFact("", "2026-03-31", val, "0000000001-26-000002", 2026, "Q1", "10-Q", "2026-05-01")}
+	}
+	fy, ef := ecParse(t, ecAt(ecLSE, 1000), ecAt("StockholdersEquity", 400),
+		q1("Liabilities", 550), q1(ecLSE, 1000), q1("StockholdersEquity", 400))
+	if got, b := valStr(fy.Report.TotalLiabilities), fy.Basis["total_liabilities"]; got != "600" || b != ecLSE+" - StockholdersEquity" {
+		t.Errorf("2025 FY: total liabilities %s basis %q, want the derived 600", got, b)
+	}
+	r := usReport(t, ef, 2026, ValKindQ1)
+	if got, b := valStr(r.Report.TotalLiabilities), r.Basis["total_liabilities"]; got != "550" || b != "Liabilities" || ecMissing(r, "total_liabilities") != "" {
+		t.Errorf("2026 Q1: total liabilities %s basis %q missing %v, want its own 550", got, b, r.Missing)
+	}
+}
+
+// 합계 개념의 사실도 접수 · 기말 계산에 들어감(Manager 결정 2026-12-23 — 닫는 쪽): 유도에 쓰는 개념이라 접수를 가리는 근거에서 빼지 않음.
+func TestEdgarLSECountsTowardAccessions(t *testing.T) {
+	base := []ecFact{ecYear(ecRevenue, 7), ecAt("Liabilities", 600)}
+	if r, _ := ecParse(t, base...); valStr(r.Report.Revenue) != "7" {
+		t.Fatalf("base revenue %s", valStr(r.Report.Revenue))
+	}
+	// 같은 (회계연도, 종류)를 주장하는 둘째 접수가 합계 사실만 가져도 두 접수를 다 버림.
+	second := ecFact{ecLSE, "USD", edgarFact("", ecFYEnd, 1000, "0000000001-26-000099", 2025, "FY", "10-K", "2026-02-02")}
+	ef := ecFacts(t, append(slices.Clone(base), second)...)
+	if want := "2025 FY: claimed by " + ecAccn + ", 0000000001-26-000099 — dropped"; len(ef.Reports) != 0 || !slices.Equal(ef.Notes, []string{want}) {
+		t.Errorf("second accession: reports %d notes %q, want none and %q", len(ef.Reports), ef.Notes, want)
+	}
+	// 같은 접수의 합계 사실이 더 늦으면 기말이 그날로 옮겨 가 옛 기말의 값은 결측임.
+	later := ecFact{ecLSE, "USD", edgarFact("", "2026-01-31", 1000, ecAccn, 2025, "FY", "10-K", "2026-02-01")}
+	if r, _ := ecParse(t, append(slices.Clone(base), later)...); r.Report.Revenue != nil || ecMissing(r, "revenue") != "concept_absent" {
+		t.Errorf("later total: revenue %s missing %v, want concept_absent", valStr(r.Report.Revenue), r.Missing)
 	}
 }
 

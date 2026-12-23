@@ -32,28 +32,29 @@ func TestEdgarDurationConstants(t *testing.T) {
 // 받아들인 흐름 값의 기간이 옛 ± 7일 밖이면 실제 일수를 적고, 안이면 적지 않음. 결측(± 28일 밖)에도 적지 않음.
 func TestEdgarWideDaysRecorded(t *testing.T) {
 	start := time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC)
-	for _, k := range []struct {
-		fp, form, kind string
-		quarters       int
-	}{{"Q1", "10-Q", ValKindQ1, 1}, {"Q2", "10-Q", ValKindH1, 2}, {"Q3", "10-Q", ValKindQ3, 3}, {"FY", "10-K", ValKindFY, 4}} {
-		for _, tc := range []struct {
-			off      int
-			recorded bool
-		}{{0, false}, {-7, false}, {7, false}, {-8, true}, {8, true}, {-28, true}, {28, true}, {-29, false}, {29, false}} {
-			days := k.quarters*91 + tc.off
-			end := start.AddDate(0, 0, days).Format(time.DateOnly)
-			body := edgarSynthFacts(t, ecRevenue, "USD", edgarFact(start.Format(time.DateOnly), end, json.Number("5"), ecAccn, 2025, k.fp, k.form, "2026-12-01"))
-			ef, err := parseEdgarFacts(body, aaplCIK, "2026-12-07", testObservedAt)
-			if err != nil {
-				t.Fatal(err)
-			}
-			r := usReport(t, ef, 2025, k.kind)
-			got, ok := r.WideDays["revenue"]
-			if ok != tc.recorded || (tc.recorded && got != days) {
-				t.Errorf("%s %d days (%+d): wide days %d recorded %v, want recorded %v with the actual days", k.fp, days, tc.off, got, ok, tc.recorded)
-			}
-			if !tc.recorded && r.WideDays != nil {
-				t.Errorf("%s %d days (%+d): wide days map %v, want none", k.fp, days, tc.off, r.WideDays)
+	for _, it := range ecFlowItems { // 항목마다 따로 잼 — 매출에만 적는 코드도 잡힘
+		for _, k := range []struct {
+			fp, form, kind string
+			quarters       int
+		}{{"Q1", "10-Q", ValKindQ1, 1}, {"Q2", "10-Q", ValKindH1, 2}, {"Q3", "10-Q", ValKindQ3, 3}, {"FY", "10-K", ValKindFY, 4}} {
+			for _, tc := range []struct {
+				off      int
+				recorded bool
+			}{{0, false}, {-7, false}, {7, false}, {-8, true}, {8, true}, {-28, true}, {28, true}, {-29, false}, {29, false}} {
+				days := k.quarters*91 + tc.off
+				end := start.AddDate(0, 0, days).Format(time.DateOnly)
+				body := edgarSynthFacts(t, it.concept, "USD", edgarFact(start.Format(time.DateOnly), end, json.Number("5"), ecAccn, 2025, k.fp, k.form, "2026-12-01"))
+				ef, err := parseEdgarFacts(body, aaplCIK, "2026-12-07", testObservedAt)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var want map[string]int
+				if tc.recorded {
+					want = map[string]int{it.field: days}
+				}
+				if r := usReport(t, ef, 2025, k.kind); !reflect.DeepEqual(r.WideDays, want) {
+					t.Errorf("%s %s %d days (%+d): wide days %v, want %v", it.field, k.fp, days, tc.off, r.WideDays, want)
+				}
 			}
 		}
 	}
@@ -67,28 +68,71 @@ func TestEdgarWideDaysOnlyOnFlows(t *testing.T) {
 }
 
 // 근거 기록은 채점이 읽는 보고서(최신 회계연도와 그 전 해)의 재무 항목만: 1순위가 아닌 근거 · 옛 폭 밖 일수. 1순위 · 자본 쪽 개념 · 더 옛 보고서는 적지 않음.
+// 부채총계 근거는 마지막(최신) 보고서 것만 — 항목 4 가 그 보고서의 부채만 읽음.
 func TestLaneAInputNotes(t *testing.T) {
 	rep := func(fy int, kind string, basis map[string]string, wide map[string]int) DiscReport {
 		return DiscReport{Report: ValReport{FiscalYear: fy, Kind: kind}, Basis: basis, WideDays: wide}
 	}
 	formula := ecLSE + " - StockholdersEquity"
-	got := laneAInputNotes([]DiscReport{
+	reports := []DiscReport{
 		rep(2024, ValKindFY, map[string]string{"revenue": "Revenues"}, map[string]int{"revenue": 371}), // 최신 2026 의 두 해 전 — 적지 않음
 		rep(2025, ValKindQ3, map[string]string{"revenue": "Revenues", "operating_income": "OperatingIncomeLoss", "total_equity": usNCIConcept}, map[string]int{"revenue": 251, "operating_income": 251}),
 		rep(2026, ValKindQ3, map[string]string{"revenue": ecRevenue, "net_income_owners": ecIncome2, "total_liabilities": formula, "total_equity": "StockholdersEquity"}, nil),
 		rep(2026, ValKindFY, map[string]string{"revenue": ecRevenue, "net_income_owners": ecIncome, "total_liabilities": "Liabilities"}, nil),
-	}, 2026)
+	}
+	got := laneAInputNotes(reports, 2026)
 	want := []LaneAInputNote{
 		{Period: "2025 Q3", Field: "revenue", Basis: "Revenues", Days: 251},
 		{Period: "2025 Q3", Field: "operating_income", Days: 251},
-		{Period: "2026 Q3", Field: "net_income_owners", Basis: ecIncome2},
-		{Period: "2026 Q3", Field: "total_liabilities", Basis: formula},
+		{Period: "2026 Q3", Field: "net_income_owners", Basis: ecIncome2}, // 2026 Q3 의 부채 유도는 최신(2026 FY)이 아니라 빠짐(적대 리뷰 2026-12-23 전에는 적었음)
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("notes\n got %+v\nwant %+v", got, want)
 	}
+	// 2026 Q3 이 최신이면 그 유도를 적음.
+	want = append(want, LaneAInputNote{Period: "2026 Q3", Field: "total_liabilities", Basis: formula})
+	if got := laneAInputNotes(reports[:3], 2026); !reflect.DeepEqual(got, want) {
+		t.Errorf("latest derived\n got %+v\nwant %+v", got, want)
+	}
 	if n := laneAInputNotes([]DiscReport{rep(2026, ValKindFY, map[string]string{"revenue": ecRevenue}, nil)}, 2026); n != nil {
 		t.Errorf("nothing to note but %+v", n)
+	}
+}
+
+// 해석기 → 근거 기록 → 리포트: 부채총계 유도는 채점이 읽는 최신 보고서가 유도일 때만 셈(사람 승인 조건 「사용 여부와 산식」).
+func TestDerivedLiabilitiesNotedOnlyWhenScored(t *testing.T) {
+	at := func(fy int, concept string, val any) ecFact {
+		if fy == 2025 {
+			return ecAt(concept, val)
+		}
+		return ecFact{concept, "USD", edgarFact("", "2026-09-30", val, "0000000001-26-000002", fy, "Q3", "10-Q", "2026-11-01")}
+	}
+	formula := ecLSE + " - StockholdersEquity"
+	for _, tc := range []struct {
+		name   string
+		tagged int // Liabilities 를 적은 회계연도 — 다른 해는 유도
+		want   []LaneAInputNote
+		line   string
+	}{
+		{"only the prior year is derived", 2026, nil, "부채총계 유도 0 · "},
+		{"the latest is derived", 2025, []LaneAInputNote{{Period: "2026 Q3", Field: "total_liabilities", Basis: formula}}, "부채총계 유도 1(" + formula + ": NX) · "},
+		{"both are derived", 0, []LaneAInputNote{{Period: "2026 Q3", Field: "total_liabilities", Basis: formula}}, "부채총계 유도 1(" + formula + ": NX) · "},
+	} {
+		var facts []ecFact
+		for _, fy := range []int{2025, 2026} {
+			facts = append(facts, at(fy, ecLSE, 1000), at(fy, "StockholdersEquity", 400))
+			if fy == tc.tagged {
+				facts = append(facts, at(fy, "Liabilities", 600))
+			}
+		}
+		notes := laneAInputNotes(ecFacts(t, facts...).Reports, 2026)
+		if !reflect.DeepEqual(notes, tc.want) {
+			t.Errorf("%s: notes %+v, want %+v", tc.name, notes, tc.want)
+		}
+		r := &reporter{st: map[Market][]loaded{MarketUS: {{ref: stageRef{day: "2026-12-22", stage: stageSignals}, in: StageInput{LaneAScores: []LaneAScore{{Symbol: "NX", InputNotes: notes}}}}}}}
+		if got := w2bLines(r.usInputNotesLines); len(got) != 2 || !strings.Contains(got[0], tc.line) {
+			t.Errorf("%s: lines %q, want %q", tc.name, got, tc.line)
+		}
 	}
 }
 
@@ -157,6 +201,10 @@ func TestAssembleLaneAUSInputNotes(t *testing.T) {
 	want := map[string]string{"revenue": "Revenues", "net_income_owners": ecIncome2, "total_liabilities": formula}
 	seen, latest := map[string]bool{}, false
 	for _, n := range a.InputNotes {
+		// 부채총계는 최신 보고서(2026 FY) 것만 — 앞 보고서들도 유도지만 항목 4 가 읽지 않음
+		if n.Field == "total_liabilities" && n.Period != "2026 FY" {
+			t.Errorf("liabilities noted for a report scoring does not read: %+v", n)
+		}
 		if want[n.Field] != n.Basis || n.Days != 0 || n.Detail != "" || !(strings.HasPrefix(n.Period, "2025 ") || strings.HasPrefix(n.Period, "2026 ")) {
 			t.Errorf("note %+v", n)
 		}

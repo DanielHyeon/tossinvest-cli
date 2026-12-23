@@ -1,0 +1,107 @@
+{
+  "file": "tools/a233-lane-paper-compare/edgar.go",
+  "source_sha256": "301b26a51165b0c6fc1339a144e393246492b0b0254daa1a9ec08edd4834ced0",
+  "package": "main",
+  "function": "edgarDerivedLiabilities",
+  "signature": "edgarDerivedLiabilities(params=5, results=3)",
+  "start": {
+    "line": 494,
+    "column": 1
+  },
+  "end": {
+    "line": 507,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 495,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 499,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 503,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 496,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 500,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 504,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 506,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 498,
+        "column": 22
+      },
+      "text": "edgarPick"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 502,
+        "column": 12
+      },
+      "text": "edgarDecimalSub"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 498,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 502,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

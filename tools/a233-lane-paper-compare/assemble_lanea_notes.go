@@ -17,18 +17,22 @@ const laneAScoreYearsBack = 1
 
 // laneAInputNotes 는 채점이 읽는 보고서들(최신 회계연도와 그 전 해)에서 근거 기록을 뽑음. 순서는 보고서 순(회계연도 · 종류) → 항목 순.
 // 항목마다 1순위 개념이 아닌 근거(2순위 이름 · 유도 산식)와 옛 허용 폭 밖 기간 일수를 한 기록에 같이 적음. 둘 다 없으면 기록 없음.
+// 부채총계는 마지막 보고서(laneAScoreUS 의 last) 것만 적음 — 항목 4 가 그 보고서의 부채만 읽어, 앞 보고서의 유도는 채점에 쓰이지 않음.
 func laneAInputNotes(reports []DiscReport, lastFY int) []LaneAInputNote {
 	primary := map[string]string{}
 	for _, c := range edgarConcepts {
 		primary[c.field] = c.concepts[0]
 	}
 	var out []LaneAInputNote
-	for _, r := range reports {
+	for i, r := range reports {
 		if r.Report.FiscalYear < lastFY-laneAScoreYearsBack {
 			continue
 		}
 		period := fmt.Sprintf("%d %s", r.Report.FiscalYear, r.Report.Kind)
 		for _, f := range laneANotedFields {
+			if f == edgarLiabilitiesField && i != len(reports)-1 {
+				continue
+			}
 			n := LaneAInputNote{Period: period, Field: f, Days: r.WideDays[f]}
 			if b := r.Basis[f]; b != "" && b != primary[f] {
 				n.Basis = b

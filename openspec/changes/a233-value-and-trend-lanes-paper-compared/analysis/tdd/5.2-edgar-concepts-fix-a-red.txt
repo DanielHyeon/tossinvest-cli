@@ -1,0 +1,155 @@
+5.2 EDGAR 채점 입력 — 적대 리뷰(2026-12-23) 수리 여섯의 RED · 고정 확인 기록 (2026-12-23 KST)
+
+기준 코드: 583a7b29d(생산 파일은 029fde5c8 과 같음). 시험을 먼저 쓰고, 생산 파일을 바꾸기 전에 돌렸다.
+A1(cache_rescore_test.go 의 배당 항목 번호 5 → 6)은 환경변수 셋이 있어야 도는 측정 하네스라 RED 대상이 아니다 — 이 로트에서는 켜서 돌리지 않았다.
+
+== 1. RED — 생산 코드를 바꾸기 전 (rc 1) ==
+명령: go test ./tools/a233-lane-paper-compare/ -count=1 -run 'TestEdgar|TestLaneAInputNotes|TestDerivedLiabilities|TestAssembleLaneAUSInputNotes|TestReportUSInputNotesLines|TestCacheRescoreUS'
+A2(음수 자본총계): TestEdgarDerivedLiabilities 의 「negative equity」 · 「negative total」 실패.
+A3(채점이 안 쓴 유도 기록): TestLaneAInputNotes · TestDerivedLiabilitiesNotedOnlyWhenScored · TestAssembleLaneAUSInputNotes 실패.
+A4 · A5 · A6(TestEdgarFlowDurationTolerance · TestEdgarWideDaysRecorded · TestEdgarDerivedLiabilitiesPerReport · TestEdgarLSECountsTowardAccessions)은 실패 목록에 없음 = 통과.
+지금 동작을 고정하는 시험이라 통과가 맞다. 못이 되는지는 3절에서 변이로 확인했다.
+출력 원문:
+--- FAIL: TestLaneAInputNotes (0.00s)
+    edgar_concepts_notes_test.go:90: notes
+         got [{Period:2025 Q3 Field:revenue Basis:Revenues Days:251 Detail:} {Period:2025 Q3 Field:operating_income Basis: Days:251 Detail:} {Period:2026 Q3 Field:net_income_owners Basis:NetIncomeLossAvailableToCommonStockholdersBasic Days:0 Detail:} {Period:2026 Q3 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}]
+        want [{Period:2025 Q3 Field:revenue Basis:Revenues Days:251 Detail:} {Period:2025 Q3 Field:operating_income Basis: Days:251 Detail:} {Period:2026 Q3 Field:net_income_owners Basis:NetIncomeLossAvailableToCommonStockholdersBasic Days:0 Detail:}]
+--- FAIL: TestDerivedLiabilitiesNotedOnlyWhenScored (0.00s)
+    edgar_concepts_notes_test.go:130: only the prior year is derived: notes [{Period:2025 FY Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}], want []
+    edgar_concepts_notes_test.go:134: only the prior year is derived: lines ["US 채점 입력 근거(종목 · 일 건수 — 1순위가 아닌 길로 읽은 값, D10 164): 부채총계 유도 1(LiabilitiesAndStockholdersEquity - StockholdersEquity: NX) · 매출 2순위 개념 0 · 그 밖 2순위 개념 0 · 옛 ± 7일 밖 기간(실제 일수) 0" "US 공시 형식 오류 세부(종목 · 일 건수 — 종목 문서: 해석기 문구): 기록 0"], want "부채총계 유도 0 · "
+    edgar_concepts_notes_test.go:130: both are derived: notes [{Period:2025 FY Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:} {Period:2026 Q3 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}], want [{Period:2026 Q3 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}]
+--- FAIL: TestAssembleLaneAUSInputNotes (0.02s)
+    edgar_concepts_notes_test.go:206: liabilities noted for a report scoring does not read: {Period:2025 Q1 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}
+    edgar_concepts_notes_test.go:206: liabilities noted for a report scoring does not read: {Period:2025 H1 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}
+    edgar_concepts_notes_test.go:206: liabilities noted for a report scoring does not read: {Period:2025 Q3 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}
+    edgar_concepts_notes_test.go:206: liabilities noted for a report scoring does not read: {Period:2025 FY Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}
+    edgar_concepts_notes_test.go:206: liabilities noted for a report scoring does not read: {Period:2026 Q1 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}
+    edgar_concepts_notes_test.go:206: liabilities noted for a report scoring does not read: {Period:2026 H1 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}
+    edgar_concepts_notes_test.go:206: liabilities noted for a report scoring does not read: {Period:2026 Q3 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}
+--- FAIL: TestEdgarDerivedLiabilities (0.00s)
+    edgar_concepts_test.go:158: negative equity: total liabilities <nil>, want "1500"
+    edgar_concepts_test.go:161: negative equity: basis "", want "LiabilitiesAndStockholdersEquity - StockholdersEquity"
+    edgar_concepts_test.go:164: negative equity: missing "value_shape", want "" (all [current_assets: concept_absent current_liabilities: concept_absent net_income_owners: concept_absent operating_income: concept_absent paid_in_capital: not_used_us revenue: concept_absent total_liabilities: value_shape])
+    edgar_concepts_test.go:158: negative total: total liabilities <nil>, want "-500.5"
+    edgar_concepts_test.go:161: negative total: basis "", want "LiabilitiesAndStockholdersEquity - StockholdersEquity"
+    edgar_concepts_test.go:164: negative total: missing "value_shape", want "" (all [current_assets: concept_absent current_liabilities: concept_absent net_income_owners: concept_absent operating_income: concept_absent paid_in_capital: not_used_us revenue: concept_absent total_liabilities: value_shape])
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.105s
+FAIL
+
+== 2. GREEN — 생산 코드를 바꾼 뒤 (rc 0) ==
+명령: 1절과 같음
+출력 원문:
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.105s
+
+== 3. 고정 확인 — 변이를 한 번씩 손으로 넣음(2절의 코드 위) ==
+변이 글자는 analysis/harness/review4_mutation/mutate_edgar_concepts.py 의 R01 ~ R06 과 같다. 지정 시험만 돌렸고 메모리 상한 6G 로 감쌌다. 변이 판(도구 시험 전체)은 돌리지 않았다.
+R03 = A6 · R01 = A5 · R04 와 R05 = A4 · R02 = A2 · R06 = A3. 여섯 다 rc 1(잡힘). 변이마다 원래 바이트로 되돌려 sha256 을 대조했고, 앞뒤 `git diff -- tools` 의 sha256 이 같다.
+목록 42개(M 28 · N 8 · R 6)의 앵커가 대상 파일에 정확히 한 번씩 나오는 것도 같은 실행에서 셌다.
+출력 원문:
+anchors checked 42 ids unique True
+
+== R01 「Liabilities 없음」 표지를 루프 밖에 선언(앞 보고서 것이 뒤로 샘)
+명령: go test ./tools/a233-lane-paper-compare/ -count=1 -run ^(TestEdgarDerivedLiabilitiesPerReport)$
+rc 1
+--- FAIL: TestEdgarDerivedLiabilitiesPerReport (0.00s)
+    edgar_concepts_test.go:192: 2026 Q1: total liabilities 600 basis "LiabilitiesAndStockholdersEquity - StockholdersEquity" missing [current_assets: concept_absent current_liabilities: concept_absent net_income_owners: concept_absent operating_income: concept_absent paid_in_capital: not_used_us revenue: concept_absent], want its own 550
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.004s
+FAIL
+
+== R02 유도 뺄셈이 음수를 거절(옛 동작)
+명령: go test ./tools/a233-lane-paper-compare/ -count=1 -run ^(TestEdgarDerivedLiabilities)$
+rc 1
+--- FAIL: TestEdgarDerivedLiabilities (0.00s)
+    edgar_concepts_test.go:158: negative equity: total liabilities <nil>, want "1500"
+    edgar_concepts_test.go:161: negative equity: basis "", want "LiabilitiesAndStockholdersEquity - StockholdersEquity"
+    edgar_concepts_test.go:164: negative equity: missing "value_shape", want "" (all [current_assets: concept_absent current_liabilities: concept_absent net_income_owners: concept_absent operating_income: concept_absent paid_in_capital: not_used_us revenue: concept_absent total_liabilities: value_shape])
+    edgar_concepts_test.go:158: negative total: total liabilities <nil>, want "-500.5"
+    edgar_concepts_test.go:161: negative total: basis "", want "LiabilitiesAndStockholdersEquity - StockholdersEquity"
+    edgar_concepts_test.go:164: negative total: missing "value_shape", want "" (all [current_assets: concept_absent current_liabilities: concept_absent net_income_owners: concept_absent operating_income: concept_absent paid_in_capital: not_used_us revenue: concept_absent total_liabilities: value_shape])
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.004s
+FAIL
+
+== R03 합계 개념을 접수 · 기말 계산에서 뺌
+명령: go test ./tools/a233-lane-paper-compare/ -count=1 -run ^(TestEdgarLSECountsTowardAccessions)$
+rc 1
+--- FAIL: TestEdgarLSECountsTowardAccessions (0.00s)
+    edgar_concepts_test.go:206: second accession: reports 1 notes [], want none and "2025 FY: claimed by 0000000001-26-000001, 0000000001-26-000099 — dropped"
+    edgar_concepts_test.go:211: later total: revenue 7 missing [current_assets: concept_absent current_liabilities: concept_absent equity_owners: concept_absent net_income_owners: concept_absent operating_income: concept_absent paid_in_capital: not_used_us total_equity: concept_absent], want concept_absent
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.004s
+FAIL
+
+== R04 영업이익 · 순이익만 옛 폭 7
+명령: go test ./tools/a233-lane-paper-compare/ -count=1 -run ^(TestEdgarFlowDurationTolerance)$
+rc 1
+--- FAIL: TestEdgarFlowDurationTolerance (0.00s)
+    disclosure_mutant_closure_test.go:182: operating_income FY 336 days (-28): want 5, got <nil> missing [current_assets: concept_absent current_liabilities: concept_absent equity_owners: concept_absent net_income_owners: concept_absent operating_income: duration_mismatch paid_in_capital: not_used_us revenue: concept_absent total_equity: concept_absent total_liabilities: concept_absent]
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.004s
+FAIL
+
+== R05 일수 기록을 매출에만 남김
+명령: go test ./tools/a233-lane-paper-compare/ -count=1 -run ^(TestEdgarWideDaysRecorded)$
+rc 1
+--- FAIL: TestEdgarWideDaysRecorded (0.00s)
+    edgar_concepts_notes_test.go:56: operating_income Q1 83 days (-8): wide days map[], want map[operating_income:83]
+    edgar_concepts_notes_test.go:56: operating_income Q1 99 days (+8): wide days map[], want map[operating_income:99]
+    edgar_concepts_notes_test.go:56: operating_income Q1 63 days (-28): wide days map[], want map[operating_income:63]
+    edgar_concepts_notes_test.go:56: operating_income Q1 119 days (+28): wide days map[], want map[operating_income:119]
+    edgar_concepts_notes_test.go:56: operating_income Q2 174 days (-8): wide days map[], want map[operating_income:174]
+    edgar_concepts_notes_test.go:56: operating_income Q2 190 days (+8): wide days map[], want map[operating_income:190]
+    edgar_concepts_notes_test.go:56: operating_income Q2 154 days (-28): wide days map[], want map[operating_income:154]
+    edgar_concepts_notes_test.go:56: operating_income Q2 210 days (+28): wide days map[], want map[operating_income:210]
+    edgar_concepts_notes_test.go:56: operating_income Q3 265 days (-8): wide days map[], want map[operating_income:265]
+    edgar_concepts_notes_test.go:56: operating_income Q3 281 days (+8): wide days map[], want map[operating_income:281]
+    edgar_concepts_notes_test.go:56: operating_income Q3 245 days (-28): wide days map[], want map[operating_income:245]
+    edgar_concepts_notes_test.go:56: operating_income Q3 301 days (+28): wide days map[], want map[operating_income:301]
+    edgar_concepts_notes_test.go:56: operating_income FY 356 days (-8): wide days map[], want map[operating_income:356]
+    edgar_concepts_notes_test.go:56: operating_income FY 372 days (+8): wide days map[], want map[operating_income:372]
+    edgar_concepts_notes_test.go:56: operating_income FY 336 days (-28): wide days map[], want map[operating_income:336]
+    edgar_concepts_notes_test.go:56: operating_income FY 392 days (+28): wide days map[], want map[operating_income:392]
+    edgar_concepts_notes_test.go:56: net_income_owners Q1 83 days (-8): wide days map[], want map[net_income_owners:83]
+    edgar_concepts_notes_test.go:56: net_income_owners Q1 99 days (+8): wide days map[], want map[net_income_owners:99]
+    edgar_concepts_notes_test.go:56: net_income_owners Q1 63 days (-28): wide days map[], want map[net_income_owners:63]
+    edgar_concepts_notes_test.go:56: net_income_owners Q1 119 days (+28): wide days map[], want map[net_income_owners:119]
+    edgar_concepts_notes_test.go:56: net_income_owners Q2 174 days (-8): wide days map[], want map[net_income_owners:174]
+    edgar_concepts_notes_test.go:56: net_income_owners Q2 190 days (+8): wide days map[], want map[net_income_owners:190]
+    edgar_concepts_notes_test.go:56: net_income_owners Q2 154 days (-28): wide days map[], want map[net_income_owners:154]
+    edgar_concepts_notes_test.go:56: net_income_owners Q2 210 days (+28): wide days map[], want map[net_income_owners:210]
+    edgar_concepts_notes_test.go:56: net_income_owners Q3 265 days (-8): wide days map[], want map[net_income_owners:265]
+    edgar_concepts_notes_test.go:56: net_income_owners Q3 281 days (+8): wide days map[], want map[net_income_owners:281]
+    edgar_concepts_notes_test.go:56: net_income_owners Q3 245 days (-28): wide days map[], want map[net_income_owners:245]
+    edgar_concepts_notes_test.go:56: net_income_owners Q3 301 days (+28): wide days map[], want map[net_income_owners:301]
+    edgar_concepts_notes_test.go:56: net_income_owners FY 356 days (-8): wide days map[], want map[net_income_owners:356]
+    edgar_concepts_notes_test.go:56: net_income_owners FY 372 days (+8): wide days map[], want map[net_income_owners:372]
+    edgar_concepts_notes_test.go:56: net_income_owners FY 336 days (-28): wide days map[], want map[net_income_owners:336]
+    edgar_concepts_notes_test.go:56: net_income_owners FY 392 days (+28): wide days map[], want map[net_income_owners:392]
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.005s
+FAIL
+
+== R06 부채총계 근거를 모든 보고서에서 적음
+명령: go test ./tools/a233-lane-paper-compare/ -count=1 -run ^(TestLaneAInputNotes|TestAssembleLaneAUSInputNotes|TestDerivedLiabilitiesNotedOnlyWhenScored)$
+rc 1
+--- FAIL: TestLaneAInputNotes (0.00s)
+    edgar_concepts_notes_test.go:90: notes
+         got [{Period:2025 Q3 Field:revenue Basis:Revenues Days:251 Detail:} {Period:2025 Q3 Field:operating_income Basis: Days:251 Detail:} {Period:2026 Q3 Field:net_income_owners Basis:NetIncomeLossAvailableToCommonStockholdersBasic Days:0 Detail:} {Period:2026 Q3 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}]
+        want [{Period:2025 Q3 Field:revenue Basis:Revenues Days:251 Detail:} {Period:2025 Q3 Field:operating_income Basis: Days:251 Detail:} {Period:2026 Q3 Field:net_income_owners Basis:NetIncomeLossAvailableToCommonStockholdersBasic Days:0 Detail:}]
+--- FAIL: TestDerivedLiabilitiesNotedOnlyWhenScored (0.00s)
+    edgar_concepts_notes_test.go:130: only the prior year is derived: notes [{Period:2025 FY Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}], want []
+    edgar_concepts_notes_test.go:134: only the prior year is derived: lines ["US 채점 입력 근거(종목 · 일 건수 — 1순위가 아닌 길로 읽은 값, D10 164): 부채총계 유도 1(LiabilitiesAndStockholdersEquity - StockholdersEquity: NX) · 매출 2순위 개념 0 · 그 밖 2순위 개념 0 · 옛 ± 7일 밖 기간(실제 일수) 0" "US 공시 형식 오류 세부(종목 · 일 건수 — 종목 문서: 해석기 문구): 기록 0"], want "부채총계 유도 0 · "
+    edgar_concepts_notes_test.go:130: both are derived: notes [{Period:2025 FY Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:} {Period:2026 Q3 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}], want [{Period:2026 Q3 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}]
+--- FAIL: TestAssembleLaneAUSInputNotes (0.02s)
+    edgar_concepts_notes_test.go:206: liabilities noted for a report scoring does not read: {Period:2025 Q1 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}
+    edgar_concepts_notes_test.go:206: liabilities noted for a report scoring does not read: {Period:2025 H1 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}
+    edgar_concepts_notes_test.go:206: liabilities noted for a report scoring does not read: {Period:2025 Q3 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}
+    edgar_concepts_notes_test.go:206: liabilities noted for a report scoring does not read: {Period:2025 FY Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}
+    edgar_concepts_notes_test.go:206: liabilities noted for a report scoring does not read: {Period:2026 Q1 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}
+    edgar_concepts_notes_test.go:206: liabilities noted for a report scoring does not read: {Period:2026 H1 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}
+    edgar_concepts_notes_test.go:206: liabilities noted for a report scoring does not read: {Period:2026 Q3 Field:total_liabilities Basis:LiabilitiesAndStockholdersEquity - StockholdersEquity Days:0 Detail:}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.022s
+FAIL

@@ -501,18 +501,18 @@ func edgarDerivedLiabilities(lse []edgarRawFact, accn string, a edgarAccn, equit
 	}
 	v, err := edgarDecimalSub(total, *equity)
 	if err != nil {
-		return "", "", "value_shape" // 방어용, 도달 경로 없음 — 두 값 다 read 의 값 모양 검사를 지남
+		return "", "", "value_shape" // 방어용, 도달 경로 없음 — 두 값 다 read 의 값 모양 검사(edgarValShape)를 지났고 valParseSigned 가 같은 모양(음수 포함)을 받음
 	}
 	return v, edgarLSEConcept + " - " + equityConcept, ""
 }
 
-// edgarDecimalSub 는 10진 글자 a − b 를 10진 글자로 돌려줌(정확한 유리수 — 소수 자릿수는 둘 중 긴 쪽).
+// edgarDecimalSub 는 10진 글자 a − b 를 10진 글자로 돌려줌(정확한 유리수 — 소수 자릿수는 둘 중 긴 쪽). 자본 잠식 회사의 자본총계가 음수라 부호를 받음.
 func edgarDecimalSub(a, b string) (string, error) {
-	x, err := parseDecimal("minuend", a)
+	x, err := valParseSigned("minuend", a)
 	if err != nil {
 		return "", err
 	}
-	y, err := parseDecimal("subtrahend", b)
+	y, err := valParseSigned("subtrahend", b)
 	if err != nil {
 		return "", err
 	}

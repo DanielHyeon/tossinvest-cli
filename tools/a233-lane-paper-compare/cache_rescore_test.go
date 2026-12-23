@@ -53,8 +53,8 @@ func TestCacheRescoreUS(t *testing.T) {
 		}
 		if r.Score != nil {
 			for _, it := range r.Score.Items {
-				if it.Item == 5 {
-					s += fmt.Sprintf(" 항목5 %s %s %v", it.Status, it.Reason, it.Values)
+				if it.Item == 6 { // 배당수익률은 항목 6 — 항목 5 는 언제나 NOT_EVALUATED(score.go)
+					s += fmt.Sprintf(" 항목6 %s %s %v", it.Status, it.Reason, it.Values)
 				}
 			}
 		}

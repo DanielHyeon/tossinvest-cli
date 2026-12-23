@@ -6,6 +6,8 @@
 틀(대조군 앞뒤 · 원복 sha256 대조 · 판정)은 옆 파일 mutate.py 의 것을 그대로 쓰고 목록만 바꾼다(-I 라 경로로 직접 싣는다).
 M01 ~ M28 은 시험을 쓰기 전에 정한 목록이다(analysis/tdd/5.2-edgar-concepts-mutation-list.txt, 2026-12-23). 앵커는 구현 뒤에 적었다.
 N01 ~ N08 은 구현 뒤에 더했다(배선 · 해 수 상수 · 판 글자 · 시점 값) — 「시험 전에 정함」 이 아니다.
+R01 ~ 은 적대 리뷰(2026-12-23) 뒤에 더함 — R01 · R03 ~ R05 는 그 리뷰에서 살아남은 변이, R02 는 그 리뷰로 고친 음수 뺄셈을 옛 동작으로 되돌리는 변이,
+R06 은 그 리뷰로 좁힌 부채총계 근거 기록을 옛 범위로 되돌리는 변이다.
 첫 판(029fde5c8, 36개)에서 M21 은 빌드 실패(INVALID — 쓰이지 않는 frac)였다. 변이 글자를 빌드되는 꼴(자릿수 × 0)로 고쳐 M21 만 다시 돌렸다.
 변이마다 도구 시험 전체를 돌린다(좁히지 않음).
 """
@@ -47,6 +49,20 @@ FMT = '\tif errors.As(err, &de) && (de.Reason == discReasonSchema || de.Reason =
 COUNT = "\t\tfor g := range hit {\n\t\t\tg.n++\n\t\t}\n"
 WIDE_SET = "\t\t\t\t\tr.WideDays[c.field] = days\n"
 WIDE_IF = "\t\t\t\tif c.flow && edgarOutsideNarrow(days, a.quarters) {\n"
+# R01 은 선언을 루프 밖으로 옮김 — 틀이 변이마다 앵커 하나만 받아 루프 머리부터 선언까지를 통째로 적음.
+LOOP_BODY = (
+    "\t\tif len(byKey[key]) > 1 {\n"
+    '\t\t\tout.Notes = append(out.Notes, key+": claimed by "+strings.Join(byKey[key], ", ")+" — dropped")\n'
+    "\t\t\tfor _, accn := range byKey[key] {\n\t\t\t\tdrop(accn)\n\t\t\t}\n\t\t\tcontinue\n\t\t}\n"
+    "\t\taccn := byKey[key][0]\n\t\ta := accns[accn]\n"
+    '\t\tr := DiscReport{Report: ValReport{FiscalYear: a.fy, Kind: a.kind, Currency: "USD", FilingID: accn, Period: key, ObservedAt: observedAt}}\n'
+    "\t\tr.Basis = map[string]string{}\n"
+)
+LOOP = "\tfor _, key := range keys {\n"
+SIGNED = '\tx, err := valParseSigned("minuend", a)\n\tif err != nil {\n\t\treturn "", err\n\t}\n\ty, err := valParseSigned("subtrahend", b)\n'
+HEADS = "\tfor _, facts := range byConcept {\n"
+FLOW_TOL = "accn, *a, c.flow, edgarFlowToleranceDays)\n"
+LAST_ONLY = "\t\t\tif f == edgarLiabilitiesField && i != len(reports)-1 {\n"
 
 r4.M = [
     # ── 기간 허용 폭 ──
@@ -90,6 +106,13 @@ r4.M = [
     ("N06", "tool", ED, WIDE_IF, "\t\t\t\tif edgarOutsideNarrow(days, a.quarters) {\n", ["TestEdgarWideDaysOnlyOnFlows"], "시점 값에도 일수 기록을 붙임"),
     ("N07", "tool", "rules_dump.go", 'const rulesMirrorEdition = "2026-12-23"', 'const rulesMirrorEdition = "2026-12-21b"', ["TestRulesPastEditionFilesKept"], "판 글자를 앞 판으로 되돌림"),
     ("N08", "tool", ED, "\tfor _, c := range []string{edgarInventoryConcept, edgarLSEConcept} {\n", "\tfor _, c := range []string{edgarInventoryConcept} {\n", T_DER, "부채와 자본 합계 개념을 읽지 않음"),
+    # ── 적대 리뷰(2026-12-23) 뒤에 더한 것 ──
+    ("R01", "tool", ED, LOOP + LOOP_BODY + "\t\tliabilitiesAbsent := false\n", "\tliabilitiesAbsent := false\n" + LOOP + LOOP_BODY, ["TestEdgarDerivedLiabilitiesPerReport"], "「Liabilities 없음」 표지를 루프 밖에 선언(앞 보고서 것이 뒤로 샘)"),
+    ("R02", "tool", ED, SIGNED, SIGNED.replace("valParseSigned", "parseDecimal"), T_DER, "유도 뺄셈이 음수를 거절(옛 동작)"),
+    ("R03", "tool", ED, HEADS, "\tfor name, facts := range byConcept {\n\t\tif name == edgarLSEConcept {\n\t\t\tcontinue\n\t\t}\n", ["TestEdgarLSECountsTowardAccessions"], "합계 개념을 접수 · 기말 계산에서 뺌"),
+    ("R04", "tool", ED, FLOW_TOL, 'accn, *a, c.flow, map[bool]int{true: edgarFlowToleranceDays, false: edgarNarrowToleranceDays}[c.field == "revenue"])\n', T_TOL, "영업이익 · 순이익만 옛 폭 7"),
+    ("R05", "tool", ED, WIDE_IF, WIDE_IF.replace("c.flow &&", 'c.field == "revenue" &&'), T_WIDE, "일수 기록을 매출에만 남김"),
+    ("R06", "tool", NOTES, LAST_ONLY, LAST_ONLY.replace("i != len(reports)-1", "i < 0"), T_NOTE + T_ASM + ["TestDerivedLiabilitiesNotedOnlyWhenScored"], "부채총계 근거를 모든 보고서에서 적음"),
 ]
 
 if __name__ == "__main__":
