@@ -2822,3 +2822,23 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 - 최종 재측정(Manager, 외부 호출 0, `ac8fbfcd5`): rc 0. `1966bc0cf` 측정과 견주면 시험 시간 줄 둘 말고 모든 줄이 같다 — 결측 없는 종목 10 → 14 · 논리 손절 판정이 달라진 종목 2(PEP · KR, 둘 다 「판정 불가 → 사유 없음」) · 배당 결과가 바뀐 종목 0 · 결측 까닭만 바뀐 종목 0. 측정 원문은 c 파일 그대로다.
 - 타이머(사람 지시 「변이 판(생존 0)까지 마친 뒤 … 재등록」): 옛 기준(`583536f84…`)의 `a233-us-run-1224` 를 멈추고 `a233-us-run-1224b` 를 등록했다(2026-12-24 00:28 KST 등록 · 실행 06:31:00 KST · 실행 날짜 2026-12-23 · `--max-calls 3000 --max-edgar-calls 2000` · 코드 기준 `ac8fbfcd5`). 등록 직후 가드 조건을 미리 봤다 — 기준과 HEAD 사이 코드 diff rc 0 · 코드 작업 트리 깨끗. 이 기록 커밋은 문서뿐이라 가드(`tools internal go.mod go.sum`)에 걸리지 않는다.
 - 재지 못한 것: 실호출에서의 새 규칙(2026-12-24 06:31 KST 회차가 처음) · EDGAR 429 · KR 전부 · 원문이 캐시에 없는 4종목(CNQ · WPM · ALAB · VG) · 한 항목을 읽는 도중 오류가 나는 길 · 저장소 전체 시험 · `make gate`(둘 다 이 작업에서 요청받지 않음).
+
+## 92. US 실호출 둘째 회차 — 새 채점 규칙의 첫 실측 · 창 확인 완료 · 묶음 승인 ② 종료(2026-12-24 06:31 KST, Manager 직접)
+
+- 승인: 사람 묶음 승인(design D10 160 ②) · 상한 3000 / EDGAR 2000. 실행 날짜 2026-12-23 은 실행 때의 미국 현지 오늘이다. 타이머 `a233-us-run-1224b`(코드 기준 `ac8fbfcd5`, 실행 때 HEAD `1aa0de493` — 그 사이는 문서 커밋뿐이라 가드 통과). 규칙 판 `2026-12-23b`.
+- 결과: rc 0 · 283.9초(빌드 포함) · 공식 API 1042 요청 · 200×1042 · **429 0** · 전송 오류 0 · 토큰 발급 1 · EDGAR HTTP 시도 342 / 2000. `verify` 8 단계 바이트 동일 · 봉 결함 0(종목 일봉 495,964). 원문 `analysis/measurements/5.2-us-run-2026-12-24.txt`.
+- **창 확인 완료**: 출력 「멈춘 이유 완료」 · 200봉 가운데 200번째 봉까지 · 구멍 0. 국면이 처음 판정됐다 — 중립(앞 3일은 `index_window_unverified`). **묶음 승인 ② 는 조건(「창 확인이 끝날 때까지」)대로 여기서 끝난다.** 등록된 a233 타이머 0. 다음 US 실호출은 새 사람 승인이 필요하다.
+- 채점(2026-12-23 신호 단계, 후보 53종목 — `lanea_missing.py`): 결측 없음 22 · 결측 있음 31. 후보 구성이 2026-12-22(24종목)와 달라 재채점의 10 → 14 와 바로 견주지 않는다. 결측 31 을 까닭으로 가름:
+  - 보고서를 못 읽음 11: XOM · BN · ALAB(`companyfacts_schema`) · UBS · CM · CNQ · WPM(`companyfacts_unmeasured_shape`) · CP · FTS(`no_periodic_report`) · FDX · COHR(`latest_report_dropped`).
+  - 영업이익 입력 결측 9: BAC · MS · GS · ETN · NEM · KKR · DVN · BKR · RKT(MS · GS · RKT 는 매출도, BAC · DVN · BKR 은 배당도).
+  - 매출 입력 결측 3: XEL · DTE · HAL(HAL 은 배당도).
+  - 배당만 결측 4: INTC · VRT · IR · TSN(`dps_absent_with_history`).
+  - 자본총계 입력 결측 2: QCOM · MRSH(항목 3).
+  - 2025 사업보고서 결측 1: KR(항목 3 — 두 접수가 같은 기간을 주장, §89 와 같은 까닭).
+  - 개념 섞임 1: FCX(`item3_concept_mixed` — 지배주주 순이익을 2순위 `NetIncomeLossAvailableToCommonStockholdersBasic` 로 읽은 보고서가 섞임). 사람 결정 1-1 이 실호출에서 처음 걸린 사례다.
+- 새 규칙의 근거 기록(리포트 줄 — 종목 · 일): 부채총계 유도 12(AMGN · BKR · CMS · DTE · DVN · ETN · INTC · TSN · UAL · XEL · XPO, 비지배 포함 자본으로 MRSH) · 매출 2순위 6(BAC · CIEN · GLW · KKR · NVDA · QCOM) · 그 밖 2순위 1(FCX) · 옛 ± 7일 밖 1(KR: 111 · 195일) · 개념 섞임 결측 1(FCX 항목 3) · 전년 기간 차이 결측 0.
+- **형식 오류 세부가 남는다(§88 의 후속 확인 항목)**: 기록 7 — `companyfacts: json shape` 3(ALAB · BN · XOM) · `companyfacts: us-gaap shape not in samples` 4(CM · CNQ · UBS · WPM). ALAB 의 세부는 `json shape` 다. VG 는 이날 후보에 없어 확인하지 못했다.
+- 논리 손절(이날 53종목): 판정 불가 20 · 새 사유 0. KR 은 2026 상반기 누적 195일을 근거로 판정됐다(재채점 예측과 같음). 2순위 개념 0 · 개념 섞임 판정 불가 0. 누적(4일)은 사유 1(2026-12-22 HON) · 판정 불가 121 · 사유 없음 48.
+- 신호와 장부 주문(종이 장부 — 실주문 아님): 레인 A 500행 가운데 통과 7(AMGN · INTU · MO · MSFT · NSC · NVDA · RGLD). 계좌 A 의 진입 주문 2(MSFT · NVDA), 나머지 5 는 `daily_new_buy_limit`. 보유 0 · 청산 0. 장부 주문은 다음 실행의 체결 단계에서 채워진다 — 다음 실행이 없으면 그대로 남는다.
+- 리포트의 「규칙 판 — 섞임」(옛 판 단계 6 · 새 판 단계 2)은 판을 올린 뒤의 예상된 표시다. 갭 프록시는 2026-12-22 · 12-23 이틀이 `gap_proxy_last_trade_early`(β 6 · 17) — 원인은 보지 않았다.
+- 재지 못한 것: EDGAR 쪽 응답 코드별 건수(출력에 시도 수만 있음 — 429 면 즉시 중단하는 구조이고 rc 0) · VG · 2026-12-24(미국 조기 마감) 날짜의 실행 · 장부 주문의 체결 · KR 전부.
