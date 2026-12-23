@@ -15,7 +15,7 @@ import (
 	"time"
 )
 
-// laneAOn 은 레인 A 조립기를 그대로 쓰되 Lanes 만 켠 시험 조립기임(생산 Lanes 는 W2b · W3 전까지 false · false).
+// laneAOn 은 레인 A 조립기를 그대로 쓰되 Lanes 만 켠 시험 조립기임(생산 조립기는 레인 A · B 를 다 끼운 laneABDisc).
 type laneAOn struct{ laneADisc }
 
 func (laneAOn) Lanes() (bool, bool) { return true, true }
@@ -25,9 +25,9 @@ func TestRunDisclosureArgs(t *testing.T) {
 	if _, ok := runDeps.disc.(laneABDisc); !ok {
 		t.Fatalf("production assembler %T, want laneABDisc (W3b)", runDeps.disc)
 	}
-	// W3b: 생산 조립기는 레인 A · B 를 끼우되 Lanes 는 W3c 끝까지 A 만(US 실행 가능, KR 은 거부 그대로).
-	if a, b := runDeps.disc.Lanes(); !a || b {
-		t.Fatalf("production lanes A %t B %t, want A only until W3c", a, b)
+	// 생산 조립기는 레인 A · B 둘 다 켬(KR 켜기 — design D10 169). 실제 KR run 이 문을 지나는 것은 TestRunKRProductionAssemblerPassesGate.
+	if a, b := runDeps.disc.Lanes(); !a || !b {
+		t.Fatalf("production lanes A %t B %t, want both (design D10 169)", a, b)
 	}
 	day := "2025-10-27"
 	w := newRunWorld(t, []string{day})

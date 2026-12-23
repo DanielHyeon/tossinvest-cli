@@ -36,7 +36,7 @@ var runDeps = struct {
 	discOpen func(m Market, cacheDir string, maxCalls int, now func() time.Time) (*discSession, error)
 }{
 	now:      time.Now,
-	disc:     laneABDisc{}, // 레인 A · B 조립(W2a · W2b · W3b) — Lanes 가 W3c 끝까지 (true, false) 라 US 는 돌고 KR 은 거부됨(레인 B 조립은 시험으로만 돎)
+	disc:     laneABDisc{}, // 레인 A · B 조립(W2a · W2b · W3b) — Lanes 가 (true, true) 라 KR · US 둘 다 돎(KR 켜기 — 사람 승인 2026-12-24, design D10 169)
 	discOpen: openDiscSessionD2,
 	open: func(configDir string, rec *sourceRecorder) (officialReader, error) {
 		// 실제 실행만 호출 간격을 둠(run_pace.go, design D10 155) — 시험은 open 을 바꿔 끼우므로 쉬지 않음.

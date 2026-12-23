@@ -101,7 +101,7 @@ func TestRunSignalsAuthFailureMakesNoDisclosureCall(t *testing.T) {
 }
 
 // laneAUSBump 은 생산 레인 A 조립기를 그대로 돌린 뒤 채점된 후보의 항목 2 · 3 · 4 · 6 을 2 로 올리는 **합성** 조립기임 —
-// AAPL 표본은 항목 4 가 0 · 항목 6 이 1 이라 총점 8 에 못 닿아 갭 조건까지 가지 못함. Lanes 는 생산 조립기 것 그대로.
+// AAPL 표본은 항목 4 가 0 · 항목 6 이 1 이라 총점 8 에 못 닿아 갭 조건까지 가지 못함. Lanes 는 레인 A 조립기(laneADisc) 것 그대로.
 // dropForm4 면 Form 4 기록을 뺌(「Form 4 를 뺀 실행」).
 type laneAUSBump struct{ dropForm4 bool }
 
@@ -205,7 +205,7 @@ func aaplQty(t *testing.T, acc StageAccounts) *big.Rat {
 	return new(big.Rat)
 }
 
-// TestRunUSLaneAReachesGapRule 은 tasks 3.3 의 US 레인 A run 통합: 생산 조립기(Lanes = A 만)로 US 가 거부되지 않고 공시 조립 · 실적 구간(구간 밖 false) ·
+// TestRunUSLaneAReachesGapRule 은 tasks 3.3 의 US 레인 A run 통합: 레인 A 조립기(Lanes = A 만)로 US 가 거부되지 않고 공시 조립 · 실적 구간(구간 밖 false) ·
 // Form 4 기록을 거쳐 d0 신호가 통과하고, d1 체결에서 ONEQ 갭 −3%(첫 체결 봉 100 → 10:00 이하 마지막 97)가 수량을 절반으로 줄임을 고정함.
 // 수량 = 소수 넷째 자리 내림(예산 × 배수 ÷ 체결가)이라 절반 배수의 수량 × 2 는 평탄 수량과 같거나 0.0001 작음. verify rc 0.
 func TestRunUSLaneAReachesGapRule(t *testing.T) {

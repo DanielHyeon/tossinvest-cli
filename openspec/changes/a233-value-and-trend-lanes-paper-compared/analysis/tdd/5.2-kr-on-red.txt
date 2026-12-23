@@ -1,0 +1,16 @@
+# RED(구현 전) — 시험을 먼저 쓰고 생산 조립기 Lanes 가 (true, false) 인 상태에서 돌림(design D10 169, 변이 K1 과 같은 상태).
+# go test ./tools/a233-lane-paper-compare/ -count=1 -run 'TestRunKRProductionAssemblerPassesGate' → rc 1
+--- FAIL: TestRunKRProductionAssemblerPassesGate (0.01s)
+    run_kr_on_test.go:26: fills: production KR run refused at the lane gate: a233-lane-paper-compare: a233: run refused — 공시 조립 미배선(W2 · W3): KR 은 레인 A · B, US 는 레인 A 가 필요함 (KR, 끼움 A true · B false)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.012s
+FAIL
+
+# 위 RED 뒤에 시험의 세계를 보강함(레인 B 후보가 가격 선판정을 통과해 문서를 받게). 최종 시험을 같은 상태(변이 K1 — Lanes (true, false), -overlay)로 다시 돌린 원문 → rc 1
+--- FAIL: TestRunDisclosureArgs (0.00s)
+    run_disclosure_test.go:30: production lanes A true B false, want both (design D10 169)
+--- FAIL: TestRunKRProductionAssemblerPassesGate (0.01s)
+    run_kr_on_test.go:34: fills: production KR run refused at the lane gate: a233-lane-paper-compare: a233: run refused — 공시 조립 미배선(W2 · W3): KR 은 레인 A · B, US 는 레인 A 가 필요함 (KR, 끼움 A true · B false)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.244s
+FAIL

@@ -221,7 +221,8 @@ func (discLanes) Assemble(context.Context, *discSession, *StageInput) error { re
 func (d discLanes) Lanes() (bool, bool)                                     { return d.a, d.b }
 
 // TestRunRefusesWithoutDisclosureAssembler 는 공시 조립이 그 시장에 필요한 레인(KR: A · B, US: A)을 다 끼우지 못하면
-// run 이 클라이언트를 열기 전에 거부함을 고정함(결정 D). W1 기본(disclosureMissing)은 두 시장 다 거부, 생산 기본값(레인 A 조립기 — W2b 부터 Lanes A 만)은 KR 만 거부.
+// run 이 클라이언트를 열기 전에 거부함을 고정함(결정 D). W1 기본(disclosureMissing)은 두 시장 다 거부, 레인 A 만 끼운 조립기(laneADisc)는 KR 만 거부.
+// 생산 기본값(laneABDisc — A · B)의 KR 통과는 TestRunKRProductionAssemblerPassesGate(design D10 169).
 func TestRunRefusesWithoutDisclosureAssembler(t *testing.T) {
 	day := "2025-10-27"
 	prod := runDeps.disc // newRunWorld 가 바꾸기 전의 생산 기본값
@@ -237,7 +238,7 @@ func TestRunRefusesWithoutDisclosureAssembler(t *testing.T) {
 	}{
 		{"W1 기본 KR", disclosureMissing{}, krAt, kr},
 		{"W1 기본 US", disclosureMissing{}, usAt, us},
-		{"생산 기본(레인 A 조립기 — A 만) KR", prod, krAt, kr},
+		{"레인 A 조립기(laneADisc) KR", laneADisc{}, krAt, kr},
 		{"A 만 KR", discLanes{a: true}, krAt, kr},
 		{"B 만 US", discLanes{b: true}, usAt, us},
 	} {
@@ -256,7 +257,7 @@ func TestRunRefusesWithoutDisclosureAssembler(t *testing.T) {
 	if rc, _, errOut := w.run(t, krAt, kr...); rc != 0 {
 		t.Errorf("A · B KR rc %d err %q", rc, errOut)
 	}
-	// W2b: 생산 기본(Lanes = A 만)은 US 를 거부하지 않음 — 새 상태 디렉터리에서 거부 문구 없이 클라이언트를 엶(이 세계의 공시 응답으로 성공까지는 보지 않음).
+	// W2b: 생산 기본은 US 를 거부하지 않음 — 새 상태 디렉터리에서 거부 문구 없이 클라이언트를 엶(이 세계의 공시 응답으로 성공까지는 보지 않음).
 	runDeps.disc = prod
 	w.state, w.opened = filepath.Join(t.TempDir(), "state"), 0
 	if _, _, errOut := w.run(t, usAt, us...); strings.Contains(errOut, "공시 조립 미배선") || w.opened == 0 {

@@ -1,0 +1,30 @@
+{
+  "file": "tools/a233-lane-paper-compare/assemble_laneb.go",
+  "source_sha256": "29462e673bab50d03a68611c8ca416f944958cc80c2048fe0302f80445cf05b2",
+  "package": "main",
+  "function": "Lanes",
+  "receiver": "laneABDisc",
+  "signature": "laneABDisc.Lanes(params=0, results=2)",
+  "start": {
+    "line": 28,
+    "column": 1
+  },
+  "end": {
+    "line": 28,
+    "column": 61
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 28,
+        "column": 42
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

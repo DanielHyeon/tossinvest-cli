@@ -203,7 +203,7 @@ func usSkipWorld(t *testing.T) (*runWorld, []string) {
 	t.Helper()
 	all := daysEnding(t, "2026-12-04", 262)
 	w := newRunWorld(t, nil)
-	runDeps.disc = laneADisc{} // 생산 조립기(Lanes = A 만 — US 는 돎)
+	runDeps.disc = laneADisc{} // 레인 A 조립기(Lanes = A 만 — US 는 돎)
 	f := w.f
 	chain := append(slices.Clone(all[259:]), "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16")
 	for i := 0; i+1 < len(chain); i++ {

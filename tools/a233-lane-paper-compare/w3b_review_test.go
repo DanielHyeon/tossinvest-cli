@@ -122,7 +122,7 @@ func TestAssembleLaneBCBIntoFinFilter(t *testing.T) {
 	}
 }
 
-// TestLaneABDiscAssemblesBothLanes 는 생산 조립기가 KR 단계에서 레인 A 다음 레인 B 까지 돎을 고정함(W3c 가 Lanes 를 켜면 바로 쓰이는 배선).
+// TestLaneABDiscAssemblesBothLanes 는 생산 조립기가 KR 단계에서 레인 A 다음 레인 B 까지 돎을 고정함(KR run 이 쓰는 배선 — design D10 169).
 func TestLaneABDiscAssemblesBothLanes(t *testing.T) {
 	in := laneBDay(t, krDay, map[string][]dspec{"005930": laneBBase(300)}, "005930")
 	ds := testDiscSession(t, MarketKR, t.TempDir(), 1000, &discMem{resp: laneBResp(laneBDocs(t))}, discTestAt)
