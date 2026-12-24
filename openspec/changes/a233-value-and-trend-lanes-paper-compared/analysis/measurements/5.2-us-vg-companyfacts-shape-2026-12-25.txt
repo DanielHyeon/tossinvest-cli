@@ -1,0 +1,38 @@
+# a233 5.2 — VG companyfacts 형식 오류의 원인 확인(2026-12-25 07:43 KST, 사람 승인 — design D10 176)
+# EDGAR 재조회 1건(읽기 전용). 본문 · 값은 적지 않음 — 칸 이름과 자료형, 건수만. 받은 본문은 저장소 밖 임시 폴더에 두었다가 분석 뒤 지움.
+
+## 1. 요청과 응답
+- 시각 2026-12-25 07:43:53 KST · GET https://data.sec.gov/api/xbrl/companyfacts/CIK0002007855.json (VG 의 CIK 2007855 는 캐시된 EDGAR 종목 목록에서 읽음) · 1건, 재시도 없음.
+- User-Agent 는 도구가 쓰는 것과 같은 연락처 파일 한 줄을 셸이 읽어 넘김(출력 · 기록 · 저장소에 남지 않음).
+- 응답: http=200 · 내려받은 바이트 38348(압축) · type application/json · 리다이렉트 0. 푼 본문 474615 바이트.
+
+## 2. 칸 이름과 자료형(일회용 읽기 — 값은 찍지 않음)
+- 맨 위 칸: cik 문자열 · entityName 문자열 · facts 객체
+- cik: 문자열, 10글자(따옴표 포함 12). 숫자로 읽으면 요청한 CIK 와 같음.
+- facts 의 분류: dei · ecd · ffd · us-gaap
+- 개념 칸 모양: description 문자열 · label 문자열 · units 객체 276 / description null · label null · units 객체 11
+- 사실 2586건의 칸 자료형(오른쪽은 도구 구조체 edgarRawFact 가 받는 형):
+  accn 문자열 2586 | 문자열
+  end 문자열 2586 | 문자열
+  filed 문자열 2586 | 문자열
+  form 문자열 2586 | 문자열
+  fp 문자열 2568 · null 18 | 문자열 또는 null
+  fy 정수 2568 · null 18 | 정수 또는 null
+  start 문자열 1607(없는 사실 979) | 문자열 또는 없음
+  val 정수 2464 · 실수 122 | 숫자
+  frame 문자열 1455 | (구조체에 없는 칸 — 무시됨)
+- 구조체 기대와 다른 형: 맨 위 cik 하나뿐.
+
+## 3. 표준 디코더로 재현(일회용 Go 프로그램 — 저장소 밖, 도구의 parseEdgarFacts 와 같은 모양의 구조체, 실행 뒤 지움)
+- 도구와 같은 구조체(cik *int): json: cannot unmarshal string into Go struct field .cik of type int
+- cik 칸만 풀지 않고 둔 구조체: 오류 없음(<nil>) · cik 첫 글자가 따옴표
+- 따라서 `companyfacts: json shape`(edgar.go parseEdgarFacts — `dec.Decode(&d) != nil || d.Cik == nil`)의 VG 원인은 cik 칸이 숫자가 아니라 문자열인 것 하나다.
+
+## 4. 다른 종목과의 대조(외부 호출 0 — 공시 캐시와 종목 목록만)
+- 캐시된 companyfacts 93사(해석에 성공한 것만 캐시에 남음): cik 칸이 모두 숫자. CIK 최소 4904 · 최대 1810806.
+- `companyfacts: json shape` 가 기록된 일곱 종목의 CIK: ALAB 1736297 · APO 1858681 · BAM 1937926 · VLTO 1967680 · VG 2007855 · XOM 2115436 · BN 2161815.
+- 여섯(APO · BAM · VLTO · VG · XOM · BN)은 캐시 최대(1810806)보다 크다. ALAB 은 숫자 cik 로 온 세 회사(1739940 · 1805284 · 1810806)보다 작다 — 「CIK 번호가 크면 문자열」 만으로는 ALAB 을 설명하지 못한다.
+- 형식 오류 본문은 캐시에 남지 않아 ALAB · APO · BAM · VLTO(와 BN · XOM)의 cik 형은 직접 보지 못함.
+
+## 5. 뒷정리
+- 임시 본문 파일 · 일회용 프로그램 · 임시 폴더를 지움(파일 이름을 하나씩 지정해 rm, rmdir). 저장소 · 공시 캐시 · 상태 폴더에 쓴 것 없음.
