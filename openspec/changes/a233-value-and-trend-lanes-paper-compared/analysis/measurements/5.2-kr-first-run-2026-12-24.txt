@@ -1,0 +1,194 @@
+# a233 5.2 — KR 첫 실호출 두 회차(2026-12-24 15:45 체결 · 20:30 신호 KST, 사람 승인 — design D10 171 · 173). 규칙 판 2026-12-23b, 코드 기준 39eba7ade(HEAD 1932d84a1 과 tools · internal · go.mod · go.sum 차이 0)
+# 키 폴더 · 시험용 폴더 경로는 가림. 실행은 일회용 systemd 사용자 타이머(a233-kr-run-1224-fills · a233-kr-run-1224-signals)가 띄움. 값 · 가격은 찍지 않음(이름 · 사유 · 건수 · 시각만).
+
+## 1. 체결 회차 실행 출력(원문)
+시작 2026-12-24 15:45:00 KST HEAD 1932d84a11815af7368159d481405ba7a80e2264 이름표 kr-1224-fills 단계 fills --max-calls 250 --max-dart-calls 0
+$ go run ./tools/a233-lane-paper-compare run --market KR --date 2026-12-24 --stage fills --config-dir <둘째 키 폴더> --max-calls 250  --state <시험용>/state
+run: 규칙 판 2026-12-23b (sha256 231dc1e0c201)
+run: KR 2026-12-24 fills 씀
+run: 창 확인 KR — 걸음 76 · 확인한 가장 이른 날 2026-09-02 · 창의 가장 오래된 봉 2026-03-06 · 창 200봉 가운데 78번째 봉까지 · 구멍 0 · 창 끝 물음 답함 · 멈춘 이유 시간 상한
+run: 호출 간격 — official/market-calendar 요청 78 · limit 3 · 429 0 · 쉼 50.7초; official/market-indicator-candles 요청 4 · limit 5 · 429 0 · 쉼 0.8초
+run: 전송 계측 — GET 응답 200×82 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 82 / 82 · limit 3 · remaining 최소 1 · reset 최대 1
+run: HTTP 시도 82 / 상한 250
+rc=0
+끝 2026-12-24 15:46:08 KST 걸린 시간 68.3초(빌드 포함)
+
+## 2. 체결 회차 뒤 verify(외부 호출 0)
+verify: 9 단계 바이트 동일
+
+## 3. 신호 회차 실행 출력(원문)
+시작 2026-12-24 20:30:00 KST HEAD 1932d84a11815af7368159d481405ba7a80e2264 이름표 kr-1224-signals 단계 signals --max-calls 900 --max-dart-calls 1000
+$ go run ./tools/a233-lane-paper-compare run --market KR --date 2026-12-24 --stage signals --config-dir <둘째 키 폴더> --max-calls 900 --max-dart-calls 1000 --disclosure-cache <시험용>/disclosure-cache --state <시험용>/state
+run: 규칙 판 2026-12-23b (sha256 231dc1e0c201)
+run: KR 2026-12-24 signals 씀
+run: 창 확인 KR — 걸음 81 · 확인한 가장 이른 날 2026-05-06 · 창의 가장 오래된 봉 2026-03-06 · 창 200봉 가운데 159번째 봉까지 · 구멍 0 · 창 끝 물음 답함 · 멈춘 이유 시간 상한
+run: 레인 B 공시 호출(KR 2026-12-24): 보유 0 · 후보 32 · 비교 기업 569 · 시장 0
+run: 공시 HTTP 시도 852 / 상한 1000
+run: 공시 전송 계측 — 응답 200×852 · 전송 오류 0
+run: 호출 간격 — official/candles 요청 596 · limit 20 · 429 0 · 쉼 56.6초; official/market-calendar 요청 83 · limit 3 · 429 0 · 쉼 54.0초; official/market-indicator-candles 요청 2 · limit 5 · 429 0 · 쉼 0.4초; official/prices 요청 5 · limit 15 · 429 0 · 쉼 0.5초; official/stocks 요청 5 · limit 5 · 429 0 · 쉼 2.6초; official/stocks-all 요청 1 · limit 1 · 429 0 · 쉼 0.0초
+run: 전송 계측 — GET 응답 200×692 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 692 / 692 · limit 3 · remaining 최소 0 · reset 최대 1
+run: HTTP 시도 692 / 상한 900
+rc=0
+끝 2026-12-24 20:33:44 KST 걸린 시간 224.0초(빌드 포함)
+
+## 4. 신호 회차 뒤 확인(외부 호출 0)
+- verify:
+verify: 10 단계 바이트 동일
+verify rc=0
+- 세기 스크립트(first_run_count/count.py) rc 0 — 첫 줄 · KR 줄 · 합계:
+상태 폴더 <시험용>/state — JSON 파일 30개
+봉 | days/KR/2026-12-24/fills/inputs.json | day/index_daily | 전체 250 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 | days/KR/2026-12-24/fills/inputs.json | fills/Index | 전체 400 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 | days/KR/2026-12-24/signals/inputs.json | day/daily | 전체 102981 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 | days/KR/2026-12-24/signals/inputs.json | day/index_daily | 전체 250 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+---- 합계 ----
+봉 합계 | day/daily | 전체 598945 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | day/index_daily | 전체 2499 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | fills/Index | 전체 1200 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+사유 합계 | cvbd_detail_incomplete | 값 0
+사유 합계 | cvbd_held_unconfirmed | 값 0
+사유 합계 | index_recent_gaps_over_limit | 값 0
+- 신호 회차가 새로 쓴 파일(시각 · 바이트 · 경로):
+20:33:440 1110 days/KR/2026-12-24/signals/accounts.json
+20:33:440 13390591 days/KR/2026-12-24/signals/inputs.json
+20:33:440 78018 days/KR/2026-12-24/signals/signals.json
+- 공시 캐시: 전체 파일 1358 · 이 회차가 새로 쓴 파일 848 — 종류별(새로 쓴 것):
+    500 opendart_fnltt
+    200 opendart_company
+     96 opendart_cblist
+     18 opendart_audit
+     18 opendart_alot
+     15 opendart_shares
+      1 opendart_corpcode
+
+## 5. report --as-of 2026-12-24 (rc 0 · 304줄) — KR 에 닿는 줄(원문, 줄 번호)
+2:규칙 판 — 기록: 2026-12-21b (sha256 cda07ce2571d) 단계 6 · 2026-12-23b (sha256 231dc1e0c201) 단계 4 — **섞임**
+8:- 감사의견(레인 B — 고유 종목·접수번호): KR 확인 불가 0/7 (0.0%) · 못 읽음 0 · 보고서 없음 0 · 단계 뒤 접수 0 · US — (레인 B 는 KR 전용)
+11:- 표본 기간: KR 2026-12-24 ~ 2026-12-24 (관측 1일) · US 2026-12-18 ~ 2026-12-23 (관측 4일)
+12:- 국면 쏠림(신호 단계 국면 일수): KR 공격 0일 · 중립 0일 · 방어 0일 · 판정 불가 1일 · US 공격 0일 · 중립 1일 · 방어 0일 · 판정 불가 3일
+17:- KR 일봉은 NXT 포함 — 이평선·52주 고가·주봉 조건과 거래량 기반 항목이 이 일봉을 씀
+38:- 확정 못 해 새로 사지 않은 날: 국면 판정 불가(데이터 결손) KR 1일 · US 3일 · 상태 없는 거래일 KR 0일 · US 셀 수 없음(입력 거래일 목록이 기준일까지 안 닿음 — 마지막 신호 2026-12-23 뒤 달력 1일) (하드 오류 · 미실행 — 원장 미전진, 신규 매수 0)
+42:- 창 확인 · 지수 봉 구멍 수로 국면 판정 불가(매수 금지 — 신호 단계 일수): KR index_window_unverified 1일(2026-12-24) · index_gaps_over_limit 0일 · index_recent_gaps_over_limit 0일 · US index_window_unverified 3일(2026-12-18, 2026-12-21, 2026-12-22) · index_gaps_over_limit 0일 · index_recent_gaps_over_limit 0일
+43:- 지수 봉 구멍(200봉 창 — 영업일인데 봉이 없는 날, 누가 찾았든 같은 규칙): KR 지금 k=0(없음 · 그중 최근 20봉 구간 안 0) — 새 매수 0 — 국면 판정 불가(index_window_unverified) · 기간 안 정상 계산 1일 · 매수 상한 한 칸 아래 0일 · 새 매수 0 0일 · 창 확인 미완료(확인한 가장 이른 날 2026-05-06 > 창의 가장 오래된 봉 2026-03-06) · US 지금 k=0(없음 · 그중 최근 20봉 구간 안 0) — 구멍 0 — 정상 계산(200봉 가운데 0봉이 밀림) · 기간 안 정상 계산 4일 · 매수 상한 한 칸 아래 0일 · 새 매수 0 0일 · 창 확인 완료(확인한 가장 이른 날 2026-03-11 ≤ 창의 가장 오래된 봉 2026-03-11)
+54:- 레인 A 진입 눌림 · 회복이 같은 날 겹친 신호(회복으로 기록함 — 손절 뒤 재진입 허용): KR 1건 · US 40건
+61:- 레인 A 공시 채점(가격 통과 후보, 종목 · 일 건수): KR 평가 9 · 결측 5(dps_row_absent 1, item2_input_missing 3, item3_input_missing 4, item6_input_missing 1) · US 평가 32 · 결측 138(companyfacts_schema 5, companyfacts_unmeasured_shape 6, dps_absent_with_history 6, dps_duration_mismatch 3, item2_input_missing 18, item3_concept_mixed 1, item3_input_missing 22, item4_input_missing 3, item6_input_missing 9, latest_report_dropped 2, no_periodic_report 3, tickers_backfill_no_original 93)
+62:- 공시 응답 형식 오류(응답 형식 오류 — 문서 건수 · 종목·일 건수): KR 문서 0 · 종목·일 0 · US 문서 11 · 종목·일 11
+63:- 공시 원문 없음(메우기 — 종목·일 건수): KR 0 · US 93
+64:- 공시 갱신 못 함(한도 — 종목·일 건수와 종목): KR 0 · US 0
+65:- 레인 B 공시 기록의 결측(위 세 줄은 레인 A 점수 기록만 셈 — 종목·일 건수): KR 형식 오류 문서 2 · 종목·일 2 / 원문 없음 0 / 갱신 못 함 0 · US — (레인 B 는 KR 전용)
+66:- 레인 A 논리 손절 기록의 결측(위 세 줄은 레인 A 점수 기록만 셈 — 종목·일 건수): KR 형식 오류 문서 1 · 종목·일 1 / 원문 없음 0 / 갱신 못 함 0 · US 형식 오류 문서 11 · 종목·일 11 / 원문 없음 93 / 갱신 못 함 0
+67:- 전환사채 발행결정 확인(레인 B — 종목·일 합 / 서로 다른 종목 수): KR 정정본에 덮여 확인된 행(cvbd_covered_by_amendment) 0행 / 0종목 · 확인 단위 미확인 판정 불가(cvbd_detail_incomplete) 0건 / 0종목 · 보류 행 상세 없음 판정 불가(cvbd_held_unconfirmed) 0건 / 0종목 · US — (레인 B 는 KR 전용)
+68:- 전환사채 발행결정 확인(레인 A 논리 손절 — 종목·일 합 / 서로 다른 종목 수): KR 정정본에 덮여 확인된 행(cvbd_covered_by_amendment) 0행 / 0종목 · 확인 단위 미확인 판정 불가(cvbd_detail_incomplete) 0건 / 0종목 · 보류 행 상세 없음 판정 불가(cvbd_held_unconfirmed) 0건 / 0종목 · US — 전환사채 자동 판정 없음(not_judged — D10 82 5번)
+69:- 주당 배당 근거(종목 · 일 건수): KR 공시 값 13 · 지급 기준 0 · 3년 무배당 0 · US 공시 값 32 · 지급 기준 5 · 3년 무배당 15
+74:- 재무 필터 「적용 불가」 통과: 000120 · debt_ratio_vs_industry · 업종 , 024110 · quick_ratio · 업종 K, 031210 · quick_ratio · 업종 K, 033780 · debt_ratio_vs_industry · 업종 C, 139130 · quick_ratio · 업종 K, 316140 · quick_ratio · 업종 K (항목별 기여 분석에서 그 종목의 그 항목은 뺌)
+75:- 지수 일봉 시작일 · 200일선 첫 계산일: KR 2025-12-17 / 2026-10-15 · US 2025-12-26 / 2026-10-13
+152:- KR 기록(종목 · 일): 사유 0건 · 판정 불가 1건 · 사유 없음 13건
+153:  - 판정 불가: 2026-12-24 022100 후보
+154:- KR 판정 불가로 안 산 후보(가격 선판정 통과 · 논리 손절 판정 불가, 보유 종목 제외): 1건(후보 · 일) · 1종목
+155:- KR 위 총계 중 판정 불가(문서를 받았거나 받을 수 없어 못 정함 — 그 단계 기록 결측에 refresh_deferred 없음, 메우기 원문 없음 포함): 1건(후보 · 일)
+156:- KR 위 총계 중 수집 미룸(공시 한도로 그 회차에 문서를 못 받음 — 그 단계 기록 결측에 refresh_deferred, 판정 결과 아님): 0건(후보 · 일)
+157:- KR 그중 판정 불가 하나 때문에 못 산 후보(다른 조건 전부 통과 — 신호 사유 logical_unjudgeable): 0건(후보 · 일) · 0종목(건수 가름 — 판정 불가 0 · 수집 미룸 0)
+158:- KR 같은 종목이 연속 막힌 거래일(그 단계 입력의 거래일 목록에서 바로 앞 거래일에도 막혀야 이음 — 신호 단계가 없는 거래일 · L1 전 기록 단계에서 끊음): (가) 기준(가격 선판정 통과 · 판정 불가) 구간 1개 · 1종목 · 최대 1거래일(022100 2026-12-24~2026-12-24) · 평균 1.00거래일 / (나) 기준(신호 사유 logical_unjudgeable) 구간 0개 — 최대 · 평균 해당 없음
+159:- KR 멈춘 역배열 추가 매수(leg_blocked logical_unjudgeable, 단계 소비 없음): 0건
+296:- 사유 없음: 7건
+
+## 6. 신호 단계 기록에서 센 것(외부 호출 0 — 종목 코드 · 사유 · 건수만)
+- 신호 400건(레인, 통과, 사유 · 건수):
+    ('A', False, 'no_entry_setup') 184
+    ('A', False, 'total_below_8') 7
+    ('A', False, 'input_missing') 5
+    ('A', True, '(사유 없음)') 2
+    ('A', False, 'near_resistance') 1
+    ('A', False, 'history_short') 1
+    ('B', False, 'chart_range_ratio') 137
+    ('B', False, 'chart_not_sideways') 51
+    ('B', False, 'filter_failed') 5
+    ('B', False, 'chart_above_mid') 4
+    ('B', False, 'response_format_error') 2
+    ('B', False, 'history_short') 1
+- 레인 A 통과 종목 ['047050', '271560'] · 원장 사건 [('A', '047050', 'not_held', 'regime_unavailable'), ('A', '271560', 'not_held', 'regime_unavailable')]
+- 원장 진행: KR 2026-12-24 done · 국면 defense · 사유 코드 index_window_unverified · 지수 봉 250 · 마지막 봉 2026-12-24 · 달력 확인한 가장 이른 날 2026-05-06 · 창의 가장 오래된 봉 2026-03-06
+- 계좌별 (보유, 대기 주문, 손절 주문) 수: [('A', 0, 0, 0), ('B', 0, 0, 0), ('B-noavg', 0, 0, 0)]
+- 후보군: {'status': 'ok', 'built': '2026-12-24', 'fetched_at': '2026-12-24T11:30:11Z', 'listed': 801, 'members': 200, 'details_unconfirmed': 0, 'price_unconfirmed': 0}
+- 레인 B 공시 호출 수(목적별): {'held': 0, 'candidates': 32, 'peers': 569, 'market': 0}
+- 두 레인 겹침(가격 선판정을 통과해 공시를 읽은 종목): 레인 A 14 · 레인 B 7 · 양쪽 3 ['000120', '031210', '139130'] · 합집합 18 → 겹침 3/18
+- 레인 A 점수 기록의 결측(종목: 사유):
+    071050 ['item2_input_missing', 'item3_input_missing'] · 배당 근거 reported
+    022100 ['dps_row_absent', 'item6_input_missing'] · 배당 근거 None
+    028670 ['item3_input_missing'] · 배당 근거 reported
+    031210 ['item2_input_missing', 'item3_input_missing'] · 배당 근거 reported
+    139130 ['item2_input_missing', 'item3_input_missing'] · 배당 근거 reported
+- 레인 A 논리 손절 기록의 결측(종목: 사유 · 판정):
+    022100 ['audit_current_row_absent', 'dps_row_absent', 'logic_stop_undecided'] · 판정 판정 불가
+    028670 ['shares_schema'] · 판정 사유 없음
+- 레인 B 기록(종목: 결측 · 감사의견 결과 · 논리 손절):
+    316140 ['shares_schema', 'valuation_hold'] · 감사의견 pass · 논리 손절 사유 없음
+    033780 [] · 감사의견 pass · 논리 손절 사유 없음
+    024110 ['shares_schema', 'valuation_hold'] · 감사의견 pass · 논리 손절 사유 없음
+    000100 [] · 감사의견 pass · 논리 손절 사유 없음
+    031210 [] · 감사의견 pass · 논리 손절 사유 없음
+    139130 [] · 감사의견 pass · 논리 손절 사유 없음
+    000120 [] · 감사의견 pass · 논리 손절 사유 없음
+- 재무 필터 결과(종목: 상태 · 사유 · 업종 구획 · 비교 기업 수 · 건너뛴 비교 기업 · 적용 불가 항목):
+    316140 exclude ['roe_below_15pct', 'debt_ratio_above_industry_average'] · 구획 K · 비교 32 · 건너뜀 2 · 적용 불가 ['quick_ratio']
+    033780 exclude ['roe_below_15pct'] · 구획 C · 비교 0 · 건너뜀 0 · 적용 불가 ['debt_ratio_vs_industry']
+    024110 exclude ['roe_below_15pct', 'debt_ratio_above_industry_average'] · 구획 K · 비교 32 · 건너뜀 2 · 적용 불가 ['quick_ratio']
+    000100 exclude ['roe_below_15pct'] · 구획 C · 비교 7 · 건너뜀 0 · 적용 불가 None
+    031210 exclude ['roe_below_15pct'] · 구획 K · 비교 7 · 건너뜀 0 · 적용 불가 ['quick_ratio']
+    139130 exclude ['roe_below_15pct', 'debt_ratio_above_industry_average'] · 구획 K · 비교 32 · 건너뜀 2 · 적용 불가 ['quick_ratio']
+    000120 exclude ['roe_below_15pct'] · 구획 None · 비교 0 · 건너뜀 0 · 적용 불가 ['debt_ratio_vs_industry']
+- 입력 출처 기록 1851 건(같은 문서를 여러 번 인용하면 여러 번 셈) — 종류별: {'opendart_fnltt': 655, 'official/candles': 596, 'opendart_company': 235, 'opendart_cblist': 192, 'official/market-calendar': 83, 'opendart_alot': 35, 'opendart_audit': 21, 'opendart_shares': 18, 'official/stocks': 5, 'official/prices': 5, 'opendart_corpcode': 3, 'official/market-indicator-candles': 2, 'official/stocks-all': 1}
+- 캐시된 OpenDART 문서의 (종류, status) 건수: {('opendart_alot', '000'): 18, ('opendart_audit', '000'): 18, ('opendart_cblist', '000'): 96, ('opendart_company', '000'): 200, ('opendart_fnltt', '000'): 287, ('opendart_fnltt', '013'): 213, ('opendart_shares', '000'): 15}
+- 감사의견 문서 18건의 기수 칸 모양(숫자는 N, 앞 두 행만 · 건수):
+    12 ('당기 표지 행 2', ('제N기\\n(당기)', '제N기\\n(당기)'))
+    1 ('당기 표지 행 2', ('제N기(당기)', '제N기(당기)'))
+    1 ('당기 표지 행 0', ('제N기\\n(N년)', '제N기\\n(N년)'))
+    1 ('당기 표지 행 2', ('제N기\\n (당기)', '제N기\\n (당기)'))
+    1 ('당기 표지 행 2', ('FYN \\n(당기)', 'FYN \\n(당기)'))
+    1 ('당기 표지 행 2', ('제N기 \\n(당기)', '제N기 \\n(당기)'))
+    1 ('당기 표지 행 2', ('제N기 (당기)\\n(N년)', '제N기 (당기)\\n(N년)'))
+- 기업개황 200 건의 induty_code: 길이 분포 {5: 123, 3: 49, 4: 28} · 앞 두 자리 구획 {'제조 10~34': 96, '그 밖': 49, '금융·보험 64~66': 49, '건설 41~42': 6}
+
+## 7. 전환사채 목록(cblist) 두 모양 세기 — design D10 170 「고칠 것 2」 의 사후 확인(first_run_count/cblist_count.py, 외부 호출 0)
+파일 96 · status · page_count 분포 {('000', 100): 96}
+창별 (total_count, total_page) {'opendart_cblist_20251224_20260321': (2233, 23), 'opendart_cblist_20260322_20260622': (2376, 24), 'opendart_cblist_20260623_20260923': (2373, 24), 'opendart_cblist_20260924_20261224': (2435, 25)}
+행 9417 · 서로 다른 접수번호 9417 · 겹친 행 0
+corp_cls 분포 {'E': 1850, 'Y': 1842, 'K': 5524, 'N': 201}
+stock_code 빈 행 — corp_cls 별 {'E': 1488}
+상장사(Y · K · N)인데 stock_code 빈 행 0
+발행결정(대괄호 머리 뗀 뒤 정확 일치) 1380 · 그중 stock_code 빈 행 corp_cls 별 {'E': 82}
+앞뒤 공백만 달라 안 잡힌 행 0 · 이름 안 공백 때문에 안 잡힌 행 0
+그 밖에 '전환사채' 낱말이 든 이름(공백 지운 모양, corp_cls, 코드 유무 · 건수):
+   281 ('주요사항보고서(자기전환사채매도결정)', 'K', '코드 있음')
+   245 ('주요사항보고서(자기전환사채만기전취득결정)', 'K', '코드 있음')
+   72 ('주요사항보고서(전환사채매수선택권행사자지정)', 'K', '코드 있음')
+   54 ('주요사항보고서(자기전환사채만기전취득결정)', 'Y', '코드 있음')
+   22 ('주요사항보고서(제3자의전환사채매수선택권행사)', 'K', '코드 있음')
+   12 ('주요사항보고서(자기전환사채매도결정)', 'Y', '코드 있음')
+   8 ('주요사항보고서(전환사채매수선택권행사자지정)', 'Y', '코드 있음')
+   4 ('전환사채발행결정', 'E', '코드 없음')
+   3 ('주요사항보고서(제3자의전환사채매수선택권행사)', 'Y', '코드 있음')
+   1 ('주요사항보고서(자기전환사채매도결정)', 'E', '코드 있음')
+   1 ('주요사항보고서(자기전환사채만기전취득결정)', 'N', '코드 있음')
+   1 ('주요사항보고서(자기전환사채만기전취득결정)', 'E', '코드 있음')
+
+## 8. 엔진 영향 — 파일 로그(~/.config/tossctl/engine.log · soak.log)에서 줄 수와 시각만(first_run_count/ratewin.py, 본문 · 토큰 · 계좌 정보 출력 없음)
+### 8.1 체결 회차(15:45:00 ~ 15:46:08) 앞 · 중 · 뒤 — 센 시각 20:37 KST
+마지막 줄 시각(KST) engine 2026-12-24 20:36:59 · soak 2026-12-24 20:28:47 · 시각 못 읽은 줄 {'eng': 386, 'soak': 615}
+[15:15~15:45 KST] engine 줄 28 수준 {'INFO': 28} 한도 줄 0 [] | soak 줄 10 한도 줄 8 ['15:22:26', '15:22:42', '15:22:58', '15:23:13', '15:38:30', '15:38:46', '15:39:02', '15:39:17']
+[15:45~15:47 KST] engine 줄 2 수준 {'INFO': 2} 한도 줄 0 [] | soak 줄 0 한도 줄 0 []
+[15:47~16:15 KST] engine 줄 27 수준 {'INFO': 27} 한도 줄 0 [] | soak 줄 10 한도 줄 8 ['15:54:34', '15:54:50', '15:55:06', '15:55:22', '16:10:39', '16:10:54', '16:11:10', '16:11:26']
+### 8.2 신호 회차(20:30:00 ~ 20:33:44) 앞 · 중 · 뒤 — 센 시각 20:45:53 KST(「뒤」 창은 20:45:53 까지의 줄)
+마지막 줄 시각(KST) engine 2026-12-24 20:45:20 · soak 2026-12-24 20:44:50 · 시각 못 읽은 줄 {'eng': 386, 'soak': 615}
+[19:30~20:00 KST] engine 줄 29 수준 {'INFO': 29} 한도 줄 0 [] | soak 줄 12 한도 줄 10 ['19:39:52', '19:40:07', '19:40:23', '19:40:38', '19:40:54', '19:41:10', '19:56:26', '19:56:42', '19:56:57', '19:57:13']
+[20:00~20:30 KST] engine 줄 29 수준 {'INFO': 28, 'ERROR': 1} 한도 줄 1 ['20:13:00'] | soak 줄 11 한도 줄 9 ['20:12:29', '20:12:45', '20:13:00', '20:13:16', '20:13:31', '20:28:48', '20:29:03', '20:29:19', '20:29:34']
+[20:30~20:34 KST] engine 줄 4 수준 {'INFO': 4} 한도 줄 0 [] | soak 줄 0 한도 줄 0 []
+[20:34~21:04 KST] engine 줄 11 수준 {'INFO': 11} 한도 줄 0 [] | soak 줄 5 한도 줄 4 ['20:44:51', '20:45:06', '20:45:22', '20:45:37']
+
+## 9. 읽는 법 · 재지 못한 것
+- 공시 HTTP 시도 852 대 새로 쓴 캐시 파일 848: 차이 4. 주식 총수 문서는 18종목이 필요했고 15건만 남았다(형식 오류 3종목 — 316140 · 024110 · 028670 — 의 응답은 캐시에 남지 않았다). 남은 1건이 어느 문서인지는 확인하지 못했다(문서 종류별 HTTP 시도 수를 도구가 찍지 않음).
+- OpenDART 한도 응답(`020`)은 리포트의 「공시 갱신 못 함(한도)」 KR 0 과 캐시된 문서의 status 분포(`000` 635 · `013` 213)로 읽었다. 캐시에 남지 않은 응답 4건의 status 는 보지 못했다.
+- `shares_schema` 세 건의 해석기 문구는 기록에 없다(리포트의 형식 오류 세부 줄은 US 만 적는다). 원문이 캐시에 없어 추가 호출 없이는 원인을 볼 수 없다.
+- 8.1 · 8.2 의 「중」 창에서 soak 줄이 0 인 것은 「한도 오류 0」 이 아니라 **표본 0** 이다 — soak 은 약 16분마다 한 묶음을 쓰고 두 회차 모두 묶음 사이에 끝났다. 비교는 앞뒤 묶음의 줄 수로 했다(체결 회차 앞 4 · 4, 뒤 4 · 4 / 신호 회차 앞 6 · 4 · 5 · 4, 뒤 4). engine.log 는 「중」 창에도 줄이 있고(2 · 4줄, 모두 INFO) 한도 줄은 0 이다.
+- 시각을 못 읽은 줄(engine 386 · soak 615)은 창에 넣지 못했다 — 그 줄들의 내용은 보지 않았다.
+- 재지 못한 것: 창 확인이 다음 회차에 끝나는지 · KR 체결(대기 주문 0 이라 체결 판정 대상이 없었음) · 배당락일 유도 대조 3종목 · 발행결정 단위 규칙 실측 셋(D10 128) · 달력의 직전 영업일 칸 · 접수 당일 OpenDART 재무 응답 반영 지연 · 저장소 전체 시험 · `make gate`.
