@@ -1,0 +1,74 @@
+# RED — 적대 리뷰에서 살아남은 변이 셋(R1 · R2 · R4 = mutate_audit_year.py 의 Y7 · Y8 · Y9)에 새 시험을 돌린 원문. 생산 코드는 옳아 바꾸지 않았으므로 RED 는 변이 위에서만 남.
+# 변이는 go 의 -overlay 로만 얹음(작업 트리의 생산 파일은 그대로). 변이 글자는 하네스 목록에서 그대로 뽑음. 기준: 커밋 0cef23f6d 의 생산 Go + 이 커밋의 audit_year_test.go.
+
+## Y7 — 변이(diff 생산 파일 ↔ 변이)
+242a243,245
+> 	if d.p.sameDayFY > d.dpsYear && err == nil && !noData && dartAuditCurrentVerdict(a).Outcome == DartAuditUnconfirmed {
+> 		a, noData, err = ds.dartAudit(ctx, d.corp, d.dpsYear, day)
+> 	}
+# rtk proxy go test ./tools/a233-lane-paper-compare/ -overlay Y7.json -count=1 -v -run '^TestAuditYear' → rc 1
+=== RUN   TestAuditYearFollowsSameDayAnnualReport
+--- PASS: TestAuditYearFollowsSameDayAnnualReport (0.11s)
+=== RUN   TestAuditYearIgnoresSameDayQuarterlyReport
+--- PASS: TestAuditYearIgnoresSameDayQuarterlyReport (0.10s)
+=== RUN   TestAuditYearNeverFallsBack
+    audit_year_test.go:159: audit_opinion_unrecognized: audit asked for years [2025 2024], want 2025 only
+    audit_year_test.go:167: audit_opinion_unrecognized: audit &{Outcome:pass Reason: Word: Sentence: FilingID:20250311000100} logic stop "" missing [peer_set_unconfirmed valuation_hold], want outcome "unconfirmed" undecided with that reason
+--- FAIL: TestAuditYearNeverFallsBack (0.14s)
+=== RUN   TestAuditYearFollowsSameDayReportOfStageYear
+--- PASS: TestAuditYearFollowsSameDayReportOfStageYear (0.03s)
+=== RUN   TestAuditYearKeepsNewestAnnualReport
+--- PASS: TestAuditYearKeepsNewestAnnualReport (0.07s)
+=== RUN   TestAuditYearAddsNoCalls
+--- PASS: TestAuditYearAddsNoCalls (0.07s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.532s
+FAIL
+
+## Y8 — 변이(diff 생산 파일 ↔ 변이)
+242a243,245
+> 	if d.p.sameDayFY > d.dpsYear && err == nil && !noData && a.FilingID != "" && !krFiledOnOrBefore(a.FilingID, day) {
+> 		a, noData, err = ds.dartAudit(ctx, d.corp, d.dpsYear, day)
+> 	}
+# rtk proxy go test ./tools/a233-lane-paper-compare/ -overlay Y8.json -count=1 -v -run '^TestAuditYear' → rc 1
+=== RUN   TestAuditYearFollowsSameDayAnnualReport
+--- PASS: TestAuditYearFollowsSameDayAnnualReport (0.11s)
+=== RUN   TestAuditYearIgnoresSameDayQuarterlyReport
+--- PASS: TestAuditYearIgnoresSameDayQuarterlyReport (0.08s)
+=== RUN   TestAuditYearNeverFallsBack
+    audit_year_test.go:159: audit_filed_after_stage: audit asked for years [2025 2024], want 2025 only
+    audit_year_test.go:167: audit_filed_after_stage: audit &{Outcome:pass Reason: Word: Sentence: FilingID:20250311000100} logic stop "" missing [peer_set_unconfirmed valuation_hold], want outcome "" undecided with that reason
+--- FAIL: TestAuditYearNeverFallsBack (0.13s)
+=== RUN   TestAuditYearFollowsSameDayReportOfStageYear
+--- PASS: TestAuditYearFollowsSameDayReportOfStageYear (0.03s)
+=== RUN   TestAuditYearKeepsNewestAnnualReport
+--- PASS: TestAuditYearKeepsNewestAnnualReport (0.06s)
+=== RUN   TestAuditYearAddsNoCalls
+--- PASS: TestAuditYearAddsNoCalls (0.06s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.474s
+FAIL
+
+## Y9 — 변이(diff 생산 파일 ↔ 변이)
+338c338
+< 		if reprt == dartReprtFY && krFiledOnOrBefore(r.Report.FilingID, day) {
+---
+> 		if reprt == dartReprtFY && krFiledOnOrBefore(r.Report.FilingID, day) && fmt.Sprint(year) < day[:4] {
+# rtk proxy go test ./tools/a233-lane-paper-compare/ -overlay Y9.json -count=1 -v -run '^TestAuditYear' → rc 1
+=== RUN   TestAuditYearFollowsSameDayAnnualReport
+--- PASS: TestAuditYearFollowsSameDayAnnualReport (0.11s)
+=== RUN   TestAuditYearIgnoresSameDayQuarterlyReport
+--- PASS: TestAuditYearIgnoresSameDayQuarterlyReport (0.08s)
+=== RUN   TestAuditYearNeverFallsBack
+--- PASS: TestAuditYearNeverFallsBack (0.15s)
+=== RUN   TestAuditYearFollowsSameDayReportOfStageYear
+    audit_year_test.go:183: same-year report: accnutAdtorNmNdAdtOpinion asked for years [2025], want [2026]
+    audit_year_test.go:189: audit &{Outcome:pass Reason: Word: Sentence: FilingID:20260310002820} logic stop "", want the 2026 opinion (nonclean, filing 20261116000001) to stop
+--- FAIL: TestAuditYearFollowsSameDayReportOfStageYear (0.03s)
+=== RUN   TestAuditYearKeepsNewestAnnualReport
+--- PASS: TestAuditYearKeepsNewestAnnualReport (0.07s)
+=== RUN   TestAuditYearAddsNoCalls
+--- PASS: TestAuditYearAddsNoCalls (0.08s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.522s
+FAIL

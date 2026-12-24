@@ -135,25 +135,58 @@ func TestAuditYearIgnoresSameDayQuarterlyReport(t *testing.T) {
 	}
 }
 
-// TestAuditYearNeverFallsBack 는 당일 접수된 해의 감사의견이 없거나(013) 못 읽으면 결측이고, 지난해 「적정」 으로 되돌아가 통과시키지 않음을 봄.
+// TestAuditYearNeverFallsBack 는 당일 접수된 해의 감사의견으로 판정하지 못하면 거기서 멈추고, 지난해 「적정」 으로 되돌아가 통과시키지 않음을 봄.
+//   - 없음(013) · 형식 오류 · 단계 날짜 뒤 접수(정정본): 의견이 결측(Audit 없음).
+//   - 모르는 표기(「검토중」): 읽었지만 확인 불가 — 근거 접수번호는 새 보고서임.
 func TestAuditYearNeverFallsBack(t *testing.T) {
-	for missing, doc := range map[string][]byte{
-		"audit_report_absent": nil,
-		"audit_schema":        w3caAuditBody(t, auditYearCorp, "", "제10기(당기)", "의견거절"), // 접수번호 없는 행 — 형식 오류
+	for _, c := range []struct {
+		missing string
+		doc     []byte
+		outcome string // 빈 글자 = Audit 없음
+	}{
+		{"audit_report_absent", nil, ""},
+		{"audit_schema", w3caAuditBody(t, auditYearCorp, "", "제10기(당기)", "의견거절"), ""}, // 접수번호 없는 행 — 형식 오류
+		{"audit_filed_after_stage", w3caAuditBody(t, auditYearCorp, "20260311000009", "제10기(당기)", "의견거절"), ""},
+		{dartAuditOpinionUnknown, w3caAuditBody(t, auditYearCorp, auditYearNew, "제10기(당기)", "검토중"), reportAuditUnconfirmed},
 	} {
 		docs := auditYearDocs(t)
 		delete(docs.docs, "audit "+auditYearCorp+" 2025")
-		if doc != nil {
-			docs.docs["audit "+auditYearCorp+" 2025"] = doc
+		if c.doc != nil {
+			docs.docs["audit "+auditYearCorp+" 2025"] = c.doc
 		}
 		in, mem := auditYearRun(t, docs, "2026-03-10")
 		if got := auditYearAsked(mem, "accnutAdtorNmNdAdtOpinion"); slices.Contains(got, "2024") || !slices.Contains(got, "2025") {
-			t.Errorf("%s: audit asked for years %v, want 2025 only", missing, got)
+			t.Errorf("%s: audit asked for years %v, want 2025 only", c.missing, got)
 		}
 		r := laneBRec(t, in, "000100")
-		if r.Audit != nil || r.LogicStop != nil || !slices.Contains(r.Missing, missing) {
-			t.Errorf("%s: audit %+v logic stop %s missing %v, want undecided with that reason", missing, r.Audit, l1StopText(r.LogicStop), r.Missing)
+		audit := r.Audit == nil
+		if c.outcome != "" {
+			audit = r.Audit != nil && r.Audit.Outcome == c.outcome && r.Audit.FilingID == auditYearNew
 		}
+		if !audit || r.LogicStop != nil || !slices.Contains(r.Missing, c.missing) {
+			t.Errorf("%s: audit %+v logic stop %s missing %v, want outcome %q undecided with that reason", c.missing, r.Audit, l1StopText(r.LogicStop), r.Missing, c.outcome)
+		}
+	}
+}
+
+// TestAuditYearFollowsSameDayReportOfStageYear 는 단계 날짜와 **같은 해**의 사업보고서가 당일 접수된 경우를 봄(12월이 아닌 결산 법인 —
+// 9월 결산의 2026 사업보고서가 2026-11-16 접수). 감사의견은 2026 으로 물어 「의견거절」, 배당 · 주식 총수는 2025 그대로임.
+// 2025 의견은 「적정」 으로 둠 — 지난해로 물으면 통과로 갈림. 분기 · 반기 접수일은 12월 결산 표본 그대로라 그 배치는 실제 9월 결산과 다름.
+func TestAuditYearFollowsSameDayReportOfStageYear(t *testing.T) {
+	const filing = "20261116000001" // 합성
+	docs := auditYearDocs(t)
+	fy := "fnltt " + auditYearCorp + " 2025 11011"
+	docs.docs["fnltt "+auditYearCorp+" 2026 11011"] = []byte(strings.NewReplacer(auditYearNew, filing, `"bsns_year":"2025"`, `"bsns_year":"2026"`).Replace(string(docs.docs[fy])))
+	docs.docs["audit "+auditYearCorp+" 2025"] = w3caAuditBody(t, auditYearCorp, auditYearNew, "제10기(당기)", "적정의견")
+	docs.docs["audit "+auditYearCorp+" 2026"] = []byte(strings.ReplaceAll(string(w3caAuditBody(t, auditYearCorp, filing, "제11기(당기)", "의견거절")), "2025-12-31", "2026-09-30"))
+	in, mem := auditYearRun(t, docs, "2026-11-16")
+	auditYearWantAsked(t, "same-year report", mem, "2026", "2025")
+	r := laneBRec(t, in, "000100")
+	if r.Latest != "2026 Q3" {
+		t.Errorf("latest report %q, want 2026 Q3 (the same-day annual report is not used for values)", r.Latest)
+	}
+	if r.Audit == nil || r.Audit.Outcome != reportAuditNonClean || r.Audit.FilingID != filing || r.LogicStop == nil || *r.LogicStop != LogicStopAuditNonClean {
+		t.Errorf("audit %+v logic stop %s, want the 2026 opinion (nonclean, filing %s) to stop", r.Audit, l1StopText(r.LogicStop), filing)
 	}
 }
 
