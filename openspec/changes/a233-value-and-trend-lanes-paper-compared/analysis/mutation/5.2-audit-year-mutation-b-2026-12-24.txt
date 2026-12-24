@@ -1,0 +1,18 @@
+시작 2026-12-24 09:12:42 KST HEAD 39eba7adef58b9c56dc6130905e04bfdad6b1e05 DISK 여유 326.3 GB 변이 12
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+Y1 | tool | 당일 접수 사업보고서의 연도를 적지 않음 | CAUGHT | 실패 4: TestAuditYearFollowsSameDayAnnualReport, TestAuditYearFollowsSameDayReportOfStageYear, TestAuditYearKeepsNewestAnnualReport, TestAuditYearNeverFallsBack
+Y2 | tool | 감사의견 호출이 적어 둔 연도를 쓰지 않음 | CAUGHT | 실패 4: TestAuditYearFollowsSameDayAnnualReport, TestAuditYearFollowsSameDayReportOfStageYear, TestAuditYearKeepsNewestAnnualReport, TestAuditYearNeverFallsBack
+Y3 | tool | 단계 날짜 뒤에 접수된 사업보고서의 연도도 적음(미래 정보) | CAUGHT | 실패 1: TestAuditYearFollowsSameDayAnnualReport
+Y4 | tool | 분기 · 반기보고서의 당일 접수도 적음 | CAUGHT | 실패 1: TestAuditYearIgnoresSameDayQuarterlyReport
+Y5 | tool | 배당 · 주식 총수의 연도까지 새 연도로 바꿈 | CAUGHT | 실패 3: TestAuditYearAddsNoCalls, TestAuditYearFollowsSameDayAnnualReport, TestAuditYearFollowsSameDayReportOfStageYear
+Y6 | tool | 새 연도의 감사의견이 없으면(013) 지난해 의견으로 되돌아감 | CAUGHT | 실패 1: TestAuditYearNeverFallsBack
+Y7 | tool | 새 연도의 감사의견이 확인 불가(모르는 표기)면 지난해 의견으로 되돌아감(리뷰 R1) | CAUGHT | 실패 1: TestAuditYearNeverFallsBack
+Y8 | tool | 새 연도의 감사의견이 단계 날짜 뒤 접수면 지난해 의견으로 되돌아감(리뷰 R2) | CAUGHT | 실패 1: TestAuditYearNeverFallsBack
+Y9 | tool | 단계 날짜와 같은 해의 사업보고서는 연도를 적지 않음(12월이 아닌 결산 법인, 리뷰 R4) | CAUGHT | 실패 1: TestAuditYearFollowsSameDayReportOfStageYear
+Y7c | census-pass | 새 연도의 감사의견이 확인 불가(모르는 표기)면 지난해 의견으로 되돌아감(리뷰 R1) — census | PASS(기대) | 
+DISK 여유 325.9 GB
+Y8c | census-pass | 새 연도의 감사의견이 단계 날짜 뒤 접수면 지난해 의견으로 되돌아감(리뷰 R2) — census | PASS(기대) | 
+Y9c | census-pass | 단계 날짜와 같은 해의 사업보고서는 연도를 적지 않음(12월이 아닌 결산 법인, 리뷰 R4) — census | PASS(기대) | 
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-24 09:37:30 KST DISK 여유 325.9 GB 집계 {"CAUGHT": 9, "PASS(기대)": 3} git status: ''
+mut rc=0
