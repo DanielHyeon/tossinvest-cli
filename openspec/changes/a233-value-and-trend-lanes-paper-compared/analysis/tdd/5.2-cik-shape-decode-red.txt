@@ -1,0 +1,111 @@
+# a233 5.2 — 디코드 오류 검사 고정 시험의 RED(2026-12-25, 구현 Opus — design D10 178, 적대 리뷰 고칠 것 2)
+# 생산 코드는 이미 맞으므로 RED 는 변이로 확인함: edgar.go 의 디코드 오류 검사를 「_ = dec.Decode(&d)」 로 바꾼 작업 트리에서 새 시험을 돌린 출력(머리에 그 변이 diff). 돌린 뒤 원래 글자로 되돌림(git diff --quiet rc 0).
+
+diff --git a/tools/a233-lane-paper-compare/edgar.go b/tools/a233-lane-paper-compare/edgar.go
+index 3c4aeadc9..acf0b4fb1 100644
+--- a/tools/a233-lane-paper-compare/edgar.go
++++ b/tools/a233-lane-paper-compare/edgar.go
+@@ -569,9 +569,7 @@ func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts,
+ 	}
+ 	dec := json.NewDecoder(bytes.NewReader(body))
+ 	dec.UseNumber()
+-	if dec.Decode(&d) != nil {
+-		return EdgarFacts{}, errors.New("companyfacts: json shape")
+-	}
++	_ = dec.Decode(&d)
+ 	got, ok := parseEdgarFactsCIK(d.Cik)
+ 	if !ok {
+ 		return EdgarFacts{}, errors.New("companyfacts: json shape")
+=== RUN   TestEdgarFactsCIKShape
+=== RUN   TestEdgarFactsCIKShape/number
+=== RUN   TestEdgarFactsCIKShape/number_with_spaces_around
+=== RUN   TestEdgarFactsCIKShape/string_padded_to_10
+=== RUN   TestEdgarFactsCIKShape/string_unpadded
+=== RUN   TestEdgarFactsCIKShape/string_padded_to_20
+=== RUN   TestEdgarFactsCIKShape/number_other
+=== RUN   TestEdgarFactsCIKShape/number_zero
+=== RUN   TestEdgarFactsCIKShape/string_other
+=== RUN   TestEdgarFactsCIKShape/string_zeros
+=== RUN   TestEdgarFactsCIKShape/number_2^32_above
+=== RUN   TestEdgarFactsCIKShape/string_2^32_above
+=== RUN   TestEdgarFactsCIKShape/absent
+=== RUN   TestEdgarFactsCIKShape/null
+=== RUN   TestEdgarFactsCIKShape/string_empty
+=== RUN   TestEdgarFactsCIKShape/string_letters
+=== RUN   TestEdgarFactsCIKShape/string_digits_then_letter
+=== RUN   TestEdgarFactsCIKShape/string_leading_space
+=== RUN   TestEdgarFactsCIKShape/string_trailing_space
+=== RUN   TestEdgarFactsCIKShape/string_plus
+=== RUN   TestEdgarFactsCIKShape/string_minus
+=== RUN   TestEdgarFactsCIKShape/string_exponent
+=== RUN   TestEdgarFactsCIKShape/string_decimal
+=== RUN   TestEdgarFactsCIKShape/string_underscore
+=== RUN   TestEdgarFactsCIKShape/string_fullwidth_digits
+=== RUN   TestEdgarFactsCIKShape/string_escaped_digits
+=== RUN   TestEdgarFactsCIKShape/string_escaped_newline
+=== RUN   TestEdgarFactsCIKShape/string_escaped_quotes
+=== RUN   TestEdgarFactsCIKShape/string_overflow
+=== RUN   TestEdgarFactsCIKShape/number_overflow
+=== RUN   TestEdgarFactsCIKShape/number_negative
+=== RUN   TestEdgarFactsCIKShape/number_negative_zero
+=== RUN   TestEdgarFactsCIKShape/number_decimal
+=== RUN   TestEdgarFactsCIKShape/number_exponent
+=== RUN   TestEdgarFactsCIKShape/number_leading_zero
+=== RUN   TestEdgarFactsCIKShape/bool
+=== RUN   TestEdgarFactsCIKShape/array
+=== RUN   TestEdgarFactsCIKShape/object
+--- PASS: TestEdgarFactsCIKShape (0.03s)
+    --- PASS: TestEdgarFactsCIKShape/number (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/number_with_spaces_around (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_padded_to_10 (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_unpadded (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_padded_to_20 (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/number_other (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/number_zero (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_other (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_zeros (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/number_2^32_above (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_2^32_above (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/absent (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/null (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_empty (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_letters (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_digits_then_letter (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_leading_space (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_trailing_space (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_plus (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_minus (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_exponent (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_decimal (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_underscore (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_fullwidth_digits (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_escaped_digits (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_escaped_newline (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_escaped_quotes (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/string_overflow (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/number_overflow (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/number_negative (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/number_negative_zero (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/number_decimal (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/number_exponent (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/number_leading_zero (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/bool (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/array (0.00s)
+    --- PASS: TestEdgarFactsCIKShape/object (0.00s)
+=== RUN   TestEdgarFactsDecodeErrorRejected
+=== RUN   TestEdgarFactsDecodeErrorRejected/"0000320193"_fy_"2025"
+    edgar_cik_shape_test.go:110: err <nil>, want "companyfacts: json shape"
+=== RUN   TestEdgarFactsDecodeErrorRejected/"0000320193"_fy_2025
+=== RUN   TestEdgarFactsDecodeErrorRejected/320193_fy_"2025"
+    edgar_cik_shape_test.go:110: err <nil>, want "companyfacts: json shape"
+=== RUN   TestEdgarFactsDecodeErrorRejected/320193_fy_2025
+--- FAIL: TestEdgarFactsDecodeErrorRejected (0.00s)
+    --- FAIL: TestEdgarFactsDecodeErrorRejected/"0000320193"_fy_"2025" (0.00s)
+    --- PASS: TestEdgarFactsDecodeErrorRejected/"0000320193"_fy_2025 (0.00s)
+    --- FAIL: TestEdgarFactsDecodeErrorRejected/320193_fy_"2025" (0.00s)
+    --- PASS: TestEdgarFactsDecodeErrorRejected/320193_fy_2025 (0.00s)
+=== RUN   TestEdgarCompanyFactsStringCIKCached
+--- PASS: TestEdgarCompanyFactsStringCIKCached (0.01s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.046s
+FAIL

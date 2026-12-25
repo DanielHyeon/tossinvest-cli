@@ -1,7 +1,7 @@
 # a233 5.2 — companyfacts cik 형 수리의 RED(2026-12-25, 구현 Opus — design D10 178)
 # 수리 전 코드(HEAD a2d861dd5 의 edgar.go)에 새 시험 파일 edgar_cik_shape_test.go 만 더해 돌린 출력. 구현자 원문 그대로.
 # 실패 7: 문자열 형을 받지 못함(2) · 문자열 형의 다른 CIK 가 「cik differs」 가 아님(2) · 음수가 「json shape」 가 아님(2) · 생산 경로(1).
-# 나머지 표 행(27)은 수리 전에도 통과 — 회귀 고정용.
+# 나머지 표 행 28(표 34행 − 실패한 표 행 6 — 실패 7 가운데 하나는 생산 경로 시험)은 수리 전에도 통과 — 회귀 고정용. (첫 커밋의 「27」 은 셈 오류 — 적대 리뷰 정정)
 
 --- FAIL: TestEdgarFactsCIKShape (0.02s)
     --- FAIL: TestEdgarFactsCIKShape/string_padded_to_10 (0.00s)

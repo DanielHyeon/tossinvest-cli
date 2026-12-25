@@ -39,11 +39,14 @@ func TestEdgarFactsCIKShape(t *testing.T) {
 		{"number with spaces around", `"cik" : 320193 ,`, ""},
 		{"string padded to 10", `"cik":"0000320193",`, ""},
 		{"string unpadded", `"cik":"320193",`, ""},
+		{"string padded to 20", `"cik":"00000000000000320193",`, ""}, // 자릿수가 아니라 숫자로 비교함
 		// 읽혔지만 요청과 다름
 		{"number other", `"cik":19617,`, differs},
 		{"number zero", `"cik":0,`, differs},
 		{"string other", `"cik":"0000019617",`, differs},
 		{"string zeros", `"cik":"0000000000",`, differs},
+		{"number 2^32 above", `"cik":4295287489,`, differs}, // 32비트로 자르면 요청 CIK 와 같아지는 수
+		{"string 2^32 above", `"cik":"4295287489",`, differs},
 		// 모양 거절
 		{"absent", ``, shape},
 		{"null", `"cik":null,`, shape},
@@ -87,6 +90,33 @@ func TestEdgarFactsCIKShape(t *testing.T) {
 				t.Errorf("facts differ from number form: %+v", got)
 			}
 		})
+	}
+}
+
+// TestEdgarFactsDecodeErrorRejected 는 cik 가 맞아도 본문 디코드가 실패하면 형식 오류로 거절함을 고정함. 형 불일치는 Go 가 나머지 칸을
+// 채운 채 오류만 내므로, 디코드 오류를 버리면 cik 가드가 대신 막아 주지 않음. 대조 본문은 fy 의 형만 다름.
+func TestEdgarFactsDecodeErrorRejected(t *testing.T) {
+	for _, cik := range []string{`"0000320193"`, `320193`} {
+		for _, tc := range []struct{ fy, wantErr string }{
+			{`"2025"`, "companyfacts: json shape"},
+			{`2025`, ""},
+		} {
+			t.Run(cik+" fy "+tc.fy, func(t *testing.T) {
+				body := `{"cik":` + cik + `,"facts":{"us-gaap":{"Assets":{"units":{"USD":[{"end":"2025-12-31","val":5,` +
+					`"accn":"0000000001-26-000001","fy":` + tc.fy + `,"fp":"FY","form":"10-K","filed":"2026-02-01"}]}}}}}`
+				got, err := parseEdgarFacts([]byte(body), aaplCIK, "2026-12-07", testObservedAt)
+				if tc.wantErr != "" {
+					if err == nil || err.Error() != tc.wantErr {
+						t.Fatalf("err %v, want %q", err, tc.wantErr)
+					}
+					return
+				}
+				// Assets 는 해석기가 읽는 개념이 아니라 보고서 0 · 연간 배당 없음이 정상 결과임.
+				if want := (EdgarFacts{DiscDPS: DiscDPS{DPSReason: "dps_no_annual_report"}}); err != nil || !reflect.DeepEqual(got, want) {
+					t.Fatalf("control: %+v err %v, want %+v", got, err, want)
+				}
+			})
+		}
 	}
 }
 
