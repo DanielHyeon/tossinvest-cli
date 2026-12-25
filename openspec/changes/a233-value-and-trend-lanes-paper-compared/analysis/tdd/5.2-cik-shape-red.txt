@@ -1,0 +1,23 @@
+# a233 5.2 — companyfacts cik 형 수리의 RED(2026-12-25, 구현 Opus — design D10 178)
+# 수리 전 코드(HEAD a2d861dd5 의 edgar.go)에 새 시험 파일 edgar_cik_shape_test.go 만 더해 돌린 출력. 구현자 원문 그대로.
+# 실패 7: 문자열 형을 받지 못함(2) · 문자열 형의 다른 CIK 가 「cik differs」 가 아님(2) · 음수가 「json shape」 가 아님(2) · 생산 경로(1).
+# 나머지 표 행(27)은 수리 전에도 통과 — 회귀 고정용.
+
+--- FAIL: TestEdgarFactsCIKShape (0.02s)
+    --- FAIL: TestEdgarFactsCIKShape/string_padded_to_10 (0.00s)
+        edgar_cik_shape_test.go:84: companyfacts: json shape
+    --- FAIL: TestEdgarFactsCIKShape/string_unpadded (0.00s)
+        edgar_cik_shape_test.go:84: companyfacts: json shape
+    --- FAIL: TestEdgarFactsCIKShape/string_other (0.00s)
+        edgar_cik_shape_test.go:79: err companyfacts: json shape, want "companyfacts: cik differs from request"
+    --- FAIL: TestEdgarFactsCIKShape/string_zeros (0.00s)
+        edgar_cik_shape_test.go:79: err companyfacts: json shape, want "companyfacts: cik differs from request"
+    --- FAIL: TestEdgarFactsCIKShape/number_negative (0.00s)
+        edgar_cik_shape_test.go:79: err companyfacts: cik differs from request, want "companyfacts: json shape"
+    --- FAIL: TestEdgarFactsCIKShape/number_negative_zero (0.00s)
+        edgar_cik_shape_test.go:79: err companyfacts: cik differs from request, want "companyfacts: json shape"
+--- FAIL: TestEdgarCompanyFactsStringCIKCached (0.00s)
+    edgar_cik_shape_test.go:112: fetch: a233: edgar data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json: schema (companyfacts: json shape)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.034s
+FAIL

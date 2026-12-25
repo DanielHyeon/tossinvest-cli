@@ -1,0 +1,89 @@
+# a233 5.2 — ALAB · APO · BAM · VLTO companyfacts 의 cik 형 확인(2026-12-25 13:16 ~ 13:17 KST, 사람 승인 — design D10 177)
+# EDGAR 재조회 4건(종목당 1건, 읽기 전용, 재시도 없음). 본문 · 값은 적지 않음 — 칸 이름과 자료형, 건수만.
+# 받은 본문은 저장소 밖 임시 폴더에 두었다가 분석 뒤 지움.
+
+## 1. 요청과 응답(User-Agent 는 도구가 쓰는 연락처 파일 한 줄을 셸이 읽어 넘김 — 출력 · 기록 · 저장소에 남지 않음)
+- ALAB 2026-12-25 13:16:59 KST GET https://data.sec.gov/api/xbrl/companyfacts/CIK0001736297.json — http=200 · 내려받은 45870(압축) · type application/json · 리다이렉트 0
+- APO  2026-12-25 13:17:01 KST GET https://data.sec.gov/api/xbrl/companyfacts/CIK0001858681.json — http=200 · 내려받은 92824(압축) · type application/json · 리다이렉트 0
+- BAM  2026-12-25 13:17:02 KST GET https://data.sec.gov/api/xbrl/companyfacts/CIK0001937926.json — http=200 · 내려받은 34400(압축) · type application/json · 리다이렉트 0
+- VLTO 2026-12-25 13:17:03 KST GET https://data.sec.gov/api/xbrl/companyfacts/CIK0001967680.json — http=200 · 내려받은 51046(압축) · type application/json · 리다이렉트 0
+- CIK 는 앞 기록(5.2-us-vg-companyfacts-shape-2026-12-25.txt 4절)의 것. 요청 사이 1초 쉼.
+
+## 2. 칸 이름과 자료형(일회용 Python 읽기 — 값은 찍지 않음. 「요청과 같음」 은 cik 를 숫자로 읽어 요청한 CIK 와 비교한 것)
+== ALAB
+푼 본문 바이트 568923
+맨 위 형 객체
+맨 위 칸: cik 문자열 · entityName 문자열 · facts 객체
+cik: 문자열 10 글자 · 숫자만 True · 요청과 같음 True
+facts 분류: dei · ecd · ffd · us-gaap
+개념 칸 모양: description 문자열 · label 문자열 · units 객체 ×255 / description null · label null · units 객체 ×7
+사실 3316 건
+  accn 문자열 3316
+  end 문자열 3316
+  filed 문자열 3316
+  form 문자열 3316
+  fp 문자열 3295 · null 21
+  frame 문자열 1732
+  fy 정수 3295 · null 21
+  start 문자열 1949
+  val 정수 3043 · 실수 273
+== APO
+푼 본문 바이트 1492654
+맨 위 형 객체
+맨 위 칸: cik 문자열 · entityName 문자열 · facts 객체
+cik: 문자열 10 글자 · 숫자만 True · 요청과 같음 True
+facts 분류: dei · ecd · ffd · srt · us-gaap
+개념 칸 모양: description 문자열 · label 문자열 · units 객체 ×323 / description null · label null · units 객체 ×44
+사실 9546 건
+  accn 문자열 9546
+  end 문자열 9546
+  filed 문자열 9546
+  form 문자열 9546
+  fp 문자열 9511 · null 35
+  frame 문자열 3867
+  fy 정수 9511 · null 35
+  start 문자열 6600
+  val 정수 8763 · 실수 783
+== BAM
+푼 본문 바이트 426100
+맨 위 형 객체
+맨 위 칸: cik 문자열 · entityName 문자열 · facts 객체
+cik: 문자열 10 글자 · 숫자만 True · 요청과 같음 True
+facts 분류: dei · ffd · us-gaap
+개념 칸 모양: description 문자열 · label 문자열 · units 객체 ×200 / description null · label null · units 객체 ×3
+사실 2455 건
+  accn 문자열 2455
+  end 문자열 2455
+  filed 문자열 2455
+  form 문자열 2455
+  fp 문자열 2451 · null 4
+  frame 문자열 1214
+  fy 정수 2451 · null 4
+  start 문자열 1764
+  val 정수 2413 · 실수 42
+== VLTO
+푼 본문 바이트 685564
+맨 위 형 객체
+맨 위 칸: cik 문자열 · entityName 문자열 · facts 객체
+cik: 문자열 10 글자 · 숫자만 True · 요청과 같음 True
+facts 분류: dei · ffd · us-gaap
+개념 칸 모양: description 문자열 · label 문자열 · units 객체 ×291 / description null · label null · units 객체 ×9
+사실 4075 건
+  accn 문자열 4075
+  end 문자열 4075
+  filed 문자열 4075
+  form 문자열 4075
+  fp 문자열 4065 · null 10
+  frame 문자열 2024
+  fy 정수 4065 · null 10
+  start 문자열 2477
+  val 정수 3727 · 실수 348
+
+## 3. 읽은 것
+- 네 종목 모두 맨 위 cik 칸이 문자열 10글자이고 숫자만 들었으며, 숫자로 읽으면 요청한 CIK 와 같다 — VG 와 같은 원인(도구의 `Cik *int` 디코드 실패 → `companyfacts: json shape`).
+- 사실 칸의 자료형(accn · end · filed · form 문자열, fp 문자열 또는 null, fy 정수 또는 null, start 문자열 또는 없음, val 정수 또는 실수)은 도구 구조체 edgarRawFact 와 맞는다. frame 은 구조체에 없는 칸(무시됨).
+- ALAB(CIK 1736297)은 숫자 cik 로 온 회사(1739940 등)보다 번호가 작다 — 「CIK 번호가 크면 문자열」 은 규칙이 아니다. 어느 회사가 문자열로 오는지는 번호로 가를 수 없다.
+- 보지 않은 것: 수리 뒤 이 다섯 종목이 실제로 채점되는지(us-gaap 갈래 · 개념 선택은 다음 US 회차에서 봄), XOM · BN 의 cik 형.
+
+## 4. 뒷정리
+- 임시 본문 넷 · 일회용 스크립트 · 임시 폴더를 지움(파일 이름을 하나씩 지정해 rm, rmdir — 없음 확인). 저장소 · 공시 캐시 · 상태 폴더에 쓴 것 없음.

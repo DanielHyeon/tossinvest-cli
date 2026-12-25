@@ -1,0 +1,86 @@
+{
+  "file": "tools/a233-lane-paper-compare/edgar.go",
+  "source_sha256": "50c4d2f497ef1c1bde292f727af798a60ac59ef7d9cff277e74379dd89afaad6",
+  "package": "main",
+  "function": "parseEdgarFactsCIK",
+  "signature": "parseEdgarFactsCIK(params=1, results=2)",
+  "start": {
+    "line": 549,
+    "column": 1
+  },
+  "end": {
+    "line": 555,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 550,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 551,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 554,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 550,
+        "column": 6
+      },
+      "text": "edgarFactsCIKRaw.Match"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 553,
+        "column": 12
+      },
+      "text": "strconv.Atoi"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 553,
+        "column": 25
+      },
+      "text": "strings.Trim"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 553,
+        "column": 38
+      },
+      "text": "string"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 553,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

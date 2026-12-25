@@ -24,6 +24,7 @@ const discReasonCoverage = "submissions_coverage"
 var (
 	edgarAccnShape   = regexp.MustCompile(`^[0-9]{10}-[0-9]{2}-[0-9]{6}$`)
 	edgarCIK10Shape  = regexp.MustCompile(`^[0-9]{10}$`)
+	edgarFactsCIKRaw = regexp.MustCompile(`^([0-9]+|"[0-9]+")$`)   // companyfacts cik 의 JSON 원문: 숫자 또는 숫자만 든 문자열
 	edgarValShape    = regexp.MustCompile(`^-?[0-9]+(\.[0-9]+)?$`) // companyfacts val: 정수 또는 소수(표본 int 154 · float 75), 지수 표기 없음
 	edgarForm4Doc    = regexp.MustCompile(`^xsl[A-Za-z0-9]+/([A-Za-z0-9_-]+\.xml)$`)
 	edgarTxCodeShape = regexp.MustCompile(`^[A-Z]$`)
@@ -543,6 +544,16 @@ func edgarInventory(facts []edgarRawFact, hasNet, hasPrefix bool, accn string, a
 	return "", "", reason
 }
 
+// parseEdgarFactsCIK 는 companyfacts 맨 위 cik 칸의 JSON 원문을 정수로 읽음. EDGAR 가 cik 를 숫자로도 문자열로도 보냄(2026-12-25 실측 문자열 5사) —
+// 둘 다 받아 숫자로 비교함. 원문 글자로 판정하므로 부호 · 소수 · 지수 · 공백 · 이스케이프가 든 것은 거절함.
+func parseEdgarFactsCIK(raw json.RawMessage) (int, bool) {
+	if !edgarFactsCIKRaw.Match(raw) {
+		return 0, false
+	}
+	n, err := strconv.Atoi(strings.Trim(string(raw), `"`))
+	return n, err == nil // 오류는 정수 범위 초과뿐
+}
+
 // parseEdgarFacts 는 companyfacts 를 정기보고서들로 풂. 10-K · 10-Q 만(10-K/A 등 정정 · 8-K 는 버림), 판정일까지 접수된 것만,
 // 접수번호마다 기말 = 그 접수번호 사실 중 가장 늦은 end(비교 기간 사실도 같은 접수번호를 씀 — 표본).
 // 같은 (회계연도, 종류) 를 두 접수번호가 주장하면 둘 다 버림. 주당 배당은 판정일까지 가장 늦게 접수된 10-K 의 연간 값.
@@ -551,17 +562,21 @@ func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts,
 		return EdgarFacts{}, err
 	}
 	var d struct {
-		Cik   *int `json:"cik"`
+		Cik   json.RawMessage `json:"cik"`
 		Facts map[string]map[string]struct {
 			Units map[string][]edgarRawFact `json:"units"`
 		} `json:"facts"`
 	}
 	dec := json.NewDecoder(bytes.NewReader(body))
 	dec.UseNumber()
-	if dec.Decode(&d) != nil || d.Cik == nil {
+	if dec.Decode(&d) != nil {
 		return EdgarFacts{}, errors.New("companyfacts: json shape")
 	}
-	if *d.Cik != cik {
+	got, ok := parseEdgarFactsCIK(d.Cik)
+	if !ok {
+		return EdgarFacts{}, errors.New("companyfacts: json shape")
+	}
+	if got != cik {
 		return EdgarFacts{}, errors.New("companyfacts: cik differs from request")
 	}
 	us, ok := d.Facts["us-gaap"]
