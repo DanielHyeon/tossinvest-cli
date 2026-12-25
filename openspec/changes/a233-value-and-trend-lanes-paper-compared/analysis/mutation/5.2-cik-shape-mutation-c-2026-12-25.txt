@@ -1,0 +1,9 @@
+# a233 5.2 — cik 형 수리의 변이 셋째 판(커밋 c68c317ef, K12 · K12c 만 — 둘째 판에서 변이 글자 오류로 INVALID 였던 것을 고쳐 다시 잼)
+
+시작 2026-12-25 15:38:16 KST HEAD c68c317efb9c575026f7fb24c58cf7fbbb63bb85 DISK 여유 327.9 GB 변이 2
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+K12 | tool | 본문 디코드 오류를 버림(형이 다른 사실 칸이 0 값으로 통과 — 리뷰 고칠 것 2) | CAUGHT | 실패 1: TestEdgarFactsDecodeErrorRejected
+K12c | census-pass | 본문 디코드 오류를 버림(형이 다른 사실 칸이 0 값으로 통과 — 리뷰 고칠 것 2) — census | PASS(기대) | 
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-25 15:45:10 KST DISK 여유 327.9 GB 집계 {"CAUGHT": 1, "PASS(기대)": 1} git status: ''
+mut rc=0

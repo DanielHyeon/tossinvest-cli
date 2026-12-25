@@ -1,0 +1,42 @@
+# a233 5.2 — cik 형 수리의 변이 둘째 판(커밋 c68c317ef — 판 올림 · 시험 보강 뒤, Manager, 분리 워크트리 · 메모리 상한 6G · 전용 GOCACHE)
+# K12 INVALID: 변이 글자 오류(앵커의 「got, ok :=」 줄까지 지워 빌드 실패) — 셋째 판(5.2-cik-shape-mutation-c-2026-12-25.txt)에서 고쳐 다시 잼.
+# K5 SURVIVED 는 기대(측정 — 빈 문자열을 정규식이 받아도 Atoi 가 거절). K2 의 need 는 첫 판 뒤 기존 US 조립 시험으로 바꿈(목록 주석).
+
+시작 2026-12-25 15:02:38 KST HEAD c68c317efb9c575026f7fb24c58cf7fbbb63bb85 DISK 여유 328.6 GB 변이 30
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+K1 | tool | 문자열 형을 받지 않음(수리 전 동작) | CAUGHT | 실패 3: TestEdgarCompanyFactsStringCIKCached, TestEdgarFactsCIKShape, TestEdgarFactsDecodeErrorRejected
+K2 | tool | 숫자 형을 받지 않음 | CAUGHT | 실패 9: TestAssembleLaneABackfillUS, TestAssembleLaneAUS, TestAssembleLaneAUSCompanyFactsAsOfViaSession, TestAssembleLaneAUSDeterministicVsTransient, TestAssembleLaneAUSEarningsAndForm4, TestAssembleLaneAUSForm4AfterJudgmentDocs, TestAssembleLaneAUSForm4FailureKeepsStage, TestAssembleLaneAUSForm4Failures [panic 있음]
+K3 | tool | 음수 숫자를 모양으로 받음(문구가 cik differs 로 바뀜) | CAUGHT | 실패 1: TestEdgarFactsCIKShape
+K4 | tool | 음수 문자열을 모양으로 받음 | CAUGHT | 실패 1: TestEdgarFactsCIKShape
+K5 | tool | 빈 문자열을 정규식이 받음 — Atoi 가 거절하는 둘째 벽(측정) | SURVIVED | rc 0
+K6 | tool | 정규식의 처음 · 끝 고정을 뺌(「+320193」 이 받아들여짐) | CAUGHT | 실패 1: TestEdgarFactsCIKShape
+K7 | tool | 문자열 형을 10글자로만 받음(0 을 채우지 않은 문자열 거절) | CAUGHT | 실패 1: TestEdgarFactsCIKShape
+K8 | tool | 따옴표를 벗기지 않음 | CAUGHT | 실패 3: TestEdgarCompanyFactsStringCIKCached, TestEdgarFactsCIKShape, TestEdgarFactsDecodeErrorRejected
+K9 | tool | 정수 범위 초과를 받음(문구가 cik differs 로 바뀜) | CAUGHT | 실패 1: TestEdgarFactsCIKShape
+K10 | tool | 모양 거절을 건너뜀 | CAUGHT | 실패 1: TestEdgarFactsCIKShape
+DISK 여유 328.1 GB
+K11 | tool | 요청 CIK 와 비교하지 않음 | CAUGHT | 실패 2: TestEdgarFactsAAPL, TestEdgarFactsCIKShape
+K12 | tool | 본문 디코드 오류를 버림(형이 다른 사실 칸이 0 값으로 통과 — 리뷰 고칠 것 2) | INVALID | 빌드 실패: tools/a233-lane-paper-compare/edgar.go:576:5: undefined: got
+K13 | tool | 문자열 형을 10글자까지만 받음(리뷰 참고 4) | CAUGHT | 실패 1: TestEdgarFactsCIKShape
+K14 | tool | 요청 CIK 와 32비트로 비교함(2^32 를 더한 값이 같아짐 — 리뷰 참고 4) | CAUGHT | 실패 1: TestEdgarFactsCIKShape
+K15 | tool | 판 글자를 앞 판으로 되돌림 | CAUGHT | 실패 2: TestReportGoldenAndDeterministic, TestRulesPastEditionFilesKept
+K1c | census-pass | 문자열 형을 받지 않음(수리 전 동작) — census | PASS(기대) | 
+K2c | census-pass | 숫자 형을 받지 않음 — census | PASS(기대) | 
+K3c | census-pass | 음수 숫자를 모양으로 받음(문구가 cik differs 로 바뀜) — census | PASS(기대) | 
+K4c | census-pass | 음수 문자열을 모양으로 받음 — census | PASS(기대) | 
+K5c | census-pass | 빈 문자열을 정규식이 받음 — Atoi 가 거절하는 둘째 벽(측정) — census | PASS(기대) | 
+DISK 여유 327.9 GB
+K6c | census-pass | 정규식의 처음 · 끝 고정을 뺌(「+320193」 이 받아들여짐) — census | PASS(기대) | 
+K7c | census-pass | 문자열 형을 10글자로만 받음(0 을 채우지 않은 문자열 거절) — census | PASS(기대) | 
+K8c | census-pass | 따옴표를 벗기지 않음 — census | PASS(기대) | 
+K9c | census-pass | 정수 범위 초과를 받음(문구가 cik differs 로 바뀜) — census | PASS(기대) | 
+K10c | census-pass | 모양 거절을 건너뜀 — census | PASS(기대) | 
+K11c | census-pass | 요청 CIK 와 비교하지 않음 — census | PASS(기대) | 
+K12c | census-pass | 본문 디코드 오류를 버림(형이 다른 사실 칸이 0 값으로 통과 — 리뷰 고칠 것 2) — census | INVALID | 빌드 실패: tools/a233-lane-paper-compare/edgar.go:576:5: undefined: got
+K13c | census-pass | 문자열 형을 10글자까지만 받음(리뷰 참고 4) — census | PASS(기대) | 
+K14c | census-pass | 요청 CIK 와 32비트로 비교함(2^32 를 더한 값이 같아짐 — 리뷰 참고 4) — census | PASS(기대) | 
+K15c | census-pass | 판 글자를 앞 판으로 되돌림 — census | PASS(기대) | 
+DISK 여유 327.9 GB
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-25 15:37:29 KST DISK 여유 327.9 GB 집계 {"CAUGHT": 13, "SURVIVED": 1, "INVALID": 2, "PASS(기대)": 14} git status: ''
+mut rc=0
