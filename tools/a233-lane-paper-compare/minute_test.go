@@ -45,7 +45,7 @@ func usStockDay(t *testing.T, day string) []Bar {
 	return dayBars(t, MarketUS, day, regularLabels(MarketUS), "100", "1000", ov)
 }
 
-// oneqDay 는 ONEQ 하루임 — 실제 체결 봉만 띄엄띄엄 옴(빈 분은 응답에 없음, 측정 72~78% 결측).
+// oneqDay 는 체결이 드문 US 갭 프록시 하루임 — 실제 체결 봉만 띄엄띄엄 옴(빈 분은 응답에 없음, 옛 프록시 ONEQ 측정 72~78% 결측).
 // 첫 체결 09:33(α=3) 종가 80.10, 10:00 이하 마지막 체결 09:58(β=2) 종가 79.20, 10:05 는 기준 시각 뒤.
 func oneqDay(t *testing.T, day string) []Bar {
 	t.Helper()
@@ -188,7 +188,7 @@ func TestExtendedHoursBarsDoNotChangePrices(t *testing.T) {
 				t.Fatalf("US stock outcomes\n got %s\nwant %s", clean, want)
 			}
 		})
-		t.Run("US ONEQ gap "+day, func(t *testing.T) {
+		t.Run("US proxy gap "+day, func(t *testing.T) {
 			regular := newestFirst(oneqDay(t, day))
 			mixed := newestFirst(oneqDay(t, day), poisonBars(t, MarketUS, day, "79.50", usPoison))
 			g1, err := USProxyGap(StandardSession(MarketUS, day), regular)
@@ -200,11 +200,11 @@ func TestExtendedHoursBarsDoNotChangePrices(t *testing.T) {
 				t.Fatalf("USProxyGap mixed: %v", err)
 			}
 			if jsonOf(t, g2) != jsonOf(t, g1) {
-				t.Fatalf("extended-hours bars changed ONEQ gap\n with: %s\n  w/o: %s", jsonOf(t, g2), jsonOf(t, g1))
+				t.Fatalf("extended-hours bars changed US proxy gap\n with: %s\n  w/o: %s", jsonOf(t, g2), jsonOf(t, g1))
 			}
 			want := jsonOf(t, GapResult{Status: StatusOK, OpenLabel: "09:33", Open: "80.10", CurrentLabel: "09:58", Current: "79.20", AlphaMin: intp(3), BetaMin: intp(2)})
 			if jsonOf(t, g1) != want {
-				t.Fatalf("ONEQ gap\n got %s\nwant %s", jsonOf(t, g1), want)
+				t.Fatalf("US proxy gap\n got %s\nwant %s", jsonOf(t, g1), want)
 			}
 		})
 	}
@@ -268,7 +268,7 @@ func TestZeroVolumeBarsAreEmpty(t *testing.T) {
 	}
 }
 
-// TestUSProxyGapOffsets 는 ONEQ 첫·마지막 체결 오프셋 α·β 의 5분 경계를 고정함(design D4, spec 「ONEQ 첫 체결이 늦음」).
+// TestUSProxyGapOffsets 는 US 갭 프록시의 첫·마지막 체결 오프셋 α·β 의 5분 경계를 고정함(design D4, spec 「갭 프록시(QQQ) 첫 체결이 늦음」).
 func TestUSProxyGapOffsets(t *testing.T) {
 	day := "2026-12-04"
 	mk := func(labels ...string) []Bar {

@@ -297,7 +297,7 @@ func TestR1hUSGapNoRecord(t *testing.T) {
 	two := summary(t, []loaded{fillsStage("2027-01-04", noIndex("2027-01-04")), fillsStage("2027-01-05", okFills("2027-01-05")), fillsStage("2027-01-06", noIndex("2027-01-06"))})
 	// 잰 날이 전부 판정 불가(Fills 있는 날 하나 · 지수 분봉 없음, Fills 없는 날 하나)는 기록 없음이 아니라 판정 불가 1일 — 둘을 섞는 편집(K15)을 잡게.
 	allUn := summary(t, []loaded{fillsStage("2027-01-04", noIndex("2027-01-04")), fillsStage("2027-01-05", nil)})
-	if allUn != "- 분포(최소 · 중앙 · 최대): α 값 없음 / β 값 없음 · 판정 불가 1일" {
+	if allUn != "- ONEQ 분포(최소 · 중앙 · 최대): α 값 없음 / β 값 없음 · 판정 불가 1일(잰 날 1일)" {
 		t.Errorf("기록 있고 전부 판정 불가: 요약 %q", allUn)
 	}
 	if allUn == none || allUn == zero || allUn == two {
@@ -308,10 +308,10 @@ func TestR1hUSGapNoRecord(t *testing.T) {
 			t.Errorf("%s: 요약 %q, want 「- US 기록 없음」", name, got)
 		}
 	}
-	if !strings.HasPrefix(zero, "- 분포(최소 · 중앙 · 최대): α ") || !strings.HasSuffix(zero, " · 판정 불가 0일") || strings.Contains(zero, "값 없음") {
+	if !strings.HasPrefix(zero, "- ONEQ 분포(최소 · 중앙 · 최대): α ") || !strings.HasSuffix(zero, " · 판정 불가 0일(잰 날 1일)") || strings.Contains(zero, "값 없음") {
 		t.Errorf("기록 있고 판정 불가 0: 요약 %q", zero)
 	}
-	if !strings.HasPrefix(two, "- 분포(최소 · 중앙 · 최대): α ") || !strings.HasSuffix(two, " · 판정 불가 2일") {
+	if !strings.HasPrefix(two, "- ONEQ 분포(최소 · 중앙 · 최대): α ") || !strings.HasSuffix(two, " · 판정 불가 2일(잰 날 3일)") {
 		t.Errorf("기록 있고 판정 불가 2: 요약 %q", two)
 	}
 	if none == zero || zero == two || none == two {

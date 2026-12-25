@@ -1,0 +1,882 @@
+{
+  "file": "tools/a233-lane-paper-compare/rules_dump.go",
+  "source_sha256": "6e8cab6fc218d448cc525f4a8583a060fc3292c1bf5dc2fbb5465cb95dea190a",
+  "package": "main",
+  "function": "rulesTree",
+  "signature": "rulesTree(params=0, results=1)",
+  "start": {
+    "line": 196,
+    "column": 1
+  },
+  "end": {
+    "line": 467,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 199,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 203,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 205,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 197,
+        "column": 9
+      },
+      "text": "rulesCurrent"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 199,
+        "column": 102
+      },
+      "text": "json.Number"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 203,
+        "column": 20
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 203,
+        "column": 38
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 203,
+        "column": 63
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 203,
+        "column": 81
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 210,
+        "column": 34
+      },
+      "text": "rulesDiffs"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 211,
+        "column": 12
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 222,
+        "column": 21
+      },
+      "text": "rulesJSONTag"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 226,
+        "column": 25
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 227,
+        "column": 21
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 228,
+        "column": 30
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 232,
+        "column": 52
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 232,
+        "column": 92
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 236,
+        "column": 5
+      },
+      "text": "table"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 237,
+        "column": 5
+      },
+      "text": "table"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 238,
+        "column": 5
+      },
+      "text": "table"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 239,
+        "column": 5
+      },
+      "text": "table"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 245,
+        "column": 25
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 252,
+        "column": 29
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 253,
+        "column": 28
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 254,
+        "column": 28
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 255,
+        "column": 28
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 259,
+        "column": 22
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 261,
+        "column": 24
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 265,
+        "column": 23
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 265,
+        "column": 32
+      },
+      "text": "Inv"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 265,
+        "column": 32
+      },
+      "text": "new"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 266,
+        "column": 30
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 267,
+        "column": 25
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 269,
+        "column": 67
+      },
+      "text": "rulesDec"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 275,
+        "column": 7
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 276,
+        "column": 7
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 279,
+        "column": 7
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 280,
+        "column": 7
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 282,
+        "column": 30
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 286,
+        "column": 26
+      },
+      "text": "rulesJSONTag"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 287,
+        "column": 16
+      },
+      "text": "rulesJSONTag"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 288,
+        "column": 20
+      },
+      "text": "rulesJSONTag"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 293,
+        "column": 16
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 293,
+        "column": 63
+      },
+      "text": "rulesDec"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 293,
+        "column": 85
+      },
+      "text": "rulesDec"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 293,
+        "column": 107
+      },
+      "text": "rulesDec"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 293,
+        "column": 129
+      },
+      "text": "rulesDec"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 294,
+        "column": 19
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 295,
+        "column": 23
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 295,
+        "column": 32
+      },
+      "text": "sub"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 298,
+        "column": 26
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 300,
+        "column": 18
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 301,
+        "column": 6
+      },
+      "text": "rulesDec"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 301,
+        "column": 29
+      },
+      "text": "rulesDec"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 302,
+        "column": 17
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 305,
+        "column": 26
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 309,
+        "column": 23
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 313,
+        "column": 27
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 315,
+        "column": 18
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 317,
+        "column": 23
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 318,
+        "column": 21
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 320,
+        "column": 22
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 337,
+        "column": 82
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 346,
+        "column": 18
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 348,
+        "column": 18
+      },
+      "text": "perMarket"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 349,
+        "column": 25
+      },
+      "text": "perMarket"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 362,
+        "column": 21
+      },
+      "text": "rulesNumList"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 366,
+        "column": 29
+      },
+      "text": "int64"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 374,
+        "column": 20
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 376,
+        "column": 24
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 379,
+        "column": 46
+      },
+      "text": "rulesDec"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 379,
+        "column": 82
+      },
+      "text": "rulesDec"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 397,
+        "column": 45
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 405,
+        "column": 26
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 406,
+        "column": 20
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 407,
+        "column": 17
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 408,
+        "column": 45
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 408,
+        "column": 78
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 410,
+        "column": 26
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 411,
+        "column": 27
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 415,
+        "column": 23
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 416,
+        "column": 20
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 420,
+        "column": 40
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 424,
+        "column": 17
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 425,
+        "column": 19
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 428,
+        "column": 39
+      },
+      "text": "rulesDebtCap"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 428,
+        "column": 65
+      },
+      "text": "rulesDebtCap"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 428,
+        "column": 91
+      },
+      "text": "rulesDebtCap"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 431,
+        "column": 18
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 432,
+        "column": 18
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 433,
+        "column": 20
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 434,
+        "column": 19
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 435,
+        "column": 18
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 436,
+        "column": 20
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 440,
+        "column": 44
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 440,
+        "column": 87
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 444,
+        "column": 57
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 455,
+        "column": 14
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 457,
+        "column": 46
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 460,
+        "column": 40
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 460,
+        "column": 58
+      },
+      "text": "json.Number"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 460,
+        "column": 93
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 460,
+        "column": 111
+      },
+      "text": "json.Number"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 461,
+        "column": 38
+      },
+      "text": "perMarket"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 463,
+        "column": 17
+      },
+      "text": "rulesNum"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 197,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 198,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 202,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

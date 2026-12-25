@@ -269,7 +269,7 @@ func newRunWorld(t *testing.T, days []string) *runWorld {
 		f.series[officialStockKey(sym, "1d")] = officialDailySeries("USD", runFirstDaily, 320)
 	}
 	f.series[officialIndexKey("KOSPI", "1m")] = runMinutes(MarketKR, "", days)
-	f.series[officialStockKey("ONEQ", "1m")] = runMinutes(MarketUS, "USD", days)
+	f.series[officialStockKey("QQQ", "1m")] = runMinutes(MarketUS, "USD", days) // US 갭 프록시(D10 180) — ONEQ 는 일봉만
 	for _, d := range days {
 		f.calendar["KR|"+d] = runCalendarJSON(MarketKR, d)
 		f.calendar["US|"+d] = runCalendarJSON(MarketUS, d)

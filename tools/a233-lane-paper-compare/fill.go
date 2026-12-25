@@ -13,7 +13,7 @@ type Fills interface {
 	Entry(symbol string) (Outcome, error)
 	// StockOpen 은 갭 조건용 종목 시가(진입 시각까지의 첫 체결 봉 시가)임.
 	StockOpen(symbol string) (Outcome, error)
-	// IndexGap 은 갭 조건용 지수 시가·현재가임(KR KOSPI 지수, US ONEQ 프록시).
+	// IndexGap 은 갭 조건용 지수 시가·현재가임(KR KOSPI 지수, US 갭 프록시 ETF).
 	IndexGap() (GapResult, error)
 	// Limit 은 레인 B 지정가 매수의 체결임.
 	Limit(symbol, limit string) (Outcome, error)
@@ -36,8 +36,12 @@ const (
 // MinuteFills 는 실시간 체결 구현임(design D4). Cal 이 nil 이면 모든 가격 판정이 판정 불가임(로트 0 리뷰 적대 #2).
 type MinuteFills struct {
 	Cal    *SessionDay      // 그날 정규장 달력 입력
-	Index  []Bar            // 지수 1분봉(KR KOSPI, US ONEQ). nil = 조회 실패
+	Index  []Bar            // 지수 1분봉(KR KOSPI, US 갭 프록시 — 종목은 IndexSymbol). nil = 조회 실패
 	Stocks map[string][]Bar // 종목별 1분봉. 키 없음 = 조회 실패(확인 불가), 빈 슬라이스 = 받았지만 봉 없음
+	// IndexSymbol 은 이 단계의 갭 조건이 쓰는 지수 종목임(D10 180 — 분봉을 요청했으면 그 종목). 리포트만 읽고 갭 계산은 읽지 않음 — 기록이
+	// 판정을 바꾸지 않게. 분봉을 못 받거나 요청하지 않은 날(달력 없음 · 휴장)에도 적음. 빈 값 = 이 칸이 생기기 전에 쓴 단계이고,
+	// omitempty 라 옛 inputs.json 을 다시 써도 바이트가 그대로임.
+	IndexSymbol string `json:"IndexSymbol,omitempty"`
 }
 
 // calendar 는 쓸 수 있는 달력 입력을 돌려주거나 판정 불가 사유를 돌려줌.

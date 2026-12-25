@@ -1,0 +1,54 @@
+# a233 5.2 — XOM · BN companyfacts 의 cik 형 확인(2026-12-25 17:51 KST, 사람 승인 — design D10 179)
+# EDGAR 재조회 2건(종목당 1건, 읽기 전용, 재시도 없음). 본문 · 값은 적지 않음 — 칸 이름과 자료형, 건수만.
+# 받은 본문은 저장소 밖 임시 폴더에 두었다가 분석 뒤 지움.
+
+## 1. 요청과 응답(User-Agent 는 도구가 쓰는 연락처 파일 한 줄을 셸이 읽어 넘김 — 출력 · 기록 · 저장소에 남지 않음)
+- XOM 2026-12-25 17:51:34 KST GET https://data.sec.gov/api/xbrl/companyfacts/CIK0002115436.json — http=200 · 내려받은 14221(압축) · type application/json · 리다이렉트 0
+- BN 2026-12-25 17:51:35 KST GET https://data.sec.gov/api/xbrl/companyfacts/CIK0002161815.json — http=200 · 내려받은 356(압축) · type application/json · 리다이렉트 0
+- CIK 는 앞 기록(5.2-us-vg-companyfacts-shape-2026-12-25.txt 4절)의 것. 요청 사이 1초 쉼.
+
+## 2. 칸 이름과 자료형(일회용 Python 읽기 — 값은 찍지 않음. 「요청과 같음」 은 cik 를 숫자로 읽어 요청한 CIK 와 비교한 것)
+== XOM
+푼 본문 바이트 120209
+맨 위 형 객체
+맨 위 칸: cik 문자열 · entityName 문자열 · facts 객체
+cik: 문자열 7 글자 · 숫자만 True · 요청과 같음 True
+facts 분류: dei · ffd · us-gaap
+개념 칸 모양: description 문자열 · label 문자열 · units 객체 ×105
+사실 555 건
+  accn 문자열 555
+  end 문자열 555
+  filed 문자열 555
+  form 문자열 555
+  fp null 11 · 문자열 544
+  frame 문자열 270
+  fy null 11 · 정수 544
+  start 문자열 373
+  val 실수 27 · 정수 528
+== BN
+푼 본문 바이트 2733
+맨 위 형 객체
+맨 위 칸: cik 문자열 · entityName 문자열 · facts 객체
+cik: 문자열 7 글자 · 숫자만 True · 요청과 같음 True
+facts 분류: ffd
+개념 칸 모양: description 문자열 · label 문자열 · units 객체 ×5
+사실 19 건
+  accn 문자열 19
+  end 문자열 19
+  filed 문자열 19
+  form 문자열 19
+  fp null 19
+  frame 문자열 5
+  fy null 19
+  val 실수 4 · 정수 15
+
+## 3. 읽은 것
+- 둘 다 맨 위 cik 칸이 숫자만 든 문자열이고 숫자로 읽으면 요청한 CIK 와 같다 — VG · ALAB · APO · BAM · VLTO 와 같은 원인(옛 코드의 `Cik *int` 디코드 실패 → `companyfacts: json shape`).
+- **글자 수가 다르다**: 앞의 다섯은 10글자(앞을 0 으로 채움), 이 둘은 7글자(0 채움 없음). 문자열 형 안에서도 모양이 하나가 아니다.
+  수리한 코드(`parseEdgarFactsCIK`, design D10 178)는 「숫자만 든 문자열」 을 길이 제한 없이 받으므로 두 꼴 다 받는다(시험 표에 0 채움 없는 행 · 10글자 행 · 20글자 행이 있음 — `edgar_cik_shape_test.go` 40 ~ 42행).
+- BN 은 facts 분류가 `ffd` 하나뿐이고 `us-gaap` 이 없다(사실 19건, fy · fp 모두 null). cik 가 풀려도 채점 입력(us-gaap 개념)이 없어 결측으로 남을 것이다 — 다음 US 회차에서 확인.
+- XOM 은 `us-gaap` 이 있지만 개념 105 · 사실 555건으로 적다(이 CIK 의 이력이 짧음). 채점에 필요한 연간 값이 다 있는지는 다음 US 회차에서 본다.
+- 보지 않은 것: 이 둘이 실제로 채점되는지 · 옛 CIK(같은 회사의 이전 등록 번호)에 이력이 있는지.
+
+## 4. 뒷정리
+- 임시 본문 둘 · 일회용 스크립트 · 임시 폴더 둘을 지움(파일 이름을 하나씩 지정해 rm, rmdir — 없음 확인). 저장소 · 공시 캐시 · 상태 폴더에 쓴 것 없음.

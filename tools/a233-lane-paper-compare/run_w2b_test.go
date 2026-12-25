@@ -133,7 +133,7 @@ func usCalendarNextJSON(day, next string) string {
 }
 
 // usLaneARun 은 US 레인 A 를 d0(2026-12-07) 신호 → d1(12-08) 체결까지 run 으로 돌리고 d0 신호 바이트와 d1 체결 단계 계좌를 돌려줌.
-// gap 이면 d1 ONEQ 1분봉이 첫 체결 봉 종가 100 · 그 뒤 97(−3% — 지수 갭 절반 문턱), 아니면 100 평탄. AAPL 1분봉은 1270 평탄(종목 갭 없음).
+// gap 이면 d1 QQQ 1분봉(갭 프록시, D10 180)이 첫 체결 봉 종가 100 · 그 뒤 97(−3% — 지수 갭 절반 문턱), 아니면 100 평탄. AAPL 1분봉은 1270 평탄(종목 갭 없음).
 // AAPL 1분봉을 신호일 종가 1270 에 맞춤(V2): 진입 ATR(≈ 11.57)로 낸 손절선이 체결가에서 양수여야 체결됨 — 옛 10 은 손절선 ≤ 0 오류.
 func usLaneARun(t *testing.T, gap, dropForm4 bool) ([]byte, StageAccounts, *runWorld) {
 	t.Helper()
@@ -149,14 +149,14 @@ func usLaneARun(t *testing.T, gap, dropForm4 bool) ([]byte, StageAccounts, *runW
 	f.oldCalendar = map[string]string{"US": chain[0]} // 옛 날짜는 평일 달력(r1j 창 확인 — 이 세계의 거래일은 평일)
 	f.series[officialStockKey("ONEQ", "1d")] = runSeries(t, "USD", dailyAsBars(dailyFor(t, MarketUS, all, risingIndex(261))))
 	f.series[officialStockKey("AAPL", "1d")] = runSeries(t, "USD", dailyAsBars(dailyFor(t, MarketUS, all, append(laneAPullback(260), laneAPullback(260)[259]))))
-	oneq := minuteDay(t, MarketUS, d0, "100", nil)
+	qqq := minuteDay(t, MarketUS, d0, "100", nil)
 	if gap {
 		first := regularLabels(MarketUS)[0]
-		oneq = append(oneq, minuteDay(t, MarketUS, d1, "97", map[string]Bar{first: {Open: "100", High: "100", Low: "100", Close: "100", Volume: "100"}})...)
+		qqq = append(qqq, minuteDay(t, MarketUS, d1, "97", map[string]Bar{first: {Open: "100", High: "100", Low: "100", Close: "100", Volume: "100"}})...)
 	} else {
-		oneq = append(oneq, minuteDay(t, MarketUS, d1, "100", nil)...)
+		qqq = append(qqq, minuteDay(t, MarketUS, d1, "100", nil)...)
 	}
-	f.series[officialStockKey("ONEQ", "1m")] = runSeries(t, "USD", oneq)
+	f.series[officialStockKey("QQQ", "1m")] = runSeries(t, "USD", qqq)
 	f.series[officialStockKey("AAPL", "1m")] = runSeries(t, "USD", append(minuteDay(t, MarketUS, d0, "1270", nil), minuteDay(t, MarketUS, d1, "1270", nil)...))
 	f.routes["/api/v1/stocks/all"] = func(q url.Values) string {
 		if q.Get("market") != "NASDAQ" {
@@ -206,7 +206,7 @@ func aaplQty(t *testing.T, acc StageAccounts) *big.Rat {
 }
 
 // TestRunUSLaneAReachesGapRule 은 tasks 3.3 의 US 레인 A run 통합: 레인 A 조립기(Lanes = A 만)로 US 가 거부되지 않고 공시 조립 · 실적 구간(구간 밖 false) ·
-// Form 4 기록을 거쳐 d0 신호가 통과하고, d1 체결에서 ONEQ 갭 −3%(첫 체결 봉 100 → 10:00 이하 마지막 97)가 수량을 절반으로 줄임을 고정함.
+// Form 4 기록을 거쳐 d0 신호가 통과하고, d1 체결에서 QQQ 갭 −3%(첫 체결 봉 100 → 10:00 이하 마지막 97)가 수량을 절반으로 줄임을 고정함.
 // 수량 = 소수 넷째 자리 내림(예산 × 배수 ÷ 체결가)이라 절반 배수의 수량 × 2 는 평탄 수량과 같거나 0.0001 작음. verify rc 0.
 func TestRunUSLaneAReachesGapRule(t *testing.T) {
 	_, flat, w := usLaneARun(t, false, false)

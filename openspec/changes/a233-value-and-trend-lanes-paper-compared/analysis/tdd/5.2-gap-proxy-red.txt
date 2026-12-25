@@ -1,0 +1,198 @@
+# RED — 갭 프록시 교체(D10 180). 생산 코드는 MinuteFills.IndexSymbol 칸 선언만 더한 상태(공급자 · 리포트 · 거울 · 판은 HEAD 그대로).
+# go test -count=1 ./tools/a233-lane-paper-compare/ -run '^(TestGapProxy.*|TestRulesPastEditionFilesKept|TestR1PinMirrorKeysReadNamedDeclarations|TestRulesFileKeysMatch1209)$' -v
+=== RUN   TestGapProxyUSReadsQQQMinutes
+    gap_proxy_symbol_test.go:50: IndexSymbol "", want QQQ
+    gap_proxy_symbol_test.go:58: 갭 입력 {"status":"ok","open_label":"09:31","open":"200","current_label":"10:00","current":"200","alpha_min":1,"beta_min":0}, want QQQ 봉의 {"status":"ok","open_label":"09:31","open":"100","current_label":"10:00","current":"97","alpha_min":1,"beta_min":0}
+    gap_proxy_symbol_test.go:65: QQQ 1m 요청 0 건, want 부름 true
+    gap_proxy_symbol_test.go:65: ONEQ 1m 요청 2 건, want 부름 false
+--- FAIL: TestGapProxyUSReadsQQQMinutes (0.12s)
+=== RUN   TestGapProxyUSDoesNotFallBackToONEQ
+    gap_proxy_symbol_test.go:87: 갭 {"status":"ok","open_label":"09:31","open":"200","current_label":"10:00","current":"200","alpha_min":1,"beta_min":0}, want 판정 불가 minute_unavailable
+    gap_proxy_symbol_test.go:90: 지수 봉 390 개 · IndexSymbol "", want 봉 없음 · QQQ
+    gap_proxy_symbol_test.go:93: ONEQ 1분봉 요청 2 건, want 0
+    gap_proxy_symbol_test.go:96: 리포트에 QQQ 판정 불가 행이 없음
+--- FAIL: TestGapProxyUSDoesNotFallBackToONEQ (0.09s)
+=== RUN   TestGapProxyKRStaysKOSPI
+    gap_proxy_symbol_test.go:119: KR IndexSymbol "" · 지수 봉 394 · KOSPI 1분봉 요청 2
+--- FAIL: TestGapProxyKRStaysKOSPI (0.02s)
+=== RUN   TestGapProxyOldStageBytesKept
+--- PASS: TestGapProxyOldStageBytesKept (0.00s)
+=== RUN   TestGapProxySymbolIsRecordOnly
+    gap_proxy_symbol_test.go:173: IndexSymbol 자리 map[fill.go:1], want fill.go 선언 1 · 공급자 · 리포트
+--- FAIL: TestGapProxySymbolIsRecordOnly (0.02s)
+=== RUN   TestGapProxyReportSplitsBySymbol
+    gap_proxy_symbol_test.go:215: US 갭 표
+        --- got
+        
+        ## US 갭 프록시(ONEQ 첫 체결 오프셋 α · 마지막 체결 오프셋 β, 분)
+        
+        | 날짜 | α | β | 판정 |
+        |---|---|---|---|
+        | 2026-12-21 | 3 | 2 | ok |
+        | 2026-12-22 | 5 | 10 | 판정 불가 — gap_proxy_last_trade_early |
+        | 2026-12-23 | 4 | 3 | ok |
+        | 2026-12-28 | 1 | 0 | ok |
+        | 2026-12-29 | — | — | 판정 불가 — minute_unavailable |
+        
+        - 분포(최소 · 중앙 · 최대): α 1 · 3.5 · 5 / β 0 · 2.5 · 10 · 판정 불가 2일
+        
+        --- want
+        
+        ## US 갭 프록시(첫 체결 오프셋 α · 마지막 체결 오프셋 β, 분)
+        
+        | 날짜 | 프록시 | α | β | 판정 |
+        |---|---|---|---|---|
+        | 2026-12-21 | ONEQ | 3 | 2 | ok |
+        | 2026-12-22 | ONEQ | 5 | 10 | 판정 불가 — gap_proxy_last_trade_early |
+        | 2026-12-23 | ONEQ | 4 | 3 | ok |
+        | 2026-12-28 | QQQ | 1 | 0 | ok |
+        | 2026-12-29 | QQQ | — | — | 판정 불가 — minute_unavailable |
+        
+        - ONEQ 분포(최소 · 중앙 · 최대): α 3 · 4.0 · 5 / β 2 · 3.0 · 10 · 판정 불가 1일(잰 날 3일)
+        - QQQ 분포(최소 · 중앙 · 최대): α 1 · 1.0 · 1 / β 0 · 0.0 · 0 · 판정 불가 1일(잰 날 2일)
+    gap_proxy_symbol_test.go:222: 분포 줄 순서 QQQ -1 · ONEQ -1, want QQQ 먼저
+--- FAIL: TestGapProxyReportSplitsBySymbol (0.00s)
+=== RUN   TestGapProxyReportLimitText
+    gap_proxy_symbol_test.go:229: 한계 머리말 "미국 갭 조건은 ONEQ 체결 봉으로 근사한 것이라 KOSPI 지수 분봉을 쓰는 한국보다 느슨한 프록시다 — ONEQ 빈 분의 원인 미확인"
+--- FAIL: TestGapProxyReportLimitText (0.00s)
+=== RUN   TestGapProxyRulesMirror
+    gap_proxy_symbol_test.go:242: open /mnt/D/Axipient/workspace/TossOS.worktrees/a233/tools/a233-lane-paper-compare/rules/rules-2026-12-25b.json: no such file or directory
+--- FAIL: TestGapProxyRulesMirror (0.00s)
+=== RUN   TestR1PinMirrorKeysReadNamedDeclarations
+    r1_pin_test.go:631: 표의 키 rule.minute.gap_index_by_account.USD 가 rulesTree 에 없음
+    r1_pin_test.go:631: 표의 키 rule.minute.gap_index_by_account.KRW 가 rulesTree 에 없음
+    r1_pin_test.go:653: 표 잎 275(선언 176 · 손 값 99) ≠ 파일 잎 273
+    r1_pin_test.go:655: 잎: 선언을 읽는 176 · 손 값 99 · 합 275 · 거울 파일 273
+--- FAIL: TestR1PinMirrorKeysReadNamedDeclarations (0.02s)
+=== RUN   TestRulesPastEditionFilesKept
+    r1f_editions_test.go:35: 지금 판 2026-12-25 이 지난 판 표에 있음 — 판을 올리지 않았거나 옛 판으로 되돌림
+--- FAIL: TestRulesPastEditionFilesKept (0.00s)
+=== RUN   TestRulesFileKeysMatch1209
+    rules_dump_test.go:563: 12-09 밖의 경로 ["12-09 사본과 다른 곳" "atr.price_anchor" "atr.tr_previous_close" "format.money_unit.KR" "format.money_unit.US" "laneA.entry.entry_time_local.KR" "laneA.entry.entry_time_local.US" "laneA.entry.pullback_and_recovery_same_day" "laneA.logic_stop.inputs.KR" "laneA.logic_stop.inputs.US" "laneA.logic_stop.not_judged.US" "laneA.logic_stop.on_reason" "laneA.logic_stop.on_unjudgeable" "laneA.logic_stop.reasons.KR" "laneA.logic_stop.reasons.US" "laneA.logic_stop.record" "laneA.logic_stop.reentry_wait" "laneA.logic_stop.stage_flag" "laneA.logic_stop.targets" "laneA.logic_stop.unjudgeable" "laneA.logic_stop.unjudgeable_flag" "price.rounding.KRW" "price.rounding.USD" "priority_rule" "record.valuation_quick.eps_mult" "record.valuation_quick.formula" "regime.cap_excess_alert" "regime.us_laneA_below200_cap" "regime.국면이름.aggressive" "regime.국면이름.defensive" "report.neutral_warn.over_den" "report.neutral_warn.over_num" "report.neutral_warn.rule" "report.prelim_weeks" "report.signal_returns.first_weeks" "report.signal_returns.second_weeks" "report.target_deep.high52_ratio" "rule.account.cash_min" "rule.account.new_buys_per_day" "rule.account.qty_unit.KR" "rule.account.qty_unit.US" "rule.account.reduce_order" "rule.account.reduce_qty_unit.KR" "rule.account.reduce_qty_unit.US" "rule.audit.clean_opinion_word" "rule.audit.clean_tail_words" "rule.audit.clean_term_window_runes" "rule.audit.negation_window_runes" "rule.dividend.us_no_dividend_fiscal_years" "rule.earnings.window_trading_days" "rule.finfilter.cb_window_years" "rule.finfilter.debt_ratio_cap.C" "rule.finfilter.debt_ratio_cap.F" "rule.finfilter.debt_ratio_cap.K" "rule.finfilter.peer_min" "rule.finfilter.quick_min" "rule.finfilter.roe_min" "rule.form4.cluster_min" "rule.form4.window_days" "rule.judge.min_closes" "rule.judge.weeks" "rule.laneA.avg_volume_bars" "rule.laneA.chase.ma_days" "rule.laneA.chase_band" "rule.laneA.entry.ma_days" "rule.laneA.entry_gap.halve_factor" "rule.laneA.first_tranche.one_third" "rule.laneA.first_tranche.two_thirds" "rule.laneA.full_score" "rule.laneA.inverse.tranche2_ma_days" "rule.laneA.inverse.tranche3_ma_days" "rule.laneA.item7.ma10_months" "rule.laneA.item7.ma120_days" "rule.laneA.item7.ma20_days" "rule.laneA.item7.ma20_weeks" "rule.laneA.item7.ma5_days" "rule.laneA.item7.ma60_days" "rule.laneA.item_points_max" "rule.laneA.ma60_exit.ma_days" "rule.laneA.near_high_band" "rule.laneA.pass_score" "rule.laneA.prior_high_bars" "rule.laneA.reentry_wait_trading_days" "rule.laneA.target_break.action" "rule.laneA.target_break.ma20_days" "rule.laneA.week52_bars" "rule.laneB.averaging_price.defense" "rule.laneB.averaging_price.normal" "rule.laneB.chart.above_mid" "rule.laneB.chart.max_weeks" "rule.laneB.chart.min_weeks" "rule.laneB.chart.range_ratio_high" "rule.laneB.chart.range_ratio_low" "rule.laneB.chart.sideways_max" "rule.laneB.chart.sideways_weeks" "rule.laneB.leg_budget" "rule.laneB.leg_cap" "rule.laneB.ready_upside_min" "rule.laneB.reentry.bottom.recent_weeks" "rule.laneB.reentry.bottom_weeks" "rule.laneB.reentry.calendar_days" "rule.laneB.regime_worsened" "rule.laneB.upside_floor.digits" "rule.laneB.upside_floor.unit" "rule.logic_stop.unjudged_streak_min" "rule.minute.gap_proxy_max_offset_min" "rule.regime.index_bar_gaps.cap_ladder" "rule.regime.index_bar_gaps.downgrade_max" "rule.regime.index_bar_gaps.normal_max" "rule.regime.index_bar_gaps.recent_limit" "rule.regime.ma200_days" "rule.regime.ma20_days" "rule.regime.stale_trading_days" "rule.regime.window_check.kind" "rule.regime.window_check.time_limit_seconds" "rule.score.debt_high" "rule.score.debt_low" "rule.score.opm_high" "rule.score.profit_low" "rule.score.roe_high" "rule.score.yield_high" "rule.session.auction_label_min.KR" "rule.universe.top.KR" "rule.universe.top.US" "seed.cash.KR" "seed.cash.US" "근거" "상태" "판"], want 새 키 표 ["12-09 사본과 다른 곳" "atr.price_anchor" "atr.tr_previous_close" "format.money_unit.KR" "format.money_unit.US" "laneA.entry.entry_time_local.KR" "laneA.entry.entry_time_local.US" "laneA.entry.pullback_and_recovery_same_day" "laneA.logic_stop.inputs.KR" "laneA.logic_stop.inputs.US" "laneA.logic_stop.not_judged.US" "laneA.logic_stop.on_reason" "laneA.logic_stop.on_unjudgeable" "laneA.logic_stop.reasons.KR" "laneA.logic_stop.reasons.US" "laneA.logic_stop.record" "laneA.logic_stop.reentry_wait" "laneA.logic_stop.stage_flag" "laneA.logic_stop.targets" "laneA.logic_stop.unjudgeable" "laneA.logic_stop.unjudgeable_flag" "price.rounding.KRW" "price.rounding.USD" "priority_rule" "record.valuation_quick.eps_mult" "record.valuation_quick.formula" "regime.cap_excess_alert" "regime.us_laneA_below200_cap" "regime.국면이름.aggressive" "regime.국면이름.defensive" "report.neutral_warn.over_den" "report.neutral_warn.over_num" "report.neutral_warn.rule" "report.prelim_weeks" "report.signal_returns.first_weeks" "report.signal_returns.second_weeks" "report.target_deep.high52_ratio" "rule.account.cash_min" "rule.account.new_buys_per_day" "rule.account.qty_unit.KR" "rule.account.qty_unit.US" "rule.account.reduce_order" "rule.account.reduce_qty_unit.KR" "rule.account.reduce_qty_unit.US" "rule.audit.clean_opinion_word" "rule.audit.clean_tail_words" "rule.audit.clean_term_window_runes" "rule.audit.negation_window_runes" "rule.dividend.us_no_dividend_fiscal_years" "rule.earnings.window_trading_days" "rule.finfilter.cb_window_years" "rule.finfilter.debt_ratio_cap.C" "rule.finfilter.debt_ratio_cap.F" "rule.finfilter.debt_ratio_cap.K" "rule.finfilter.peer_min" "rule.finfilter.quick_min" "rule.finfilter.roe_min" "rule.form4.cluster_min" "rule.form4.window_days" "rule.judge.min_closes" "rule.judge.weeks" "rule.laneA.avg_volume_bars" "rule.laneA.chase.ma_days" "rule.laneA.chase_band" "rule.laneA.entry.ma_days" "rule.laneA.entry_gap.halve_factor" "rule.laneA.first_tranche.one_third" "rule.laneA.first_tranche.two_thirds" "rule.laneA.full_score" "rule.laneA.inverse.tranche2_ma_days" "rule.laneA.inverse.tranche3_ma_days" "rule.laneA.item7.ma10_months" "rule.laneA.item7.ma120_days" "rule.laneA.item7.ma20_days" "rule.laneA.item7.ma20_weeks" "rule.laneA.item7.ma5_days" "rule.laneA.item7.ma60_days" "rule.laneA.item_points_max" "rule.laneA.ma60_exit.ma_days" "rule.laneA.near_high_band" "rule.laneA.pass_score" "rule.laneA.prior_high_bars" "rule.laneA.reentry_wait_trading_days" "rule.laneA.target_break.action" "rule.laneA.target_break.ma20_days" "rule.laneA.week52_bars" "rule.laneB.averaging_price.defense" "rule.laneB.averaging_price.normal" "rule.laneB.chart.above_mid" "rule.laneB.chart.max_weeks" "rule.laneB.chart.min_weeks" "rule.laneB.chart.range_ratio_high" "rule.laneB.chart.range_ratio_low" "rule.laneB.chart.sideways_max" "rule.laneB.chart.sideways_weeks" "rule.laneB.leg_budget" "rule.laneB.leg_cap" "rule.laneB.ready_upside_min" "rule.laneB.reentry.bottom.recent_weeks" "rule.laneB.reentry.bottom_weeks" "rule.laneB.reentry.calendar_days" "rule.laneB.regime_worsened" "rule.laneB.upside_floor.digits" "rule.laneB.upside_floor.unit" "rule.logic_stop.unjudged_streak_min" "rule.minute.gap_index_by_account.KRW" "rule.minute.gap_index_by_account.USD" "rule.minute.gap_proxy_max_offset_min" "rule.regime.index_bar_gaps.cap_ladder" "rule.regime.index_bar_gaps.downgrade_max" "rule.regime.index_bar_gaps.normal_max" "rule.regime.index_bar_gaps.recent_limit" "rule.regime.ma200_days" "rule.regime.ma20_days" "rule.regime.stale_trading_days" "rule.regime.window_check.kind" "rule.regime.window_check.time_limit_seconds" "rule.score.debt_high" "rule.score.debt_low" "rule.score.opm_high" "rule.score.profit_low" "rule.score.roe_high" "rule.score.yield_high" "rule.session.auction_label_min.KR" "rule.universe.top.KR" "rule.universe.top.US" "seed.cash.KR" "seed.cash.US" "근거" "상태" "판"]
+--- FAIL: TestRulesFileKeysMatch1209 (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.267s
+FAIL
+# rc 1
+
+## 둘째 RED — 분봉을 요청하지 않는 날(휴장 · 달력 없음)도 IndexSymbol 을 적음(Manager 결정). 생산 코드는 첫 GREEN 상태(달력이 있는 날에만 적음).
+# go test -count=1 ./tools/a233-lane-paper-compare/ -run '^(TestGapProxyUSUndecidableDayKeepsSymbol|TestGapProxyKRStaysKOSPI)$' -v
+=== RUN   TestGapProxyUSUndecidableDayKeepsSymbol
+=== RUN   TestGapProxyUSUndecidableDayKeepsSymbol/휴장
+    gap_proxy_symbol_test.go:127: IndexSymbol "" · 지수 봉 0, want QQQ · 봉 없음
+    gap_proxy_symbol_test.go:145: 리포트에 "| 2025-10-28 | QQQ | — | — | 판정 불가 — market_holiday |\n" 없음
+    gap_proxy_symbol_test.go:145: 리포트에 "- QQQ 분포(최소 · 중앙 · 최대): α 1 · 1.0 · 1 / β 0 · 0.0 · 0 · 판정 불가 1일(잰 날 3일)\n" 없음
+    gap_proxy_symbol_test.go:149: 새 단계뿐인데 ONEQ 분포 줄이 있음
+=== RUN   TestGapProxyUSUndecidableDayKeepsSymbol/달력_없음
+    gap_proxy_symbol_test.go:127: IndexSymbol "" · 지수 봉 0, want QQQ · 봉 없음
+    gap_proxy_symbol_test.go:145: 리포트에 "| 2025-10-28 | QQQ | — | — | 판정 불가 — calendar_missing |\n" 없음
+    gap_proxy_symbol_test.go:145: 리포트에 "- QQQ 분포(최소 · 중앙 · 최대): α 1 · 1.0 · 1 / β 0 · 0.0 · 0 · 판정 불가 1일(잰 날 3일)\n" 없음
+    gap_proxy_symbol_test.go:149: 새 단계뿐인데 ONEQ 분포 줄이 있음
+--- FAIL: TestGapProxyUSUndecidableDayKeepsSymbol (0.45s)
+    --- FAIL: TestGapProxyUSUndecidableDayKeepsSymbol/휴장 (0.23s)
+    --- FAIL: TestGapProxyUSUndecidableDayKeepsSymbol/달력_없음 (0.22s)
+=== RUN   TestGapProxyKRStaysKOSPI
+    gap_proxy_symbol_test.go:188: 달력 없음: IndexSymbol "" · 요청 2 → 2, want KOSPI · 요청 없음
+    gap_proxy_symbol_test.go:188: 휴장: IndexSymbol "" · 요청 2 → 2, want KOSPI · 요청 없음
+--- FAIL: TestGapProxyKRStaysKOSPI (0.02s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.476s
+FAIL
+# rc 1
+
+## 셋째 RED(리뷰 변이 둘) — 생산 코드는 그대로이고 supply_official.go 의 fills 에 변이를 넣었다가 원복함
+# 변이 없는 상태는 rc 0 (go test -count=1 ./tools/a233-lane-paper-compare/ -run ^TestGapProxy -v)
+
+### 변이 a
+392c392,396
+< 		if f.Index, err = s.minute(day, ix.gap, ix.index); err != nil {
+---
+> 		gapSym := ix.gap
+> 		if day != s.day {
+> 			gapSym = ix.symbol
+> 		}
+> 		if f.Index, err = s.minute(day, gapSym, ix.index); err != nil {
+=== RUN   TestGapProxyUSReadsQQQMinutes
+--- PASS: TestGapProxyUSReadsQQQMinutes (0.14s)
+=== RUN   TestGapProxyUSDoesNotFallBackToONEQ
+--- PASS: TestGapProxyUSDoesNotFallBackToONEQ (0.12s)
+=== RUN   TestGapProxyUSBackfilledDayReadsQQQ
+    gap_proxy_symbol_test.go:133: 메운 날 갭 입력 {"status":"ok","open_label":"09:31","open":"200","current_label":"10:00","current":"200","alpha_min":1,"beta_min":0}, want QQQ 봉의 {"status":"ok","open_label":"09:31","open":"100","current_label":"10:00","current":"97","alpha_min":1,"beta_min":0}
+    gap_proxy_symbol_test.go:139: ONEQ 1분봉 요청 2 건, want 0
+--- FAIL: TestGapProxyUSBackfilledDayReadsQQQ (0.31s)
+=== RUN   TestGapProxyUSSparseQQQStaysUndecidable
+=== RUN   TestGapProxyUSSparseQQQStaysUndecidable/첫_체결_09:37
+=== RUN   TestGapProxyUSSparseQQQStaysUndecidable/마지막_체결_09:50
+--- PASS: TestGapProxyUSSparseQQQStaysUndecidable (0.23s)
+    --- PASS: TestGapProxyUSSparseQQQStaysUndecidable/첫_체결_09:37 (0.11s)
+    --- PASS: TestGapProxyUSSparseQQQStaysUndecidable/마지막_체결_09:50 (0.12s)
+=== RUN   TestGapProxyUSUndecidableDayKeepsSymbol
+=== RUN   TestGapProxyUSUndecidableDayKeepsSymbol/휴장
+=== RUN   TestGapProxyUSUndecidableDayKeepsSymbol/달력_없음
+--- PASS: TestGapProxyUSUndecidableDayKeepsSymbol (0.61s)
+    --- PASS: TestGapProxyUSUndecidableDayKeepsSymbol/휴장 (0.30s)
+    --- PASS: TestGapProxyUSUndecidableDayKeepsSymbol/달력_없음 (0.31s)
+=== RUN   TestGapProxyKRStaysKOSPI
+--- PASS: TestGapProxyKRStaysKOSPI (0.02s)
+=== RUN   TestGapProxyOldStageBytesKept
+--- PASS: TestGapProxyOldStageBytesKept (0.00s)
+=== RUN   TestGapProxySymbolIsRecordOnly
+--- PASS: TestGapProxySymbolIsRecordOnly (0.02s)
+=== RUN   TestGapProxyReportSplitsBySymbol
+--- PASS: TestGapProxyReportSplitsBySymbol (0.00s)
+=== RUN   TestGapProxyReportLimitText
+--- PASS: TestGapProxyReportLimitText (0.00s)
+=== RUN   TestGapProxyRulesMirror
+--- PASS: TestGapProxyRulesMirror (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	1.453s
+FAIL
+# rc 1
+
+### 변이 b
+394a395,399
+> 		if g, gerr := f.IndexGap(); f.Index != nil && gerr == nil && g.Status != StatusOK {
+> 			if f.Index, err = s.minute(day, ix.symbol, ix.index); err != nil {
+> 				return err
+> 			}
+> 		}
+=== RUN   TestGapProxyUSReadsQQQMinutes
+--- PASS: TestGapProxyUSReadsQQQMinutes (0.11s)
+=== RUN   TestGapProxyUSDoesNotFallBackToONEQ
+--- PASS: TestGapProxyUSDoesNotFallBackToONEQ (0.10s)
+=== RUN   TestGapProxyUSBackfilledDayReadsQQQ
+--- PASS: TestGapProxyUSBackfilledDayReadsQQQ (0.32s)
+=== RUN   TestGapProxyUSSparseQQQStaysUndecidable
+=== RUN   TestGapProxyUSSparseQQQStaysUndecidable/첫_체결_09:37
+    gap_proxy_symbol_test.go:168: 갭 {"status":"ok","open_label":"09:31","open":"200","current_label":"10:00","current":"200","alpha_min":1,"beta_min":0}, want {"status":"unavailable","reason":"gap_proxy_first_trade_late","alpha_min":7,"beta_min":0}
+    gap_proxy_symbol_test.go:171: ONEQ 1분봉 요청 2 건, want 0
+    gap_proxy_symbol_test.go:175: IndexSymbol "QQQ" · 지수 봉 390 개, want QQQ 봉만
+=== RUN   TestGapProxyUSSparseQQQStaysUndecidable/마지막_체결_09:50
+    gap_proxy_symbol_test.go:168: 갭 {"status":"ok","open_label":"09:31","open":"200","current_label":"10:00","current":"200","alpha_min":1,"beta_min":0}, want {"status":"unavailable","reason":"gap_proxy_last_trade_early","alpha_min":1,"beta_min":10}
+    gap_proxy_symbol_test.go:171: ONEQ 1분봉 요청 2 건, want 0
+    gap_proxy_symbol_test.go:175: IndexSymbol "QQQ" · 지수 봉 390 개, want QQQ 봉만
+--- FAIL: TestGapProxyUSSparseQQQStaysUndecidable (0.25s)
+    --- FAIL: TestGapProxyUSSparseQQQStaysUndecidable/첫_체결_09:37 (0.12s)
+    --- FAIL: TestGapProxyUSSparseQQQStaysUndecidable/마지막_체결_09:50 (0.13s)
+=== RUN   TestGapProxyUSUndecidableDayKeepsSymbol
+=== RUN   TestGapProxyUSUndecidableDayKeepsSymbol/휴장
+=== RUN   TestGapProxyUSUndecidableDayKeepsSymbol/달력_없음
+--- PASS: TestGapProxyUSUndecidableDayKeepsSymbol (0.56s)
+    --- PASS: TestGapProxyUSUndecidableDayKeepsSymbol/휴장 (0.31s)
+    --- PASS: TestGapProxyUSUndecidableDayKeepsSymbol/달력_없음 (0.25s)
+=== RUN   TestGapProxyKRStaysKOSPI
+--- PASS: TestGapProxyKRStaysKOSPI (0.02s)
+=== RUN   TestGapProxyOldStageBytesKept
+--- PASS: TestGapProxyOldStageBytesKept (0.00s)
+=== RUN   TestGapProxySymbolIsRecordOnly
+--- PASS: TestGapProxySymbolIsRecordOnly (0.03s)
+=== RUN   TestGapProxyReportSplitsBySymbol
+--- PASS: TestGapProxyReportSplitsBySymbol (0.00s)
+=== RUN   TestGapProxyReportLimitText
+--- PASS: TestGapProxyReportLimitText (0.00s)
+=== RUN   TestGapProxyRulesMirror
+--- PASS: TestGapProxyRulesMirror (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	1.391s
+FAIL
+# rc 1

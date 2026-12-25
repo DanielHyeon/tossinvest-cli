@@ -321,7 +321,7 @@ func TestBadStockOpenBarGapNotApplied(t *testing.T) {
 	}
 }
 
-// TestUSProxyGapBadBar 는 ONEQ 판정 구간(10:00 ET 이하)에 결함 봉이 하나라도 있으면 판정 불가(minute_invalid)임을 고정함 —
+// TestUSProxyGapBadBar 는 US 갭 프록시 판정 구간(10:00 ET 이하)에 결함 봉이 하나라도 있으면 판정 불가(minute_invalid)임을 고정함 —
 // 유효 봉만으로 재면 09:31 100 → 10:00 95(-5%)라 갭이 걸리는 값(Manager 사본 변이 g12).
 func TestUSProxyGapBadBar(t *testing.T) {
 	day := "2026-12-04"

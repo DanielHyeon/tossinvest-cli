@@ -211,11 +211,11 @@ func usSkipWorld(t *testing.T) (*runWorld, []string) {
 	}
 	f.oldCalendar = map[string]string{"US": chain[0]} // 옛 날짜는 평일 달력(r1j 창 확인 — 이 세계의 거래일은 평일)
 	f.series[officialStockKey("ONEQ", "1d")] = runSeries(t, "USD", dailyAsBars(dailyFor(t, MarketUS, all, risingIndex(262))))
-	var oneq []Bar
+	var qqq []Bar // 갭 프록시 1분봉(D10 180)
 	for _, d := range all[259:] {
-		oneq = append(oneq, minuteDay(t, MarketUS, d, "100", nil)...)
+		qqq = append(qqq, minuteDay(t, MarketUS, d, "100", nil)...)
 	}
-	f.series[officialStockKey("ONEQ", "1m")] = runSeries(t, "USD", oneq)
+	f.series[officialStockKey("QQQ", "1m")] = runSeries(t, "USD", qqq)
 	f.series[officialStockKey("AAPL", "1d")] = runSeries(t, "USD", dailyAsBars(dailyFor(t, MarketUS, all, append(laneAPullback(261), dspec{"1300", "1310", "1290", "1300", "1000"}))))
 	f.series[officialStockKey("NVDA", "1d")] = runSeries(t, "USD", dailyAsBars(dailyFor(t, MarketUS, all, laneAPullback(262))))
 	f.routes["/api/v1/stocks/all"] = func(q url.Values) string {

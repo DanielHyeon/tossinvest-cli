@@ -34,11 +34,14 @@ const (
 	supplyKRSignalsNotBefore = 20 * time.Hour
 )
 
-// supplyIndex 는 시장별 국면 · 거래일 지수임(KR KOSPI 지수 봉, US ONEQ 종목 봉 — design D3 · D7).
+// supplyIndex 는 시장별 지수임 — symbol 은 국면 일봉 · 거래일 목록 · 창 확인용(KR KOSPI 지수 봉, US ONEQ 종목 봉 — design D3 · D7),
+// gap 은 진입일 갭 조건의 1분봉용임(KR 은 같은 KOSPI, US 는 QQQ — D10 180). ONEQ 는 개장 뒤 빈 분이 많아 갭이 자주 판정 불가라 갈랐고,
+// QQQ 를 못 받은 날 ONEQ 로 대신하지 않음(날마다 프록시가 달라지지 않게). index 는 두 종목 모두에 걸리는 봉 종류임(true = 지수 봉).
 var supplyIndex = map[Market]struct {
 	index  bool
 	symbol string
-}{MarketKR: {true, "KOSPI"}, MarketUS: {false, "ONEQ"}}
+	gap    string
+}{MarketKR: {true, "KOSPI", "KOSPI"}, MarketUS: {false, "ONEQ", "QQQ"}}
 
 // disclosureAssembler 는 신호 단계 입력의 공시 필드(후보의 점수 · 업종 · 상승여력 · 필터 · 논리 손절 · 실적 구간과 공시 기록)를 채우는 자리임.
 // W2(레인 A) · W3(레인 B)이 구현을 끼움. in 에는 후보 종목 · market_cap · 일봉이 이미 들어 있음.
@@ -381,11 +384,12 @@ func (s *officialSupplier) fills(in *StageInput, day string, held []string) erro
 	if err != nil {
 		return err
 	}
-	f := MinuteFills{Cal: cal, Stocks: map[string][]Bar{}}
+	ix := supplyIndex[s.m]
+	// 갭용 종목 이름은 분봉을 못 받거나 요청하지 않는 날에도 적음 — 빈 값은 「이 칸이 생기기 전 단계」 하나만 뜻해야 리포트가 옛 프록시와 섞지 않음.
+	f := MinuteFills{Cal: cal, Stocks: map[string][]Bar{}, IndexSymbol: ix.gap}
 	// 달력이 없거나 휴장이면 모든 가격 판정이 판정 불가라 1분봉을 받지 않음(호출 절약).
 	if cal != nil && !cal.Holiday {
-		ix := supplyIndex[s.m]
-		if f.Index, err = s.minute(day, ix.symbol, ix.index); err != nil {
+		if f.Index, err = s.minute(day, ix.gap, ix.index); err != nil {
 			return err
 		}
 		for _, sym := range held {

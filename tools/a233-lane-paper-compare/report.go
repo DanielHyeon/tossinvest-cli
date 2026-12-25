@@ -21,7 +21,7 @@ const (
 	reportBodyMarker    = "## 계좌"
 	reportLimitSource   = "v4 수동 계좌와 출처·종목 선택이 다름 — 공식 Open API·OpenDART·EDGAR 입력으로 규칙을 다시 계산한 종이 계좌임"
 	reportLimitONEQ     = "나스닥 종합 대신 ONEQ 일봉 사용"
-	reportLimitGapProxy = "미국 갭 조건은 ONEQ 체결 봉으로 근사한 것이라 KOSPI 지수 분봉을 쓰는 한국보다 느슨한 프록시다 — ONEQ 빈 분의 원인 미확인"
+	reportLimitGapProxy = "미국 갭 조건은 지수가 아니라 ETF 체결 봉으로 근사한 것이라 KOSPI 지수 분봉을 쓰는 한국보다 느슨한 프록시다 — 프록시 종목은 날짜별로 아래 「US 갭 프록시」 표에 적음(ONEQ 에서 QQQ 로 바꿈) · QQQ 와 ONEQ 의 갭 크기 차이 미실측 · ONEQ 빈 분의 원인 미확인"
 	reportLimitSP500    = "US 후보군은 「S&P 500 근사(시총 상위 500)」 — 실제 S&P 500 은 위원회가 유동성·수익성·업종 대표성으로 고르고, 이 근사는 NYSE·NASDAQ 보통주 시총 상위만 본다"
 	reportLimitNotEval  = "NOT_EVALUATED: 레인 A 항목 6 의 자사주, 「반증 조건」 매도(사람 판단) — 가격 규칙만 집행함"
 	reportLimitNXT      = "KR 일봉은 NXT 포함 — 이평선·52주 고가·주봉 조건과 거래량 기반 항목이 이 일봉을 씀"
@@ -144,7 +144,7 @@ func drawReport(s heldState, asOf string) (string, error) {
 					return "", fmt.Errorf("report: %s %s %s/%s: %w", m, ref.day, ref.stage, stateFiles[i], err)
 				}
 			}
-			// 종목 분봉은 리포트가 쓰지 않음(갭 프록시는 Cal · Index 만) — 단계마다 들고 있지 않게 버림.
+			// 종목 분봉은 리포트가 쓰지 않음(갭 프록시는 Cal · Index · IndexSymbol 만) — 단계마다 들고 있지 않게 버림.
 			if l.in.Fills != nil {
 				l.in.Fills.Stocks = nil
 			}
@@ -1454,16 +1454,35 @@ func (r *reporter) laneATakeProfit(b *strings.Builder) {
 	r.laneAOtherTakeProfit(b)
 }
 
-// usGap 은 US 갭 프록시(ONEQ 실제 체결 봉)의 날마다 α · β 와 기간 분포, 판정 불가 일수임 — 저장된 분봉 입력에서 다시 계산함. 잰 날이 0 이면 「US 기록 없음」.
+// reportGapSymbolBefore 는 IndexSymbol 이 빈 US 체결 단계의 프록시 이름임. 그 칸이 생기기 전 코드는 갭 분봉을 늘 ONEQ 로 받았음(D10 180).
+// 지난 기록의 사실이라 고정 글자로 둠 — supplyIndex 의 지금 값에서 읽으면 프록시를 바꿀 때마다 옛 날짜의 이름이 같이 바뀜.
+const reportGapSymbolBefore = "ONEQ"
+
+// usGap 은 US 갭 프록시(ETF 실제 체결 봉)의 날마다 종목 · α · β 와 프록시마다의 기간 분포, 판정 불가 일수임 — 저장된 분봉 입력에서 다시 계산함.
+// 프록시를 섞어 한 줄로 내지 않음(자주 끊기는 종목과 아닌 종목의 분포가 하나로 보임). 잰 날이 0 이면 「US 기록 없음」.
 func (r *reporter) usGap(b *strings.Builder) {
-	b.WriteString("\n## US 갭 프록시(ONEQ 첫 체결 오프셋 α · 마지막 체결 오프셋 β, 분)\n\n| 날짜 | α | β | 판정 |\n|---|---|---|---|\n")
-	var alphas, betas []int
-	unavailable, measured := 0, 0
+	b.WriteString("\n## US 갭 프록시(첫 체결 오프셋 α · 마지막 체결 오프셋 β, 분)\n\n| 날짜 | 프록시 | α | β | 판정 |\n|---|---|---|---|---|\n")
+	type proxyStat struct {
+		alphas, betas         []int
+		unavailable, measured int
+	}
+	stats := map[string]*proxyStat{}
+	var order []string // 처음 나온 순서(맵 순회는 순서가 흔들림)
 	for _, l := range r.stages(MarketUS, StageFills) {
 		if l.in.Fills == nil {
 			continue
 		}
-		measured++
+		symbol := l.in.Fills.IndexSymbol
+		if symbol == "" {
+			symbol = reportGapSymbolBefore
+		}
+		st := stats[symbol]
+		if st == nil {
+			st = &proxyStat{}
+			stats[symbol] = st
+			order = append(order, symbol)
+		}
+		st.measured++
 		g, err := l.in.Fills.IndexGap()
 		if err != nil {
 			r.fail(fmt.Errorf("US %s gap: %w", l.ref.day, err))
@@ -1478,10 +1497,10 @@ func (r *reporter) usGap(b *strings.Builder) {
 		}
 		verdict := g.Status
 		if g.Status != StatusOK {
-			unavailable++
+			st.unavailable++
 			verdict = "판정 불가 — " + g.Reason
 		}
-		fmt.Fprintf(b, "| %s | %s | %s | %s |\n", l.ref.day, show(g.AlphaMin, &alphas), show(g.BetaMin, &betas), verdict)
+		fmt.Fprintf(b, "| %s | %s | %s | %s | %s |\n", l.ref.day, symbol, show(g.AlphaMin, &st.alphas), show(g.BetaMin, &st.betas), verdict)
 	}
 	dist := func(xs []int) string {
 		if len(xs) == 0 {
@@ -1495,11 +1514,15 @@ func (r *reporter) usGap(b *strings.Builder) {
 	}
 	// 잰 날(분봉 입력이 있는 US 체결 단계)이 0 이면 「판정 불가 0일」 이 아니라 기록 없음(외부 리뷰 셋째 지적 6, 사람 회신 2026-12-17 2번 —
 	// 기록 없음 / 0건 / N건을 가름). Fills 가 없는 US 체결 단계는 위에서 건너뛰므로 잰 날에 안 들어감.
-	if measured == 0 {
-		b.WriteString("\n- US 기록 없음\n")
+	b.WriteString("\n")
+	if len(order) == 0 {
+		b.WriteString("- US 기록 없음\n")
 		return
 	}
-	fmt.Fprintf(b, "\n- 분포(최소 · 중앙 · 최대): α %s / β %s · 판정 불가 %d일\n", dist(alphas), dist(betas), unavailable)
+	for _, symbol := range order {
+		st := stats[symbol]
+		fmt.Fprintf(b, "- %s 분포(최소 · 중앙 · 최대): α %s / β %s · 판정 불가 %d일(잰 날 %d일)\n", symbol, dist(st.alphas), dist(st.betas), st.unavailable, st.measured)
+	}
 }
 
 func (r *reporter) form4(b *strings.Builder) {

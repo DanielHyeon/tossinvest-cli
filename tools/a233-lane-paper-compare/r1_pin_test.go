@@ -277,6 +277,10 @@ var r1MirrorRefs = map[string][]string{
 	"rule.regime.index_bar_gaps.cap_ladder":       {"gapCapLadder", "rulesNumList"},
 	"rule.regime.window_check.time_limit_seconds": {"windowTimeLimit"},
 	"rule.regime.window_check.kind":               {"ReasonIndexWindowUnverified"},
+
+	// 갭 프록시 교체(D10 180 — 사람 승인 2026-12-25): 갭용 지수는 국면 지수(regime.index_by_account)와 따로 적고 둘 다 supplyIndex 에서 읽음.
+	"rule.minute.gap_index_by_account.KRW": {"MarketKR", "supplyIndex"},
+	"rule.minute.gap_index_by_account.USD": {"MarketUS", "supplyIndex"},
 }
 
 // r1Bind 는 지역 이름(클로저 매개변수 · now)이 가리키는 식과 그 식을 읽을 범위임.

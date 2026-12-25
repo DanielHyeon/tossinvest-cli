@@ -49,7 +49,7 @@ const (
 // 진입 시각은 시장별 절대 시각이라 이런 날은 갭 · 진입가 · 종목 시가를 잴 수 없음 — 빈 값을 정상으로 돌려주지 않고 판정 불가로 끝내려고 한 곳에서 판정함.
 func (s session) openDelayed() bool { return s.open >= s.entry }
 
-// gapProxyMaxOffsetMin 은 ONEQ 첫·마지막 체결 오프셋 α·β 의 상한(분)임(design D4, 사람 확정 6b).
+// gapProxyMaxOffsetMin 은 US 갭 프록시의 첫·마지막 체결 오프셋 α·β 의 상한(분)임(design D4, 사람 확정 6b).
 const gapProxyMaxOffsetMin = 5
 
 // tradedAt 은 이름표 min 의 실제 체결 봉을 찾음. 없거나 0거래량이거나 값 결함이면 빈 봉임 — 직전 값으로 채우지 않음.
@@ -147,7 +147,7 @@ func KRIndexGap(cal SessionDay, bars []Bar) (GapResult, error) {
 	return GapResult{Status: StatusOK, OpenLabel: first.label(), Open: first.raw.Open, CurrentLabel: last.label(), Current: last.raw.Close}, nil
 }
 
-// USProxyGap 은 ONEQ 실제 체결 봉만으로 갭 조건 입력을 만듦(D10-6 (b)).
+// USProxyGap 은 갭 프록시 ETF 의 실제 체결 봉만으로 갭 조건 입력을 만듦(D10-6 (b) — 종목은 받는 쪽이 정함, D10 180).
 // 시가 = 09:30 ET 뒤 첫 체결 봉 종가, 현재가 = 10:00 ET 이하 마지막 체결 봉 종가.
 // α = 첫 체결 이름표 − 09:30, β = 10:00 − 마지막 체결 이름표. 어느 쪽이든 5분을 넘으면 판정 불가로 기록함.
 func USProxyGap(cal SessionDay, bars []Bar) (GapResult, error) {
