@@ -1,0 +1,60 @@
+# a233 5.2 — US 갭 프록시 교체(ONEQ → QQQ)의 변이 판(커밋 3436e052f, Manager, 분리 워크트리 · 메모리 상한 6G · 전용 GOCACHE · 한 번에 한 판)
+# 목록: analysis/harness/review4_mutation/mutate_gap_proxy.py(G1 ~ G23 + 같은 변이의 배선 고정 시험 사본 23). 무효(INVALID) 0.
+# G18 「지정 시험 밖」 은 변이가 살아남은 것이 아니다 — 시험 셋(TestRulesFileMatchesCode · TestRulesStampMatchesMirrorFile · TestReportGoldenAndDeterministic)이 잡았다.
+#   Manager 가 지정 시험을 TestGapProxyRulesMirror 로 잘못 골랐다: 그 시험은 커밋된 거울 파일의 값(USD = QQQ)을 고정하고, 코드와 파일의 일치는 TestRulesFileMatchesCode 가 고정한다(둘이 짝).
+# G22 · G23 SURVIVED 는 기대한 측정이다 — 지금은 두 값이 같아(G22 둘 다 ONEQ · G23 둘 다 KOSPI) 행동이 같다. 후속 항목(design D10 180).
+
+시작 2026-12-25 18:33:14 KST HEAD 3436e052fd8421195b5015f56e537948a4bb648a DISK 여유 329.3 GB 변이 46
+대조군 앞: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+G1 | tool | 갭 종목을 ONEQ 로 되돌림(교체 전 동작) | CAUGHT | 실패 9: TestGapProxyUSBackfilledDayReadsQQQ, TestGapProxyUSDoesNotFallBackToONEQ, TestGapProxyUSReadsQQQMinutes, TestGapProxyUSSparseQQQStaysUndecidable, TestGapProxyUSUndecidableDayKeepsSymbol, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+G2 | tool | 국면 지수까지 QQQ 로 바꿈(국면 일봉 · 거래일 목록이 QQQ 로 샘) | CAUGHT | 실패 35: TestGapProxyUSBackfilledDayReadsQQQ, TestGapProxyUSDoesNotFallBackToONEQ, TestGapProxyUSReadsQQQMinutes, TestGapProxyUSSparseQQQStaysUndecidable, TestGapProxyUSUndecidableDayKeepsSymbol, TestL1tSupplierAppendsHeldAUS, TestR1PinRunStampErrorStopsBeforeClients, TestR1iChainHoleIsIndexBarMissingOnRun
+G3 | tool | 체결 단계가 분봉을 국면 지수(ONEQ)로 받음 — 기록은 QQQ | CAUGHT | 실패 6: TestGapProxyUSBackfilledDayReadsQQQ, TestGapProxyUSDoesNotFallBackToONEQ, TestGapProxyUSReadsQQQMinutes, TestGapProxyUSSparseQQQStaysUndecidable, TestGapProxyUSUndecidableDayKeepsSymbol, TestRunUSLaneAReachesGapRule
+G4 | tool | 분봉은 QQQ 로 받고 기록만 ONEQ 로 적음 | CAUGHT | 실패 5: TestGapProxyUSBackfilledDayReadsQQQ, TestGapProxyUSDoesNotFallBackToONEQ, TestGapProxyUSReadsQQQMinutes, TestGapProxyUSSparseQQQStaysUndecidable, TestGapProxyUSUndecidableDayKeepsSymbol
+G5 | tool | 프록시 종목을 적지 않음(새 단계가 리포트에 ONEQ 로 보임) | CAUGHT | 실패 7: TestGapProxyKRStaysKOSPI, TestGapProxySymbolIsRecordOnly, TestGapProxyUSBackfilledDayReadsQQQ, TestGapProxyUSDoesNotFallBackToONEQ, TestGapProxyUSReadsQQQMinutes, TestGapProxyUSSparseQQQStaysUndecidable, TestGapProxyUSUndecidableDayKeepsSymbol
+G6 | tool | 분봉을 요청한 날에만 종목을 적음(휴장 · 달력 없음 날이 ONEQ 로 보임 — 첫 구현의 동작) | CAUGHT | 실패 2: TestGapProxyKRStaysKOSPI, TestGapProxyUSUndecidableDayKeepsSymbol
+G7 | tool | QQQ 를 못 받으면 ONEQ 로 대신함(설계가 금지한 갈래) | CAUGHT | 실패 1: TestGapProxyUSDoesNotFallBackToONEQ
+G8 | tool | KR 갭 지수를 바꿈 | CAUGHT | 실패 8: TestGapProxyKRStaysKOSPI, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile, TestRunCommandEndToEnd, TestRunPrintsMeterLine, TestSupplierAsksMinuteFromFirstLabel, TestSupplierFetchesHeldAndPendingSymbols
+G9 | tool | omitempty 를 뺌(칸 없는 옛 입력을 다시 쓰면 바이트가 달라짐) | CAUGHT | 실패 1: TestGapProxyOldStageBytesKept
+G10 | tool | 갭 판정이 기록 칸을 읽음(칸 없는 옛 단계가 판정 불가로 바뀜) | CAUGHT | 실패 6: TestBacktestFillsFromDailyBar, TestCleanInputByteIdenticalToBefore, TestGapProxyReportSplitsBySymbol, TestGapProxySymbolIsRecordOnly, TestR1hUSGapNoRecord, TestReportGoldenAndDeterministic
+DISK 여유 328.6 GB
+G11 | tool | 칸 없는 옛 단계를 QQQ 로 읽음 | CAUGHT | 실패 3: TestGapProxyReportSplitsBySymbol, TestR1hUSGapNoRecord, TestReportGoldenAndDeterministic
+G12 | tool | 리포트가 기록 칸을 읽지 않음(모든 날이 ONEQ) | CAUGHT | 실패 4: TestGapProxyReportSplitsBySymbol, TestGapProxySymbolIsRecordOnly, TestGapProxyUSDoesNotFallBackToONEQ, TestGapProxyUSUndecidableDayKeepsSymbol
+G13 | tool | 잰 날 수를 첫 프록시에 몰아 셈 | CAUGHT | 실패 1: TestGapProxyReportSplitsBySymbol
+G14 | tool | 판정 불가 일수를 첫 프록시에 몰아 셈 | CAUGHT | 실패 1: TestGapProxyReportSplitsBySymbol
+G15 | tool | α 분포를 첫 프록시에 섞음 | CAUGHT | 실패 1: TestGapProxyReportSplitsBySymbol
+G16 | tool | β 분포를 첫 프록시에 섞음 | CAUGHT | 실패 1: TestGapProxyReportSplitsBySymbol
+G17 | tool | 한계 머리말에서 「갭 크기 차이 미실측」 을 뺌(사람이 남기라고 한 줄) | CAUGHT | 실패 3: TestGapProxyReportLimitText, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+G18 | tool | 거울의 갭 지수 값을 국면 지수에서 읽음(거울이 ONEQ 로 적힘) | 지정 시험 밖 | 실패 3: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+G19 | tool | 판 글자를 앞 판으로 되돌림 | CAUGHT | 실패 6: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileKeysMatch1209, TestRulesFileMatchesCode, TestRulesPastEditionFilesKept, TestRulesStampMatchesMirrorFile
+G20 | tool | 지난 날을 메우는 체결 단계만 ONEQ 로 받음(리뷰 변이 a) | CAUGHT | 실패 1: TestGapProxyUSBackfilledDayReadsQQQ
+DISK 여유 328.2 GB
+G21 | tool | QQQ 봉이 왔지만 판정 불가인 날 ONEQ 로 다시 받음(리뷰 변이 b) | CAUGHT | 실패 1: TestGapProxyUSSparseQQQStaysUndecidable
+G22 | tool | 옛 단계 프록시 이름을 지금의 국면 지수에서 읽음 — 지금은 둘 다 ONEQ(측정) | SURVIVED | rc 0
+G23 | tool | 거울의 KRW 갭 지수를 국면 지수에서 읽음 — 지금은 둘 다 KOSPI(측정) | SURVIVED | rc 0
+G1c | census-pass | 갭 종목을 ONEQ 로 되돌림(교체 전 동작) — census | PASS(기대) | 
+G2c | census-pass | 국면 지수까지 QQQ 로 바꿈(국면 일봉 · 거래일 목록이 QQQ 로 샘) — census | PASS(기대) | 
+G3c | census-pass | 체결 단계가 분봉을 국면 지수(ONEQ)로 받음 — 기록은 QQQ — census | PASS(기대) | 
+G4c | census-pass | 분봉은 QQQ 로 받고 기록만 ONEQ 로 적음 — census | PASS(기대) | 
+G5c | census-pass | 프록시 종목을 적지 않음(새 단계가 리포트에 ONEQ 로 보임) — census | PASS(기대) | 
+G6c | census-pass | 분봉을 요청한 날에만 종목을 적음(휴장 · 달력 없음 날이 ONEQ 로 보임 — 첫 구현의 동작) — census | PASS(기대) | 
+G7c | census-pass | QQQ 를 못 받으면 ONEQ 로 대신함(설계가 금지한 갈래) — census | PASS(기대) | 
+DISK 여유 328.0 GB
+G8c | census-pass | KR 갭 지수를 바꿈 — census | PASS(기대) | 
+G9c | census-pass | omitempty 를 뺌(칸 없는 옛 입력을 다시 쓰면 바이트가 달라짐) — census | PASS(기대) | 
+G10c | census-pass | 갭 판정이 기록 칸을 읽음(칸 없는 옛 단계가 판정 불가로 바뀜) — census | PASS(기대) | 
+G11c | census-pass | 칸 없는 옛 단계를 QQQ 로 읽음 — census | PASS(기대) | 
+G12c | census-pass | 리포트가 기록 칸을 읽지 않음(모든 날이 ONEQ) — census | PASS(기대) | 
+G13c | census-pass | 잰 날 수를 첫 프록시에 몰아 셈 — census | PASS(기대) | 
+G14c | census-pass | 판정 불가 일수를 첫 프록시에 몰아 셈 — census | PASS(기대) | 
+G15c | census-pass | α 분포를 첫 프록시에 섞음 — census | PASS(기대) | 
+G16c | census-pass | β 분포를 첫 프록시에 섞음 — census | PASS(기대) | 
+G17c | census-pass | 한계 머리말에서 「갭 크기 차이 미실측」 을 뺌(사람이 남기라고 한 줄) — census | PASS(기대) | 
+DISK 여유 328.0 GB
+G18c | census-pass | 거울의 갭 지수 값을 국면 지수에서 읽음(거울이 ONEQ 로 적힘) — census | PASS(기대) | 
+G19c | census-pass | 판 글자를 앞 판으로 되돌림 — census | PASS(기대) | 
+G20c | census-pass | 지난 날을 메우는 체결 단계만 ONEQ 로 받음(리뷰 변이 a) — census | PASS(기대) | 
+G21c | census-pass | QQQ 봉이 왔지만 판정 불가인 날 ONEQ 로 다시 받음(리뷰 변이 b) — census | PASS(기대) | 
+G22c | census-pass | 옛 단계 프록시 이름을 지금의 국면 지수에서 읽음 — 지금은 둘 다 ONEQ(측정) — census | PASS(기대) | 
+G23c | census-pass | 거울의 KRW 갭 지수를 국면 지수에서 읽음 — 지금은 둘 다 KOSPI(측정) — census | PASS(기대) | 
+대조군 뒤: census rc 0 · 도구 시험 rc 0 실패 [] 빌드실패 False — GREEN
+끝 2026-12-25 19:31:10 KST DISK 여유 328.0 GB 집계 {"CAUGHT": 20, "지정 시험 밖": 1, "SURVIVED": 2, "PASS(기대)": 23} git status: ''

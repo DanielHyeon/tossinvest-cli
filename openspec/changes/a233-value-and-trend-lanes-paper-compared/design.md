@@ -2268,6 +2268,14 @@
       - **시험(구현자가 씀 — 고정할 것)**: (가) 가짜 서버에 ONEQ 1분봉과 QQQ 1분봉을 서로 다른 값으로 두면 체결 단계의 갭 입력이 QQQ 봉에서 나오고 `IndexSymbol` 이 `QQQ` 다. (나) 국면 일봉 요청은 ONEQ 이고 QQQ 일봉 요청은 0건이다. (다) QQQ 1분봉이 없고 ONEQ 1분봉만 있으면 판정 불가다(ONEQ 로 대신하지 않음). (라) KR 은 지수 봉 KOSPI 그대로이고 `IndexSymbol` 이 `KOSPI` 다. (마) 칸이 없는 옛 `inputs.json` 을 읽어 다시 쓰면 바이트가 같다(`omitempty`). (바) 리포트: 칸 빈 US 단계는 `ONEQ`, 칸 있는 단계는 그 값, 분포 줄은 프록시마다. (사) 거울 키 `gap_index_by_account` 가 `supplyIndex` 에서 나온다(핀 시험). (아) 판 `2026-12-25b` 와 앞 판 sha256.
       - **AST 증거(편집 전 — HEAD `572ad8a55`)**: `analysis/ast-evidence/5.2-gap-proxy--fills.before.ast.json` · `5.2-gap-proxy--usGap.before.ast.json`. 근거로만 쓰는 함수: `5.2-gap-proxy--entryWithGap.base.ast.json` · `5.2-gap-proxy--IndexGap.base.ast.json`. 구현 뒤 `after` 를 같은 이름으로 더한다(고친 다른 생산 함수가 있으면 그것도).
       - **리뷰 · 변이**: 구현자와 다른 Opus 가 적대 리뷰한다. 판정 입력이 바뀌는 변경이므로 gstack 리뷰도 한 번 한다. 변이 판은 구현 · 리뷰 뒤 Manager 가 돌린다(목록은 구현자에게 보이지 않음).
+      - **검증(커밋 `3436e052f` — 상세는 review §101)**:
+        - 적대 리뷰(구현자와 다른 Opus, 읽기 전용): 막음 0 · 고칠 것 3 · 참고 5. 고칠 것 셋(시험 구멍 둘 · 호출 수 문장 · `proposal.md` 의 「QQQ 미사용」)은 커밋 전에 모두 반영했다.
+        - gstack 리뷰(Manager 인라인 — 생산 diff 전체 · 새 시험 파일 · 기존 시험 diff): 막을 것 0.
+        - 변이 판(2026-12-25 18:33:14 ~ 19:31:10 KST, 원문 `analysis/mutation/5.2-gap-proxy-mutation-2026-12-25.txt`, 목록 `analysis/harness/review4_mutation/mutate_gap_proxy.py`): **변이 23 가운데 21 잡힘 · 생존 2(둘 다 기대한 측정) · 무효 0.** 무변이 대조군 앞뒤 GREEN · 끝 `git status` 빈 값 · 배선 고정 시험 사본 23 모두 PASS(기대). G18(거울 USD 를 국면 지수에서 읽음)은 「지정 시험 밖」 으로 찍혔지만 시험 셋(`TestRulesFileMatchesCode` · `TestRulesStampMatchesMirrorFile` · `TestReportGoldenAndDeterministic`)이 잡았다 — Manager 가 지정 시험을 잘못 골랐다(`TestGapProxyRulesMirror` 는 커밋된 거울 파일의 값을 고정하고, 코드와 파일의 일치는 `TestRulesFileMatchesCode` 가 고정한다). 생존 둘: G22(`reportGapSymbolBefore` 를 `supplyIndex` 의 지금 국면 지수에서 읽음 — 지금 둘 다 `ONEQ`) · G23(거울 KRW 를 `.symbol` 에서 읽음 — 지금 둘 다 `KOSPI`). 두 값이 갈라지기 전에는 행동이 같아 시험으로 가를 수 없다 — 후속 항목.
+        - Manager 확인: `go vet` rc 0 · `verify --state <시험용>/state` rc 0 「verify: 12 단계 바이트 동일」(지난 단계의 `inputs.json` 손대지 않음 · 판 도장 그대로) · `report --as-of 2026-12-24` rc 0(갭 표 5일 모두 `ONEQ`, 한계 머리말에 새 글자) · 시험용 폴더에 새로 쓰인 파일 0 · `openspec validate --strict` rc 0.
+        - **타이머 재등록(2026-12-27 09:29 KST — 한 번)**: 옛 기준 `c68c317ef` 의 21개를 멈추고(0개 확인) 새 기준 `3436e052f` 로 21개(KR 14 · US 7)를 등록했다. 21개 모두 명령 줄에 새 sha 가 있고 옛 sha 는 없다. 영구 단위 설치 0. 새 프록시가 처음 쓰이는 회차는 2026-12-29 06:31 KST(실행 날짜 2026-12-28)다.
+        - **재지 못한 것**: 새 코드로 실제 QQQ 1분봉을 받은 적이 없다(가짜 서버 시험뿐 — 첫 실측은 2026-12-29 회차) · US 체결 단계의 호출 +1 예상 · ONEQ 대 QQQ 갭 크기 차이 · 저장소 전체 시험과 `make gate`(사람 요청 없음).
+        - **후속 항목(코드 건드리지 않음)**: 리포트 골든에 QQQ 행이 없음(`TestGapProxy*` 만 봄) · `selftest.go` 가 `IndexSymbol` 을 적지 않음 · `reportGapSymbolBefore` 가 상수임을 고정하는 시험 없음(G22) · 거울 KRW 가 `.gap` 에서 나옴을 고정하는 시험 없음(G23) · 기록 전용 시험이 파일 이름만 봄 · 백테스트 리포트에 프록시 차이를 적지 않음 · ONEQ 대 QQQ 갭 크기 실측(새 사람 승인 필요).
 
 
 ## D12. `run` 배선 — 로트 분할과 기술 결정(Manager, 2026-12-07)
