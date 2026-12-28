@@ -1,0 +1,274 @@
+# a233 5.2 — US 실호출, 매일 이어 가기(2026-12-29 06:31 KST · 실행 날짜 2026-12-28, 사람 승인 2026-12-24 — design D10 182)
+# 새 갭 프록시 QQQ(D10 180)와 문자열 cik 수리(D10 178)가 실제 API 로 처음 돈 회차. 규칙 판 2026-12-25b 도장이 찍힌 첫 US 두 단계.
+# 키 폴더 · 시험용 폴더 경로는 가림. 실행은 일회용 systemd 사용자 타이머(a233-us-run-1229h, 코드 기준 3436e052f, 저장소의 analysis/harness/live_run/us-run.sh)가 띄움. 값 · 가격은 찍지 않음(이름 · 사유 · 건수 · 시각만).
+
+## 1. 실행 출력(원문)
+시작 2026-12-29 06:31:00 KST HEAD 29731ed80cb44df0d702a3d5cbe481a3495d057f 이름표 daily-1229 --max-calls 3000 --max-edgar-calls 2000
+$ go run ./tools/a233-lane-paper-compare run --market US --date 2026-12-28 --config-dir <둘째 키 폴더> --max-calls 3000 --max-edgar-calls 2000 --disclosure-cache <시험용>/disclosure-cache --state <시험용>/state
+run: 규칙 판 2026-12-25b (sha256 791aeb07e118)
+run: US 2026-12-28 fills 씀
+run: US 2026-12-28 signals 씀
+run: 창 확인 US — 걸음 0 · 확인한 가장 이른 날 2026-03-11 · 창의 가장 오래된 봉 2026-03-13 · 창 200봉 가운데 200번째 봉까지 · 구멍 0 · 창 끝 물음 묻지 않음(완료) · 멈춘 이유 완료
+run: 공시 HTTP 시도 159 / 상한 2000
+run: 공시 전송 계측 — 응답 200×159 · 전송 오류 0
+run: 호출 간격 — official/candles 요청 1013 · limit 20 · 429 0 · 쉼 95.5초; official/market-calendar 요청 7 · limit 3 · 429 0 · 쉼 3.3초; official/prices 요청 24 · limit 15 · 429 0 · 쉼 3.0초; official/stocks 요청 25 · limit 5 · 429 0 · 쉼 10.4초; official/stocks-all 요청 2 · limit 1 · 429 0 · 쉼 2.0초
+run: 전송 계측 — GET 응답 200×1071 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 1071 / 1071 · limit 3 · remaining 최소 0 · reset 최대 1
+run: HTTP 시도 1071 / 상한 3000
+rc=0
+끝 2026-12-29 06:35:04 KST 걸린 시간 244.3초(빌드 포함)
+
+## 2. 실행 뒤 확인(외부 호출 0)
+- 세기 스크립트(first_run_count/count.py) rc 0 — 첫 줄과 합계:
+상태 폴더 <시험용>/state — JSON 파일 48개
+---- 합계 ----
+봉 합계 | day/daily | 전체 951462 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | day/index_daily | 전체 3999 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | fills/Index | 전체 2200 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | fills/Stocks | 전체 2400 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+사유 합계 | cvbd_detail_incomplete | 값 0
+사유 합계 | cvbd_held_unconfirmed | 값 0
+사유 합계 | index_recent_gaps_over_limit | 값 0
+- verify rc 0 — verify: 16 단계 바이트 동일
+- report --as-of 2026-12-28 rc 0 · 346줄 — 공시 · 국면 · 갭 프록시에 닿는 줄(원문, 금액 · 가격이 든 표 줄은 뺌. 판정 불가 목록은 이날 것만):
+2:규칙 판 — 기록: 2026-12-21b (sha256 cda07ce2571d) 단계 6 · 2026-12-23b (sha256 231dc1e0c201) 단계 6 · 2026-12-25b (sha256 791aeb07e118) 단계 4 — **섞임**
+12:- 국면 쏠림(신호 단계 국면 일수): KR 공격 0일 · 중립 0일 · 방어 1일 · 판정 불가 1일 · US 공격 0일 · 중립 3일 · 방어 0일 · 판정 불가 3일
+14:- 미국 갭 조건은 지수가 아니라 ETF 체결 봉으로 근사한 것이라 KOSPI 지수 분봉을 쓰는 한국보다 느슨한 프록시다 — 프록시 종목은 날짜별로 아래 「US 갭 프록시」 표에 적음(ONEQ 에서 QQQ 로 바꿈) · QQQ 와 ONEQ 의 갭 크기 차이 미실측 · ONEQ 빈 분의 원인 미확인
+19:- 체결 단계 8회: 공시 없이 집행(가격만 씀 — 공시 판정은 그 주문을 낸 신호 단계의 것)
+30:- 손절 · 목표 · 분할 매도 체결(사유 — 규칙 값): KR 0건 · US 0건
+38:- 확정 못 해 새로 사지 않은 날: 국면 판정 불가(데이터 결손) KR 1일 · US 3일 · 상태 없는 거래일 KR 0일 · US 0일 (하드 오류 · 미실행 — 원장 미전진, 신규 매수 0)
+39:- 국면 판정 불가 연속 3회(데이터 결손 — 시장 · 날짜 · 사유 코드) — **경고**
+40:  - US 2026-12-18 · 2026-12-21 · 2026-12-22 · 사유 index_window_unverified
+42:- 창 확인 · 지수 봉 구멍 수로 국면 판정 불가(매수 금지 — 신호 단계 일수): KR index_window_unverified 1일(2026-12-24) · index_gaps_over_limit 0일 · index_recent_gaps_over_limit 0일 · US index_window_unverified 3일(2026-12-18, 2026-12-21, 2026-12-22) · index_gaps_over_limit 0일 · index_recent_gaps_over_limit 0일
+43:- 지수 봉 구멍(200봉 창 — 영업일인데 봉이 없는 날, 누가 찾았든 같은 규칙): KR 지금 k=0(없음 · 그중 최근 20봉 구간 안 0) — 구멍 0 — 정상 계산(200봉 가운데 0봉이 밀림) · 기간 안 정상 계산 2일 · 매수 상한 한 칸 아래 0일 · 새 매수 0 0일 · 창 확인 완료(확인한 가장 이른 날 2026-03-09 ≤ 창의 가장 오래된 봉 2026-03-09) · US 지금 k=0(없음 · 그중 최근 20봉 구간 안 0) — 구멍 0 — 정상 계산(200봉 가운데 0봉이 밀림) · 기간 안 정상 계산 6일 · 매수 상한 한 칸 아래 0일 · 새 매수 0 0일 · 창 확인 완료(확인한 가장 이른 날 2026-03-11 ≤ 창의 가장 오래된 봉 2026-03-13)
+57:- 발행주식수 결측 4 종목 (시가총액 순위에서 뺌 — 0 으로 계산하지 않음)
+60:- 후보군 조회 시각이 단계 날짜보다 뒤인 단계 2건
+61:- 레인 A 공시 채점(가격 통과 후보, 종목 · 일 건수): KR 평가 15 · 결측 13(dps_row_absent 5, fnltt_unmeasured_shape 1, item2_input_missing 7, item3_input_missing 8, item6_input_missing 5) · US 평가 73 · 결측 187(cik_absent 1, companyfacts_schema 10, companyfacts_unmeasured_shape 13, dps_absent_with_history 14, dps_duration_mismatch 7, dps_history_short 3, item2_input_missing 36, item3_concept_mixed 3, item3_input_missing 45, item4_input_missing 3, item6_input_missing 24, latest_report_dropped 4, no_periodic_report 5, tickers_backfill_no_original 93)
+62:- 공시 응답 형식 오류(응답 형식 오류 — 문서 건수 · 종목·일 건수): KR 문서 1 · 종목·일 1 · US 문서 23 · 종목·일 23
+63:- 공시 원문 없음(메우기 — 종목·일 건수): KR 0 · US 93
+64:- 공시 갱신 못 함(한도 — 종목·일 건수와 종목): KR 0 · US 0
+66:- 레인 A 논리 손절 기록의 결측(위 세 줄은 레인 A 점수 기록만 셈 — 종목·일 건수): KR 형식 오류 문서 4 · 종목·일 4 / 원문 없음 0 / 갱신 못 함 0 · US 형식 오류 문서 23 · 종목·일 23 / 원문 없음 93 / 갱신 못 함 0
+69:- 주당 배당 근거(종목 · 일 건수): KR 공시 값 22 · 지급 기준 0 · 3년 무배당 0 · US 공시 값 72 · 지급 기준 16 · 3년 무배당 22
+70:- US 채점 입력 근거(종목 · 일 건수 — 1순위가 아닌 길로 읽은 값과 개념 · 기간이 안 맞아 둔 결측, D10 164 · 165): 부채총계 유도 36(LiabilitiesAndStockholdersEquity - StockholdersEquity: AMGN · BDX · BKR · CCL · CMS · CNP · DTE · DVN · ED · ES · ETN · ETR · EXPD · FAST · GILD · GRMN · GWW · INTC · KO · NI · OMC · ORLY · OXY · RSG · TSN · UAL · WMT · XEL · XPO / LiabilitiesAndStockholdersEquity - StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest: BRO · ITW · MRSH) · 매출 2순위 개념 25(Revenues: APO · BA · BAC · BDX · BRO · C · CI · CIEN · ES · ETR · GLW · KKR · KO · MKL · NVDA · OMC · QCOM · SBUX · STT · UNH · VICI · WRB) · 그 밖 2순위 개념 8(net_income_owners NetIncomeLossAvailableToCommonStockholdersBasic: AEP · CI · ES · ETR · FCX · OXY · VG) · 옛 ± 7일 밖 기간(실제 일수) 2(KR: 111 · 195) · 개념 섞임 결측 3(CI: 항목3 / FCX: 항목3) · 전년 기간 차이 결측 0
+71:- US 공시 형식 오류 세부(종목 · 일 건수 — 종목 문서: 해석기 문구): 기록 19(ALAB companyfacts: companyfacts: json shape / APO companyfacts: companyfacts: json shape / BAM companyfacts: companyfacts: json shape / BN companyfacts: companyfacts: json shape / CM companyfacts: companyfacts: us-gaap shape not in samples / CNQ companyfacts: companyfacts: us-gaap shape not in samples / GFS companyfacts: companyfacts: us-gaap shape not in samples / MFC companyfacts: companyfacts: us-gaap shape not in samples / SLF companyfacts: companyfacts: us-gaap shape not in samples / SYY companyfacts: companyfacts: us-gaap shape not in samples / UBS companyfacts: companyfacts: us-gaap shape not in samples / VG companyfacts: companyfacts: json shape / VLTO companyfacts: companyfacts: json shape / WPM companyfacts: companyfacts: us-gaap shape not in samples / XOM companyfacts: companyfacts: json shape)
+72:- US 논리 손절 입력 근거(종목 · 일 건수 — ① 적자 전환이 읽은 영업이익, D10 165): 2순위 개념 0 · 옛 ± 7일 밖 기간(실제 일수) 2(KR: 195) · 개념 섞임 판정 불가 0
+73:- US 실적 구간 판정(가격 통과 후보, 종목 · 일 건수): cik_absent 1, earnings_prior_year_8k_missing 17, earnings_window_estimate 3, outside_window 141, submissions_coverage 5, tickers_backfill_no_original 93
+76:- US 실적 구간: 추정 오류 14건 · 미보유 사유: 실적 추정 구간 0건
+128:## US 갭 프록시(첫 체결 오프셋 α · 마지막 체결 오프셋 β, 분)
+130:| 날짜 | 프록시 | α | β | 판정 |
+132:| 2026-12-18 | ONEQ | 4 | 2 | ok |
+133:| 2026-12-21 | ONEQ | 1 | 1 | ok |
+134:| 2026-12-22 | ONEQ | 1 | 6 | 판정 불가 — gap_proxy_last_trade_early |
+135:| 2026-12-23 | ONEQ | 1 | 17 | 판정 불가 — gap_proxy_last_trade_early |
+136:| 2026-12-24 | ONEQ | 1 | 10 | 판정 불가 — gap_proxy_last_trade_early |
+137:| 2026-12-28 | QQQ | 1 | 0 | ok |
+139:- ONEQ 분포(최소 · 중앙 · 최대): α 1 · 1.0 · 4 / β 1 · 6.0 · 17 · 판정 불가 3일(잰 날 5일)
+140:- QQQ 분포(최소 · 중앙 · 최대): α 1 · 1.0 · 1 / β 0 · 0.0 · 0 · 판정 불가 0일(잰 날 1일)
+145:- Form 4 기록 대상 = 가격 선판정을 통과한 US 레인 A 후보 · 확인 불가 101건(종목 · 일)
+146:- 플래그 0건
+170:- US 기록(종목 · 일): 사유 1건 · 판정 불가 153건 · 사유 없음 110건
+171:  - 사유: 2026-12-22 HON 후보 · operating_loss_turn · 접수번호 0000773840-26-000143
+311:  - 판정 불가: 2026-12-28 MS 후보
+312:  - 판정 불가: 2026-12-28 GS 후보
+313:  - 판정 불가: 2026-12-28 C 후보
+314:  - 판정 불가: 2026-12-28 BAM 후보
+315:  - 판정 불가: 2026-12-28 CNI 후보
+316:  - 판정 불가: 2026-12-28 APO 후보
+317:  - 판정 불가: 2026-12-28 MFC 후보
+318:  - 판정 불가: 2026-12-28 WPM 후보
+319:  - 판정 불가: 2026-12-28 B 후보
+320:  - 판정 불가: 2026-12-28 STT 후보
+321:  - 판정 불가: 2026-12-28 SYY 후보
+322:  - 판정 불가: 2026-12-28 WRB 후보
+323:  - 판정 불가: 2026-12-28 VICI 후보
+324:  - 판정 불가: 2026-12-28 GFS 후보
+325:- US 판정 불가로 안 산 후보(가격 선판정 통과 · 논리 손절 판정 불가, 보유 종목 제외): 153건(후보 · 일) · 113종목
+326:- US 위 총계 중 판정 불가(문서를 받았거나 받을 수 없어 못 정함 — 그 단계 기록 결측에 refresh_deferred 없음, 메우기 원문 없음 포함): 153건(후보 · 일)
+327:- US 위 총계 중 수집 미룸(공시 한도로 그 회차에 문서를 못 받음 — 그 단계 기록 결측에 refresh_deferred, 판정 결과 아님): 0건(후보 · 일)
+328:- US 그중 판정 불가 하나 때문에 못 산 후보(다른 조건 전부 통과 — 신호 사유 logical_unjudgeable): 0건(후보 · 일) · 0종목(건수 가름 — 판정 불가 0 · 수집 미룸 0)
+329:- US 같은 종목이 연속 막힌 거래일(그 단계 입력의 거래일 목록에서 바로 앞 거래일에도 막혀야 이음 — 신호 단계가 없는 거래일 · L1 전 기록 단계에서 끊음): (가) 기준(가격 선판정 통과 · 판정 불가) 구간 127개 · 113종목 · 최대 4거래일(WPM 2026-12-18~2026-12-23) · 평균 1.20거래일 / (나) 기준(신호 사유 logical_unjudgeable) 구간 0개 — 최대 · 평균 해당 없음
+
+## 3. 이 실행이 쓴 상태 파일(수정 시각 · 바이트 · 경로)과 공시 캐시
+2026-12-29 06:31 1538 <시험용>/state/days/US/2026-12-28/fills/accounts.json
+2026-12-29 06:31 3 <시험용>/state/days/US/2026-12-28/fills/signals.json
+2026-12-29 06:31 419127 <시험용>/state/days/US/2026-12-28/fills/inputs.json
+2026-12-29 06:35 16214225 <시험용>/state/days/US/2026-12-28/signals/inputs.json
+2026-12-29 06:35 1822 <시험용>/state/days/US/2026-12-28/signals/accounts.json
+2026-12-29 06:35 55677 <시험용>/state/days/US/2026-12-28/signals/signals.json
+상태 파일 42 → 48. 공시 캐시: 파일 1878개 · 652M(2026-12-28 KR 신호 회차 뒤 1763개). 이 회차가 쓴 파일 150(수집 시각 2026-12-28T21:34:24Z ~ 21:35:03Z — edgar_form4 71 · edgar_submissions 40 · edgar_companyfacts 38 · edgar_tickers 1) · 그중 새 이름 115 · 같은 이름 덮어씀 35. 시도 159 - 쓴 파일 150 = 9: 형식 오류 4(companyfacts — 저장 안 됨) + 가르지 못한 5.
+
+## 4. 종목별 채점 결측 사유(2026-12-28 신호 단계 — analysis/harness/first_run_count/lanea_missing.py <시험용>/state US 2026-12-28, rc 0, 외부 호출 0)
+US 2026-12-28 레인 A 채점 기록 40종목 · 결측 없음 17 · 결측 있음 23
+TSLA | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 no_dividend_3y | 실적 earnings_window_estimate
+WMT | 최신 2027 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+KO | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 cash_paid | 실적 outside_window
+UNH | 최신 2026 Q3 | 결측 item3_input_missing | 항목 항목3 input_missing(2026/Q3 equity_owners) | 배당 근거 cash_paid | 실적 outside_window
+INTC | 최신 2026 Q3 | 결측 dps_absent_with_history · item6_input_missing | 항목 항목6 input_missing(dps) | 배당 근거 없음 | 실적 outside_window
+MS | 최신 2026 Q3 | 결측 item2_input_missing · item3_input_missing | 항목 항목2 input_missing(2025/H1 operating_income · 2025/H1 revenue · 2025/Q3 operating_income · 2025/Q3 revenue · 2026/H1 operating_income · 2026/H1 revenue · 2026/Q3 operating_income · 2026/Q3 revenue); 항목3 input_missing(2025/FY operating_income · 2025/FY revenue · 2025/Q3 operating_income · 2025/Q3 revenue · 2026/H1 operating_income · 2026/H1 revenue · 2026/Q1 operating_income · 2026/Q1 revenue · 2026/Q3 operating_income · 2026/Q3 revenue) | 배당 근거 reported | 실적 outside_window
+LIN | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+GS | 최신 2026 Q3 | 결측 item2_input_missing · item3_input_missing | 항목 항목2 input_missing(2025/H1 operating_income · 2025/H1 revenue · 2025/Q3 operating_income · 2025/Q3 revenue · 2026/H1 operating_income · 2026/H1 revenue · 2026/Q3 operating_income · 2026/Q3 revenue); 항목3 input_missing(2025/FY operating_income · 2025/FY revenue · 2025/Q3 operating_income · 2025/Q3 revenue · 2026/H1 operating_income · 2026/H1 revenue · 2026/Q1 operating_income · 2026/Q1 revenue · 2026/Q3 operating_income · 2026/Q3 revenue) | 배당 근거 reported | 실적 outside_window
+GILD | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+C | 최신 2025 FY | 결측 dps_duration_mismatch · item2_input_missing · item3_input_missing · item6_input_missing | 항목 항목2 input_missing(2024/FY operating_income · 2024/Q3 operating_income · 2025/FY operating_income · 2025/Q3 operating_income); 항목3 input_missing(2025/FY operating_income · 2025/H1 operating_income · 2025/Q1 operating_income · 2025/Q3 operating_income); 항목6 input_missing(dps) | 배당 근거 없음 | 실적 outside_window
+MRVL | 최신 2027 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+MO | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+MMM | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+BAM | 최신 2026 Q3 | 결측 dps_history_short · item2_input_missing · item3_input_missing · item6_input_missing | 항목 항목2 input_missing(2025/H1 operating_income · 2025/Q3 operating_income · 2026/H1 operating_income · 2026/Q3 operating_income); 항목3 input_missing(2025/FY operating_income · 2025/Q3 operating_income · 2026/H1 operating_income · 2026/Q1 operating_income · 2026/Q3 equity_owners · 2026/Q3 operating_income); 항목6 input_missing(dps) | 배당 근거 없음 | 실적 outside_window
+CNI | 최신 없음 | 결측 no_periodic_report | 항목 채점 안 함 | 배당 근거 없음 | 실적 earnings_prior_year_8k_missing
+FCX | 최신 2026 Q3 | 결측 item3_concept_mixed | 항목 항목3 concept_mixed() | 배당 근거 reported | 실적 outside_window
+ORLY | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 no_dividend_3y | 실적 outside_window
+VRT | 최신 2026 Q3 | 결측 dps_absent_with_history · item6_input_missing | 항목 항목6 input_missing(dps) | 배당 근거 없음 | 실적 outside_window
+APO | 최신 2026 Q3 | 결측 item2_input_missing · item3_input_missing | 항목 항목2 input_missing(2025/H1 operating_income · 2025/Q3 operating_income · 2026/H1 operating_income · 2026/Q3 operating_income); 항목3 input_missing(2025/FY operating_income · 2025/Q3 operating_income · 2026/H1 operating_income · 2026/Q1 operating_income · 2026/Q3 operating_income) | 배당 근거 reported | 실적 earnings_window_estimate
+MFC | 최신 없음 | 결측 companyfacts_unmeasured_shape | 항목 채점 안 함 | 배당 근거 없음 | 실적 earnings_prior_year_8k_missing
+WPM | 최신 없음 | 결측 companyfacts_unmeasured_shape | 항목 채점 안 함 | 배당 근거 없음 | 실적 earnings_prior_year_8k_missing
+FAST | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 cash_paid | 실적 outside_window
+B | 최신 없음 | 결측 no_periodic_report | 항목 채점 안 함 | 배당 근거 없음 | 실적 earnings_prior_year_8k_missing
+STT | 최신 2026 Q3 | 결측 item2_input_missing · item3_input_missing | 항목 항목2 input_missing(2025/H1 operating_income · 2025/Q3 operating_income · 2026/H1 operating_income · 2026/Q3 operating_income); 항목3 input_missing(2025/FY operating_income · 2025/Q3 operating_income · 2026/H1 operating_income · 2026/Q1 operating_income · 2026/Q3 operating_income) | 배당 근거 reported | 실적 outside_window
+CCL | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 no_dividend_3y | 실적 outside_window
+SYY | 최신 없음 | 결측 companyfacts_unmeasured_shape | 항목 채점 안 함 | 배당 근거 없음 | 실적 earnings_prior_year_8k_missing
+ALAB | 최신 2026 Q3 | 결측 dps_history_short · item6_input_missing | 항목 항목6 input_missing(dps) | 배당 근거 없음 | 실적 outside_window
+GEHC | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+SN | 최신 2026 Q3 | 결측 dps_history_short · item2_input_missing · item3_input_missing · item6_input_missing | 항목 항목2 input_missing(2025/H1 operating_income · 2025/H1 revenue · 2025/Q3 operating_income · 2025/Q3 revenue); 항목3 input_missing(2025/Q3 net_income_owners · 2025/Q3 operating_income · 2025/Q3 revenue); 항목6 input_missing(dps) | 배당 근거 없음 | 실적 outside_window
+UAL | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 no_dividend_3y | 실적 outside_window
+KHC | 최신 2026 Q3 | 결측 item2_input_missing · item3_input_missing | 항목 항목2 input_missing(2025/H1 revenue · 2025/Q3 revenue · 2026/H1 revenue · 2026/Q3 revenue); 항목3 input_missing(2025/FY revenue · 2025/Q3 revenue · 2026/H1 revenue · 2026/Q1 revenue · 2026/Q3 revenue) | 배당 근거 reported | 실적 outside_window
+VG | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+WRB | 최신 2026 Q3 | 결측 item2_input_missing · item3_input_missing | 항목 항목2 input_missing(2025/H1 operating_income · 2025/Q3 operating_income · 2026/H1 operating_income · 2026/Q3 operating_income); 항목3 input_missing(2025/FY operating_income · 2025/Q3 operating_income · 2026/H1 operating_income · 2026/Q1 operating_income · 2026/Q3 operating_income) | 배당 근거 cash_paid | 실적 outside_window
+VICI | 최신 2026 Q3 | 결측 item2_input_missing · item3_input_missing | 항목 항목2 input_missing(2025/H1 operating_income · 2025/Q3 operating_income · 2026/H1 operating_income · 2026/Q3 operating_income); 항목3 input_missing(2025/FY operating_income · 2025/Q3 operating_income · 2026/H1 operating_income · 2026/Q1 operating_income · 2026/Q3 operating_income) | 배당 근거 reported | 실적 outside_window
+ES | 최신 2026 H1 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+OMC | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+ALNY | 최신 2026 Q3 | 결측 item3_input_missing | 항목 항목3 input_missing(2026/Q1 net_income_owners · 2026/Q1 operating_income · 2026/Q1 revenue) | 배당 근거 no_dividend_3y | 실적 outside_window
+GFS | 최신 없음 | 결측 companyfacts_unmeasured_shape | 항목 채점 안 함 | 배당 근거 없음 | 실적 earnings_prior_year_8k_missing
+RS | 최신 2026 Q3 | 결측 dps_duration_mismatch · item3_input_missing · item6_input_missing | 항목 항목3 input_missing(2025/FY net_income_owners · 2025/FY operating_income · 2025/FY revenue); 항목6 input_missing(dps) | 배당 근거 없음 | 실적 outside_window
+NI | 최신 2026 Q3 | 결측 없음 | 항목 다 채점 | 배당 근거 reported | 실적 outside_window
+---- 빠진 입력 이름별 종목 수 ----
+항목2 2024/FY operating_income | 1
+항목2 2024/Q3 operating_income | 1
+항목2 2025/FY operating_income | 1
+항목2 2025/H1 operating_income | 8
+항목2 2025/H1 revenue | 4
+항목2 2025/Q3 operating_income | 9
+항목2 2025/Q3 revenue | 4
+항목2 2026/H1 operating_income | 7
+항목2 2026/H1 revenue | 3
+항목2 2026/Q3 operating_income | 7
+항목2 2026/Q3 revenue | 3
+항목3 2025/FY net_income_owners | 1
+항목3 2025/FY operating_income | 9
+항목3 2025/FY revenue | 4
+항목3 2025/H1 operating_income | 1
+항목3 2025/Q1 operating_income | 1
+항목3 2025/Q3 net_income_owners | 1
+항목3 2025/Q3 operating_income | 9
+항목3 2025/Q3 revenue | 4
+항목3 2026/H1 operating_income | 7
+항목3 2026/H1 revenue | 3
+항목3 2026/Q1 net_income_owners | 1
+항목3 2026/Q1 operating_income | 8
+항목3 2026/Q1 revenue | 4
+항목3 2026/Q3 equity_owners | 2
+항목3 2026/Q3 operating_income | 7
+항목3 2026/Q3 revenue | 3
+항목6 dps | 7
+
+## 5. 2026-12-28 체결 · 신호 단계의 신호 · 장부 · 입력(일회용 읽기 — 이름 · 사유 · 건수 · 날짜만, 실주문 아님)
+# 지켜볼 종목 = 문자열 cik 다섯(VG · ALAB · APO · BAM · VLTO) · XOM · BN · 앞 회차의 장부 주문(MO · ECL) · 보유(MSFT · NVDA)
+- 신호 500건(레인, 통과, 사유 · 건수):
+    ('A', False, 'no_entry_setup') 440
+    ('A', False, 'input_missing') 19
+    ('A', False, 'total_below_8') 14
+    ('A', False, 'near_resistance') 10
+    ('A', False, 'history_short') 8
+    ('A', False, 'response_format_error') 4
+    ('A', True, '(사유 없음)') 3
+    ('A', False, 'daily_bar_missing') 2
+- 통과 종목 ['FAST', 'KO', 'MO']
+- response_format_error: ['GFS', 'MFC', 'SYY', 'WPM']
+- input_missing: ['ALAB', 'ALNY', 'APO', 'B', 'BAM', 'C', 'CNI', 'FCX', 'GS', 'INTC', 'KHC', 'MS', 'RS', 'SN', 'STT', 'UNH', 'VICI', 'VRT', 'WRB']
+- daily_bar_missing: ['KVUE', 'ROKU']
+- history_short: ['ANT', 'ARXS', 'BSP', 'CBRS', 'HONA', 'SPCX', 'SUNB', 'VYLR']
+- 지켜볼 종목의 신호 행: [('ALAB', False, 'input_missing'), ('APO', False, 'input_missing'), ('BAM', False, 'input_missing'), ('BN', False, 'no_entry_setup'), ('ECL', False, 'no_entry_setup'), ('MO', True, None), ('MSFT', False, 'no_entry_setup'), ('NVDA', False, 'no_entry_setup'), ('VG', False, 'total_below_8'), ('VLTO', False, 'no_entry_setup'), ('XOM', False, 'no_entry_setup')]
+- [fills] 원장 진행: 2026-12-28 fills · 국면 {'as_of': '2026-12-24', 'regime': 'neutral', 'bars': 250, 'last_bar_date': '2026-12-24', 'close_source': '종가 출처 미확정'} · 마지막 판정 {'as_of': '2026-12-24', 'regime': 'neutral', 'bars': 250, 'last_bar_date': '2026-12-24', 'close_source': '종가 출처 미확정'}
+    계좌 A: 보유 ['MSFT', 'NVDA'] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 ['US:qty_zero:regime_cap'] · 보유 열쇠 ['avg_price', 'entry_atr', 'entry_date', 'entry_price', 'invested', 'last_buy_price', 'last_buy_qty', 'market', 'qty', 'sector', 'stop_price', 'symbol', 'target', 'tranche']
+    계좌 B: 보유 [] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 [] · 보유 열쇠 []
+    계좌 B-noavg: 보유 [] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 [] · 보유 열쇠 []
+    사건 2건: [{'account': 'A', 'market': 'US', 'symbol': 'ECL', 'kind': 'held', 'reason': 'qty_zero:regime_cap'}, {'account': 'A', 'market': 'US', 'symbol': 'MO', 'kind': 'held', 'reason': 'qty_zero:regime_cap'}]
+    trades 형 dict 크기 0 {}
+- [signals] 원장 진행: 2026-12-28 done · 국면 {'as_of': '2026-12-28', 'regime': 'neutral', 'bars': 250, 'last_bar_date': '2026-12-28', 'close_source': '종가 출처 미확정'} · 마지막 판정 {'as_of': '2026-12-28', 'regime': 'neutral', 'bars': 250, 'last_bar_date': '2026-12-28', 'close_source': '종가 출처 미확정'}
+    계좌 A: 보유 ['MSFT', 'NVDA'] · 대기 주문 2 · 손절 주문 0 · hold_counts 열쇠 ['US:qty_zero:regime_cap'] · 보유 열쇠 ['avg_price', 'entry_atr', 'entry_date', 'entry_price', 'invested', 'last_buy_price', 'last_buy_qty', 'market', 'qty', 'sector', 'stop_price', 'symbol', 'target', 'tranche']
+      주문 {'market': 'US', 'symbol': 'KO', 'sector': '20', 'side': 'buy', 'kind': 'entry', 'new': True, 'tranche': 1, 'signal_date': '2026-12-28'}
+      주문 {'market': 'US', 'symbol': 'FAST', 'sector': '52', 'side': 'buy', 'kind': 'entry', 'new': True, 'tranche': 1, 'signal_date': '2026-12-28'}
+    계좌 B: 보유 [] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 [] · 보유 열쇠 []
+    계좌 B-noavg: 보유 [] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 [] · 보유 열쇠 []
+    사건 1건: [{'account': 'A', 'market': 'US', 'symbol': 'MO', 'kind': 'not_held', 'reason': 'daily_new_buy_limit'}]
+    trades 형 dict 크기 0 {}
+- [fills] 규칙 판 2026-12-25b sha 791aeb07e118 · IndexSymbol 'QQQ' · Index 봉 400 · Cal {'market': 'US', 'day': '2026-12-28', 'open': '09:30', 'close': '16:00'}
+    Stocks: {'ECL': 400, 'MO': 400, 'MSFT': 400, 'NVDA': 400}
+- [signals] 규칙 판 2026-12-25b sha 791aeb07e118 · 거래일 255개 끝 ['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28'] · 후보 A 500 · 후보 B 0
+- 후보군 {'status': 'ok', 'built': '2026-12-28', 'fetched_at': '2026-12-28T21:31:39Z', 'listed': 4804, 'members': 500, 'details_unconfirmed': 0, 'price_unconfirmed': 0}
+- lane_b_calls None
+- 레인 A 점수 기록 40건 · 결측 사유별: {'item3_input_missing': 13, 'item2_input_missing': 10, 'item6_input_missing': 7, 'companyfacts_unmeasured_shape': 4, 'dps_history_short': 3, 'dps_absent_with_history': 2, 'dps_duration_mismatch': 2, 'no_periodic_report': 2, 'item3_concept_mixed': 1}
+    지켜볼 종목 MO [] {'dps_basis': 'reported'}
+    지켜볼 종목 BAM ['dps_history_short', 'item2_input_missing', 'item3_input_missing', 'item6_input_missing'] {}
+    지켜볼 종목 APO ['item2_input_missing', 'item3_input_missing'] {'dps_basis': 'reported'}
+    지켜볼 종목 ALAB ['dps_history_short', 'item6_input_missing'] {}
+    지켜볼 종목 VG [] {'dps_basis': 'reported'}
+- 레인 A 논리 손절 기록 42건 · 결측 사유별: {'logic_stop_undecided': 8, '2026/H1 operating_income': 7, '2026/Q3 operating_income': 7, 'companyfacts_unmeasured_shape': 4, 'no_periodic_report': 2, '2025/FY operating_income': 1, '2025/Q3 operating_income': 1}
+    지켜볼 종목 MSFT [] {'logic_stop': ''}
+    지켜볼 종목 NVDA [] {'logic_stop': ''}
+    지켜볼 종목 MO [] {'logic_stop': ''}
+    지켜볼 종목 BAM ['2026/H1 operating_income', '2026/Q3 operating_income', 'logic_stop_undecided'] {'logic_stop': None}
+    지켜볼 종목 APO ['2026/H1 operating_income', '2026/Q3 operating_income', 'logic_stop_undecided'] {'logic_stop': None}
+    지켜볼 종목 ALAB [] {'logic_stop': ''}
+    지켜볼 종목 VG [] {'logic_stop': ''}
+- 실적 구간 기록 38건 · 결측 사유별: {}
+    지켜볼 종목 MO None {'status': 'ok'}
+    지켜볼 종목 BAM None {'status': 'ok'}
+    지켜볼 종목 APO None {'status': 'ok'}
+    지켜볼 종목 APO None {'status': 'ok'}
+    지켜볼 종목 ALAB None {'status': 'ok'}
+    지켜볼 종목 VG None {'status': 'ok'}
+- 지켜볼 종목이 후보 A 에 있는가: {'VG': True, 'ALAB': True, 'APO': True, 'BAM': True, 'VLTO': True, 'XOM': True, 'BN': True, 'MO': True, 'ECL': True, 'MSFT': True, 'NVDA': True} · 점수 기록에 있는가: {'VG': True, 'ALAB': True, 'APO': True, 'BAM': True, 'VLTO': False, 'XOM': False, 'BN': False, 'MO': True, 'ECL': False, 'MSFT': False, 'NVDA': False}
+
+## 6. 날짜별 입력 출처 건수 · 갭 프록시 이름 · 후보군을 만든 날(일회용 읽기 — 건수와 이름만)과 지난 회차의 호출 수
+2026-12-18 fills | 규칙 판 2026-12-21b | IndexSymbol None | Index 봉 200 | Stocks [] | 후보군 built None fetched_at None | sources list 4 열쇠 ['endpoint', 'fetched_at', 'sha256'] 종류 {'official/candles': 3, 'official/market-calendar': 1}
+2026-12-18 signals | 규칙 판 2026-12-21b | IndexSymbol None | Index 봉 0 | Stocks [] | 후보군 built 2026-12-18 fetched_at 2026-12-22T09:15:12Z | sources list 1129 열쇠 ['endpoint', 'fetched_at', 'sha256'] 종류 {'official/candles': 995, 'official/market-calendar': 82, 'official/stocks': 25, 'official/prices': 25, 'official/stocks-all': 2}
+2026-12-21 fills | 규칙 판 2026-12-21b | IndexSymbol None | Index 봉 200 | Stocks [] | 후보군 built None fetched_at None | sources list 4 열쇠 ['endpoint', 'fetched_at', 'sha256'] 종류 {'official/candles': 3, 'official/market-calendar': 1}
+2026-12-21 signals | 규칙 판 2026-12-21b | IndexSymbol None | Index 봉 0 | Stocks [] | 후보군 built 2026-12-21 fetched_at 2026-12-22T21:31:24Z | sources list 1054 열쇠 ['endpoint', 'fetched_at', 'sha256'] 종류 {'official/candles': 995, 'official/stocks': 25, 'official/prices': 25, 'official/market-calendar': 7, 'official/stocks-all': 2}
+2026-12-22 fills | 규칙 판 2026-12-21b | IndexSymbol None | Index 봉 200 | Stocks [] | 후보군 built None fetched_at None | sources list 4 열쇠 ['endpoint', 'fetched_at', 'sha256'] 종류 {'official/candles': 3, 'official/market-calendar': 1}
+2026-12-22 signals | 규칙 판 2026-12-21b | IndexSymbol None | Index 봉 0 | Stocks [] | 후보군 built 2026-12-21 fetched_at 2026-12-22T21:31:24Z | sources list 1301 열쇠 ['endpoint', 'fetched_at', 'sha256'] 종류 {'official/candles': 995, 'official/market-calendar': 86, 'edgar_tickers_d2026-12-22': 2, 'edgar_companyfacts_0001318605_d2026-12-22': 2, 'edgar_companyfacts_0000077476_d2026-12-22': 2, 'edgar_companyfacts_0001090727_d2026-12-22': 2, 'edgar_companyfacts_0001059556_d2026-12-22': 2, 'edgar_companyfacts_0001156039_d2026-12-22': 2}
+2026-12-23 fills | 규칙 판 2026-12-23b | IndexSymbol None | Index 봉 200 | Stocks [] | 후보군 built None fetched_at None | sources list 4 열쇠 ['endpoint', 'fetched_at', 'sha256'] 종류 {'official/candles': 3, 'official/market-calendar': 1}
+2026-12-23 signals | 규칙 판 2026-12-23b | IndexSymbol None | Index 봉 0 | Stocks [] | 후보군 built 2026-12-21 fetched_at 2026-12-22T21:31:24Z | sources list 1460 열쇠 ['endpoint', 'fetched_at', 'sha256'] 종류 {'official/candles': 995, 'official/market-calendar': 46, 'edgar_tickers_d2026-12-23': 2, 'edgar_companyfacts_0000789019_d2026-12-23': 2, 'edgar_companyfacts_0001045810_d2026-12-23': 2, 'edgar_companyfacts_0000070858_d2026-12-23': 2, 'edgar_companyfacts_0000050863_d2026-12-23': 2, 'edgar_companyfacts_0001413329_d2026-12-23': 2}
+2026-12-24 fills | 규칙 판 2026-12-23b | IndexSymbol None | Index 봉 200 | Stocks ['MSFT', 'NVDA'] | 후보군 built None fetched_at None | sources list 12 열쇠 ['endpoint', 'fetched_at', 'sha256'] 종류 {'official/candles': 11, 'official/market-calendar': 1}
+2026-12-24 signals | 규칙 판 2026-12-23b | IndexSymbol None | Index 봉 0 | Stocks [] | 후보군 built 2026-12-21 fetched_at 2026-12-22T21:31:24Z | sources list 1346 열쇠 ['endpoint', 'fetched_at', 'sha256'] 종류 {'official/candles': 995, 'official/market-calendar': 7, 'edgar_tickers_d2026-12-24': 2, 'edgar_companyfacts_0000320193_d2026-12-24': 2, 'edgar_companyfacts_0000104169_d2026-12-24': 2, 'edgar_companyfacts_0001413329_d2026-12-24': 2, 'edgar_companyfacts_0000831001_d2026-12-24': 2, 'edgar_companyfacts_0000753308_d2026-12-24': 2}
+2026-12-28 fills | 규칙 판 2026-12-25b | IndexSymbol 'QQQ' | Index 봉 400 | Stocks ['ECL', 'MO', 'MSFT', 'NVDA'] | 후보군 built None fetched_at None | sources list 21 열쇠 ['endpoint', 'fetched_at', 'sha256'] 종류 {'official/candles': 20, 'official/market-calendar': 1}
+2026-12-28 signals | 규칙 판 2026-12-25b | IndexSymbol None | Index 봉 0 | Stocks [] | 후보군 built 2026-12-28 fetched_at 2026-12-28T21:31:39Z | sources list 1288 열쇠 ['endpoint', 'fetched_at', 'sha256'] 종류 {'official/candles': 995, 'official/stocks': 25, 'official/prices': 24, 'official/market-calendar': 7, 'official/stocks-all': 2, 'edgar_tickers_d2026-12-28': 2, 'edgar_companyfacts_0001318605_d2026-12-28': 2, 'edgar_companyfacts_0000104169_d2026-12-28': 2}
+- 체결 입력 지수 분봉: 2026-12-24 IndexSymbol 없음(ONEQ) 200봉 · 2026-12-28 IndexSymbol QQQ 400봉 · 두 날 모두 거래량 0 봉 0.
+- 실행 출력의 요청 수: 2026-12-25 회차 official/candles 1004 · market-calendar 7 — 합 1011 / 이 회차 candles 1013 · market-calendar 7 · prices 24 · stocks 25 · stocks-all 2 — 합 1071.
+- 차이 60 = 후보군을 다시 만든 호출 51(prices 24 + stocks 25 + stocks-all 2 — universe.built 2026-12-21 → 2026-12-28) + candles 9.
+- candles 9 의 가름(출처 기록 기준): 체결 단계 출처의 candles 가 11 → 20. 종목 없는 날은 3(12-18 ~ 12-23), 두 종목인 12-24 는 11 이므로 종목마다 4. 네 종목이면 3 + 16 = 19 이고 남는 1 이 QQQ 분봉이다. 출처 기록 수(체결 20 + 신호 995 = 1015)와 요청 수 1013 은 2 차이가 난다(12-24 도 1006 대 1004 로 같은 차이).
+
+## 7. 엔진 영향 — 파일 로그의 한도 줄(analysis/harness/first_run_count/ratewin.py engine.log soak.log 2026-12-29 06:00-06:31 06:31-06:36 06:36-06:52, rc 0 — 줄 수와 시각만, 06:38 KST 에 셈)
+마지막 줄 시각(KST) engine 2026-12-29 06:38:02 · soak 2026-12-29 06:33:36 · 시각 못 읽은 줄 {'eng': 386, 'soak': 615}
+[06:00~06:31 KST] engine 줄 31 수준 {'INFO': 30, 'ERROR': 1} 한도 줄 1 ['06:18:20'] | soak 줄 11 한도 줄 9 ['06:01:15', '06:01:30', '06:01:46', '06:02:01', '06:17:18', '06:17:34', '06:17:49', '06:18:05', '06:18:20']
+[06:31~06:36 KST] engine 줄 5 수준 {'INFO': 5} 한도 줄 0 [] | soak 줄 4 한도 줄 3 ['06:33:37', '06:33:52', '06:34:08']
+[06:36~06:52 KST] engine 줄 2 수준 {'INFO': 2} 한도 줄 0 [] | soak 줄 0 한도 줄 0 []
+- 엔진 로그의 한도 줄: 실행 전 창 1(06:18:20 — 실행 13분 전, soak 묶음과 같은 초) · 실행 창 0(INFO 5줄) · 실행 뒤 창 0(잰 시각까지 INFO 2줄). soak 로그는 06:01 · 06:17 · 06:33 의 16분 주기 묶음(기존 현상 — a233 범위 밖, 손대지 않음)이고 실행 창의 묶음은 3줄로 앞 묶음(4 · 5줄)보다 늘지 않음. 실행 뒤 창은 잰 시각이 06:38 이라 3분만 봄.
+
+## 8. 타이머(이 회차 뒤 — systemctl --user list-timers, 이름과 다음 실행 시각만)
+남은 a233 타이머 18(19 → 18) · 실패한 a233 단위 0 · 재부팅 없음(부팅 2026-12-13 16:41).
+Tue 2026-12-29 15:45:00 KST a233-kr-run-1229-fills.timer
+Tue 2026-12-29 20:30:00 KST a233-kr-run-1229-signals.timer
+Wed 2026-12-30 06:31:00 KST a233-us-run-1230h.timer
+Wed 2026-12-30 15:45:00 KST a233-kr-run-1230-fills.timer
+Wed 2026-12-30 20:30:00 KST a233-kr-run-1230-signals.timer
+Thu 2026-12-31 06:31:00 KST a233-us-run-1231h.timer
+Fri 2027-01-01 06:31:00 KST a233-us-run-0101h.timer
+Mon 2027-01-04 15:45:00 KST a233-kr-run-0104-fills.timer
+Mon 2027-01-04 20:30:00 KST a233-kr-run-0104-signals.timer
+Tue 2027-01-05 06:31:00 KST a233-us-run-0105h.timer
+Tue 2027-01-05 15:45:00 KST a233-kr-run-0105-fills.timer
+Tue 2027-01-05 20:30:00 KST a233-kr-run-0105-signals.timer
+Wed 2027-01-06 06:31:00 KST a233-us-run-0106h.timer
+Wed 2027-01-06 15:45:00 KST a233-kr-run-0106-fills.timer
+Wed 2027-01-06 20:30:00 KST a233-kr-run-0106-signals.timer
+Thu 2027-01-07 06:31:00 KST a233-us-run-0107h.timer
+Thu 2027-01-07 15:45:00 KST a233-kr-run-0107-fills.timer
+Thu 2027-01-07 20:30:00 KST a233-kr-run-0107-signals.timer
