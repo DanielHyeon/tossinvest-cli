@@ -1,0 +1,105 @@
+# a233 5.2 — KR 실호출, 매일 이어 가기(2026-12-29 · 2026-12-30 네 회차, 사람 승인 2026-12-25 · 2026-12-30 — design D10 184)
+# 2026-12-29 15:45 체결 rc 0 · 2026-12-29 20:30 신호 429 로 rc 1 · 2026-12-30 15:45 체결 429 로 rc 1 · 2026-12-30 20:30 신호는 가드 94 로 부르지 않음.
+# 키 폴더 · 시험용 폴더 경로는 가림. 실행은 일회용 systemd 사용자 타이머(코드 기준 3436e052f, 저장소의 analysis/harness/live_run/kr-run.sh)가 띄움. 값 · 가격은 찍지 않음(이름 · 사유 · 건수 · 시각만).
+
+## 1. 실행 출력(원문) — 2026-12-29 15:45 체결 회차(타이머 a233-kr-run-1229-fills)
+시작 2026-12-29 15:45:00 KST HEAD 5c0490c71f94e469c057818421744f10a648e729 이름표 kr-1229-fills 단계 fills --max-calls 250 --max-dart-calls 0
+$ go run ./tools/a233-lane-paper-compare run --market KR --date 2026-12-29 --stage fills --config-dir <둘째 키 폴더> --max-calls 250  --state <시험용>/state
+run: 규칙 판 2026-12-25b (sha256 791aeb07e118)
+run: KR 2026-12-29 fills 씀
+run: 창 확인 KR — 걸음 0 · 확인한 가장 이른 날 2026-03-09 · 창의 가장 오래된 봉 2026-03-10 · 창 200봉 가운데 200번째 봉까지 · 구멍 0 · 창 끝 물음 묻지 않음(완료) · 멈춘 이유 완료
+run: 호출 간격 — official/candles 요청 4 · limit 20 · 429 0 · 쉼 0.3초; official/market-calendar 요청 1 · limit 3 · 429 0 · 쉼 0.0초; official/market-indicator-candles 요청 4 · limit 5 · 429 0 · 쉼 0.8초
+run: 전송 계측 — GET 응답 200×9 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 9 / 9 · limit 20 · remaining 최소 2 · reset 최대 1
+run: HTTP 시도 9 / 상한 250
+rc=0
+끝 2026-12-29 15:45:22 KST 걸린 시간 22.5초(빌드 포함)
+
+## 2. 실행 출력(원문) — 2026-12-29 20:30 신호 회차(타이머 a233-kr-run-1229-signals)
+시작 2026-12-29 20:30:00 KST HEAD 5c0490c71f94e469c057818421744f10a648e729 이름표 kr-1229-signals 단계 signals --max-calls 900 --max-dart-calls 1000
+$ go run ./tools/a233-lane-paper-compare run --market KR --date 2026-12-29 --stage signals --config-dir <둘째 키 폴더> --max-calls 900 --max-dart-calls 1000 --disclosure-cache <시험용>/disclosure-cache --state <시험용>/state
+a233-lane-paper-compare: a233: KR 2026-12-29 signals input: a233: official API transient failure (official_rate_limited) — stage not written, rerun later (HTTP attempts 81) (전송 계측 — GET 응답 200×80 429×1 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 81 / 81 · limit 20 · remaining 최소 2 · reset 최대 1) (호출 간격 — official/candles 요청 78 · limit 20 · 429 1 · 쉼 7.3초; official/market-calendar 요청 1 · limit 3 · 429 0 · 쉼 0.0초; official/market-indicator-candles 요청 2 · limit 5 · 429 0 · 쉼 0.4초) (disclosure HTTP attempts 0) (공시 전송 계측 — 응답 0 · 전송 오류 0)
+exit status 1
+rc=1
+끝 2026-12-29 20:30:25 KST 걸린 시간 24.8초(빌드 포함)
+
+## 3. 실행 출력(원문) — 2026-12-30 15:45 체결 회차(타이머 a233-kr-run-1230-fills — 상한 250 → 900 으로 다시 등록한 것, 사람 승인 2026-12-30 「권장대로」)
+시작 2026-12-30 15:45:00 KST HEAD 4241e2431308f3a7109225d37e47b1749976e2a2 이름표 kr-1230-fills 단계 fills --max-calls 900 --max-dart-calls 0
+$ go run ./tools/a233-lane-paper-compare run --market KR --date 2026-12-30 --stage fills --config-dir <둘째 키 폴더> --max-calls 900  --state <시험용>/state
+a233-lane-paper-compare: a233: KR 2026-12-29 signals input: a233: official API transient failure (official_rate_limited) — stage not written, rerun later (HTTP attempts 10) (전송 계측 — GET 응답 200×9 429×1 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 10 / 10 · limit 20 · remaining 최소 2 · reset 최대 1) (호출 간격 — official/candles 요청 7 · limit 20 · 429 1 · 쉼 0.6초; official/market-calendar 요청 1 · limit 3 · 429 0 · 쉼 0.0초; official/market-indicator-candles 요청 2 · limit 5 · 429 0 · 쉼 0.4초)
+exit status 1
+rc=1
+끝 2026-12-30 15:45:19 KST 걸린 시간 19.4초(빌드 포함)
+
+## 4. 실행 출력(원문) — 2026-12-30 20:30 신호 회차(타이머 a233-kr-run-1230-signals)
+체결 회차(kr-1230-fills)가 rc 0 이 아니거나 429 가 있었음 — 신호 회차를 부르지 않음
+rc=94
+
+## 5. 2026-12-29 체결 단계의 장부 · 입력(일회용 읽기 — 이름 · 사유 · 건수 · 날짜만, 실주문 아님, 외부 호출 0)
+progress {'KR': {'date': '2026-12-29', 'stage': 'fills', 'regime': 'defense'}}
+account A 보유 ['011200'] 대기 [] 손절 수 0
+account B 보유 [] 대기 [] 손절 수 0
+account B-noavg 보유 [] 대기 [] 손절 수 0
+trades {'A': 1}
+IndexSymbol KOSPI Index 봉 400 Cal {'market': 'KR', 'day': '2026-12-29', 'open': '09:00', 'close': '15:30'}
+Stocks 봉 수 {'011200': 400}
+sources 9 rules 2026-12-25b
+상태 파일(수정 시각 · 바이트 · 경로 — days/KR/2026-12-29/ 아래):
+2026-12-29 15:45 1422 fills/accounts.json
+2026-12-29 15:45 171246 fills/inputs.json
+2026-12-29 15:45 3 fills/signals.json
+days/KR/2026-12-29/signals/ 와 days/KR/2026-12-30/ 은 없다.
+
+## 6. 실행 뒤 확인(외부 호출 0, 2026-12-30 20:3x KST 에 잼)
+- 세기 스크립트(first_run_count/count.py) rc 0 — 첫 줄과 합계:
+상태 폴더 <시험용>/state — JSON 파일 57개
+---- 합계 ----
+봉 합계 | day/daily | 전체 1076739 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | day/index_daily | 전체 4749 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | fills/Index | 전체 3000 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | fills/Stocks | 전체 4400 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+사유 합계 | cvbd_detail_incomplete | 값 0
+사유 합계 | cvbd_held_unconfirmed | 값 0
+사유 합계 | index_recent_gaps_over_limit | 값 0
+- verify rc 0 — verify: 19 단계 바이트 동일
+- 상태 폴더의 JSON 파일 57(2026-12-30 06:31 US 회차 뒤와 같음). 2026-12-30 15:44 뒤에 바뀐 시험용 폴더 파일 0.
+- 2026-12-30 은 단계가 쓰이지 않아 report --as-of 2026-12-30 은 돌리지 않음.
+
+## 7. 엔진 로그의 한도 줄 — 2026-12-29(analysis/harness/first_run_count/ratewin.py engine.log soak.log 2026-12-29 15:15-15:45 15:45-15:46 15:46-16:15 20:00-20:30 20:30-20:31 20:31-21:00, rc 0 — 줄 수와 시각만)
+마지막 줄 시각(KST) engine 2026-12-30 20:32:02 · soak 2026-12-30 20:18:09 · 시각 못 읽은 줄 {'eng': 386, 'soak': 615}
+[15:15~15:45 KST] engine 줄 29 수준 {'INFO': 29} 한도 줄 0 [] | soak 줄 9 한도 줄 7 ['15:21:23', '15:21:39', '15:21:55', '15:37:11', '15:37:27', '15:37:42', '15:37:58']
+[15:45~15:46 KST] engine 줄 1 수준 {'INFO': 1} 한도 줄 0 [] | soak 줄 0 한도 줄 0 []
+[15:46~16:15 KST] engine 줄 28 수준 {'INFO': 28} 한도 줄 0 [] | soak 줄 9 한도 줄 7 ['15:53:15', '15:53:31', '15:53:46', '15:54:02', '16:09:19', '16:09:35', '16:09:51']
+[20:00~20:30 KST] engine 줄 30 수준 {'INFO': 29, 'ERROR': 1} 한도 줄 2 ['20:09:20', '20:22:41'] | soak 줄 10 한도 줄 8 ['20:08:18', '20:08:34', '20:08:49', '20:09:05', '20:24:21', '20:24:37', '20:24:52', '20:25:08']
+[20:30~20:31 KST] engine 줄 0 수준 {} 한도 줄 0 [] | soak 줄 0 한도 줄 0 []
+[20:31~21:00 KST] engine 줄 28 수준 {'INFO': 27, 'ERROR': 1} 한도 줄 2 ['20:45:35', '20:57:01'] | soak 줄 9 한도 줄 7 ['20:40:25', '20:40:41', '20:40:56', '20:41:12', '20:56:29', '20:56:45', '20:57:01']
+
+## 8. 엔진 로그의 한도 줄 — 2026-12-30(같은 스크립트 2026-12-30 15:15-15:45 15:45-15:46 15:46-16:15, rc 0)
+마지막 줄 시각(KST) engine 2026-12-30 20:30:59 · soak 2026-12-30 20:18:09 · 시각 못 읽은 줄 {'eng': 386, 'soak': 615}
+[15:15~15:45 KST] engine 줄 29 수준 {'INFO': 29} 한도 줄 0 [] | soak 줄 7 한도 줄 5 ['15:16:19', '15:16:35', '15:16:51', '15:32:13', '15:32:29']
+[15:45~15:46 KST] engine 줄 1 수준 {'INFO': 1} 한도 줄 0 [] | soak 줄 0 한도 줄 0 []
+[15:46~16:15 KST] engine 줄 28 수준 {'INFO': 27, 'ERROR': 1} 한도 줄 1 ['15:47:50'] | soak 줄 8 한도 줄 6 ['15:47:50', '15:48:06', '15:48:22', '16:03:43', '16:03:59', '16:04:15']
+
+## 9. 429 두 번을 나란히
+- 2026-12-29 20:30:00 ~ 20:30:25: 81번째 요청에서 429 한 번(official/candles 78번째 · limit 20 · remaining 최소 2 · 쉼 7.3초). 응답 200×80.
+- 2026-12-30 15:45:00 ~ 15:45:19: 10번째 요청에서 429 한 번(official/candles 7번째 · limit 20 · remaining 최소 2 · 쉼 0.6초). 응답 200×9. 오류 문구의 단계 이름은 「KR 2026-12-29 signals input」 — 빠진 2026-12-29 신호 단계를 메우는 입력 수집이다.
+- 견줄 값: 2026-12-28 20:30 신호 회차는 official 610 요청 · 429 0(원문 5.2-kr-run-2026-12-28.txt). 2026-12-29 15:45 체결 회차는 9 요청 · 429 0.
+- 두 실행 창(20:30~20:31 · 15:45~15:46)의 엔진 로그 한도 줄은 0 이고 soak 묶음 시각과도 겹치지 않는다. 429 의 원인은 재지 못했다.
+
+## 10. 타이머(2026-12-30 20:3x KST — systemctl --user list-timers, 다음 실행 시각과 이름만)
+남은 a233 타이머 13(15 → 13) · 실패한 a233 단위 3(a233-kr-run-1229-signals · a233-kr-run-1230-fills · a233-kr-run-1230-signals) · 재부팅 없음(부팅 2026-12-13 16:41).
+NEXT                                 LEFT LAST PASSED UNIT                           ACTIVATES
+Thu 2026-12-31 06:31:00 KST            9h -         - a233-us-run-1231h.timer        a233-us-run-1231h.service
+Fri 2027-01-01 06:31:00 KST      1 day 9h -         - a233-us-run-0101h.timer        a233-us-run-0101h.service
+Mon 2027-01-04 15:45:00 KST        4 days -         - a233-kr-run-0104-fills.timer   a233-kr-run-0104-fills.service
+Mon 2027-01-04 20:30:00 KST        4 days -         - a233-kr-run-0104-signals.timer a233-kr-run-0104-signals.service
+Tue 2027-01-05 06:31:00 KST        5 days -         - a233-us-run-0105h.timer        a233-us-run-0105h.service
+Tue 2027-01-05 15:45:00 KST        5 days -         - a233-kr-run-0105-fills.timer   a233-kr-run-0105-fills.service
+Tue 2027-01-05 20:30:00 KST        5 days -         - a233-kr-run-0105-signals.timer a233-kr-run-0105-signals.service
+Wed 2027-01-06 06:31:00 KST        6 days -         - a233-us-run-0106h.timer        a233-us-run-0106h.service
+Wed 2027-01-06 15:45:00 KST        6 days -         - a233-kr-run-0106-fills.timer   a233-kr-run-0106-fills.service
+Wed 2027-01-06 20:30:00 KST        6 days -         - a233-kr-run-0106-signals.timer a233-kr-run-0106-signals.service
+Thu 2027-01-07 06:31:00 KST 1 week 0 days -         - a233-us-run-0107h.timer        a233-us-run-0107h.service
+Thu 2027-01-07 15:45:00 KST 1 week 0 days -         - a233-kr-run-0107-fills.timer   a233-kr-run-0107-fills.service
+Thu 2027-01-07 20:30:00 KST 1 week 0 days -         - a233-kr-run-0107-signals.timer a233-kr-run-0107-signals.service
+
+13 timers listed.
