@@ -1,0 +1,81 @@
+# a233 5.2 — KR 메우기 두 회차(2026-12-31 11:00 · 11:15 KST, 사람 승인 2026-12-31 「1」 — design D10 185)
+# 두 회차 모두 실패. 도구가 평일 장중 차단 창 안이라고 실행을 거절함(실 API 호출 0 · 429 0). 빠진 KR 단계 셋은 그대로 빠져 있음.
+# 키 폴더 · 시험용 폴더 경로는 가림. 실행은 일회용 systemd 사용자 타이머(코드 기준 3436e052f, 저장소의 analysis/harness/live_run/kr-run.sh)가 띄움. 값 · 가격은 찍지 않음(이름 · 사유 · 건수 · 시각만).
+
+## 1. 실행 출력(원문) — 2026-12-31 11:00 체결 메우기(타이머 a233-kr-catchup-1231-fills, 실행 날짜 2026-12-30 · 상한 900)
+시작 2026-12-31 11:00:00 KST HEAD f7185a38bdb66540532d88b6043f9928965c61de 이름표 kr-1230-catchup-fills 단계 fills --max-calls 900 --max-dart-calls 0
+$ go run ./tools/a233-lane-paper-compare run --market KR --date 2026-12-30 --stage fills --config-dir <둘째 키 폴더> --max-calls 900  --state <시험용>/state
+a233-lane-paper-compare: a233: run refused inside the market-hours block window (2026-12-31T11:00:00+09:00)
+exit status 1
+rc=1
+끝 2026-12-31 11:00:00 KST 걸린 시간 0.2초(빌드 포함)
+
+## 2. 실행 출력(원문) — 2026-12-31 11:15 신호 메우기(타이머 a233-kr-catchup-1231-signals, 실행 날짜 2026-12-30 · 상한 900 · OpenDART 상한 1)
+체결 회차(kr-1230-catchup-fills)가 rc 0 이 아니거나 429 가 있었음 — 신호 회차를 부르지 않음
+rc=94
+
+## 3. 거절 문구가 나온 자리(코드 인용 — 상수 · 주석만, AST 산출물은 만들지 않음)
+- 문구: tools/a233-lane-paper-compare/run_cmd.go:174 「a233: run refused inside the market-hours block window (%s)」
+- 창의 정의(tools/a233-lane-paper-compare/markethours.go):
+  marketHoursKRBlockStart = 8*time.Hour + 30*time.Minute
+  marketHoursKRBlockEnd   = 15*time.Hour + 40*time.Minute
+  marketHoursUSBlockStart = 9 * time.Hour
+  marketHoursUSBlockEnd   = 16*time.Hour + 30*time.Minute
+- 주석(같은 파일): 「차단 창 시작·끝의 유일한 정의 자리임(현지 자정부터, 양끝 포함).」 · 「휴장일은 보지 않음 — 사람이 잘못된 시각에 돌리는 것을 막는 용도라 달력 호출 없이 판정함.」 · 「marketHoursWindows 는 run 을 거부하는 평일 현지 시각 창 표임(design D1).」
+- 2026-12-31 은 목요일이고 11:00 KST 는 Asia/Seoul 창(08:30 ~ 15:40) 안이다. 한국 휴장일이어도 도구는 달력을 보지 않는다(위 주석).
+- 견줄 관측: 평일 15:45 · 20:30 KST 회차(2026-12-28 · 2026-12-29 · 2026-12-30)와 06:31 KST 회차는 이 거절 없이 돌았다(원문 5.2-kr-run-2026-12-28.txt · 5.2-kr-run-2026-12-30.txt · 5.2-us-run-*.txt).
+- 시각 환산(date 명령): 2026-12-31 15:45 KST = 목 2026-12-31 01:45 EST · 16:00 KST = 02:00 EST.
+
+## 4. 실행 뒤 확인(외부 호출 0, 2026-12-31 11:2x KST 에 잼)
+- 세기 스크립트(first_run_count/count.py) rc 0 — 첫 줄과 합계:
+상태 폴더 <시험용>/state — JSON 파일 63개
+---- 합계 ----
+봉 합계 | day/daily | 전체 1201524 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | day/index_daily | 전체 5249 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | fills/Index | 전체 3400 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | fills/Stocks | 전체 6000 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+사유 합계 | cvbd_detail_incomplete | 값 0
+사유 합계 | cvbd_held_unconfirmed | 값 0
+사유 합계 | index_recent_gaps_over_limit | 값 0
+- verify rc 0 — verify: 21 단계 바이트 동일
+  (19 → 21 은 2026-12-31 06:31 US 회차가 쓴 US 2026-12-30 체결 · 신호 두 단계다 — 아래 7절. KR 단계는 늘지 않았다.)
+- 상태 폴더의 JSON 파일 63(57 + US 두 단계의 6). 2026-12-31 10:59 뒤에 바뀐 상태 폴더 파일 0.
+- days/KR/ 아래: 2026-12-24(fills · signals) · 2026-12-28(fills · signals) · 2026-12-29(fills). 2026-12-29/signals 와 2026-12-30 은 없다.
+
+## 5. 엔진 로그의 한도 줄 — 2026-12-31(analysis/harness/first_run_count/ratewin.py engine.log soak.log 2026-12-31 10:30-11:00 11:00-11:01 11:01-11:30, rc 0 — 줄 수와 시각만)
+마지막 줄 시각(KST) engine 2026-12-31 11:15:55 · soak 2026-12-31 11:16:13 · 시각 못 읽은 줄 {'eng': 386, 'soak': 615}
+[10:30~11:00 KST] engine 줄 30 수준 {'INFO': 29, 'ERROR': 1} 한도 줄 1 ['10:44:20'] | soak 줄 7 한도 줄 5 ['10:43:49', '10:44:05', '10:44:20', '10:44:36', '10:59:53']
+[11:00~11:01 KST] engine 줄 1 수준 {'INFO': 1} 한도 줄 0 [] | soak 줄 2 한도 줄 2 ['11:00:09', '11:00:25']
+[11:01~11:30 KST] engine 줄 15 수준 {'INFO': 15} 한도 줄 0 [] | soak 줄 3 한도 줄 3 ['11:15:42', '11:15:58', '11:16:13']
+(도구의 실 API 호출이 0 이므로 이 줄들은 도구와 무관하다. 한국 휴장일 오전에도 엔진 한도 줄 1 · soak 묶음이 16분 주기로 있다는 관측으로만 적는다.)
+
+## 6. 타이머(2026-12-31 11:2x KST — systemctl --user list-timers, 다음 실행 시각과 이름만)
+남은 a233 타이머 12(15 → 12: 06:31 US 회차 1 · 메우기 2 가 끝남) · 실패한 a233 단위 5(a233-kr-run-1229-signals · a233-kr-run-1230-fills · a233-kr-run-1230-signals · a233-kr-catchup-1231-fills · a233-kr-catchup-1231-signals) · 재부팅 없음(부팅 2026-12-13 16:41).
+Fri 2027-01-01 06:31:00 KST a233-us-run-0101h.timer
+Mon 2027-01-04 15:45:00 KST a233-kr-run-0104-fills.timer
+Mon 2027-01-04 20:30:00 KST a233-kr-run-0104-signals.timer
+Tue 2027-01-05 06:31:00 KST a233-us-run-0105h.timer
+Tue 2027-01-05 15:45:00 KST a233-kr-run-0105-fills.timer
+Tue 2027-01-05 20:30:00 KST a233-kr-run-0105-signals.timer
+Wed 2027-01-06 06:31:00 KST a233-us-run-0106h.timer
+Wed 2027-01-06 15:45:00 KST a233-kr-run-0106-fills.timer
+Wed 2027-01-06 20:30:00 KST a233-kr-run-0106-signals.timer
+Thu 2027-01-07 06:31:00 KST a233-us-run-0107h.timer
+Thu 2027-01-07 15:45:00 KST a233-kr-run-0107-fills.timer
+Thu 2027-01-07 20:30:00 KST a233-kr-run-0107-signals.timer
+
+## 7. 실행 출력(원문만) — 2026-12-31 06:31 US 회차(타이머 a233-us-run-1231h, 실행 날짜 2026-12-30)
+(상세 확인 — report · 레인 A 결측 목록 · 장부 읽기 — 은 하지 않았다. verify 단계 수 19 → 21 의 근거로 원문만 남긴다.)
+시작 2026-12-31 06:31:00 KST HEAD f7185a38bdb66540532d88b6043f9928965c61de 이름표 daily-1231 --max-calls 3000 --max-edgar-calls 2000
+$ go run ./tools/a233-lane-paper-compare run --market US --date 2026-12-30 --config-dir <둘째 키 폴더> --max-calls 3000 --max-edgar-calls 2000 --disclosure-cache <시험용>/disclosure-cache --state <시험용>/state
+run: 규칙 판 2026-12-25b (sha256 791aeb07e118)
+run: US 2026-12-30 fills 씀
+run: US 2026-12-30 signals 씀
+run: 창 확인 US — 걸음 0 · 확인한 가장 이른 날 2026-03-11 · 창의 가장 오래된 봉 2026-03-17 · 창 200봉 가운데 200번째 봉까지 · 구멍 0 · 창 끝 물음 묻지 않음(완료) · 멈춘 이유 완료
+run: 공시 HTTP 시도 94 / 상한 2000
+run: 공시 전송 계측 — 응답 200×94 · 전송 오류 0
+run: 호출 간격 — official/candles 요청 1012 · limit 20 · 429 0 · 쉼 95.3초; official/market-calendar 요청 7 · limit 3 · 429 0 · 쉼 3.3초
+run: 전송 계측 — GET 응답 200×1018 404×1 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 1019 / 1019 · limit 3 · remaining 최소 1 · reset 최대 1
+run: HTTP 시도 1019 / 상한 3000
+rc=0
+끝 2026-12-31 06:34:28 KST 걸린 시간 207.6초(빌드 포함)
