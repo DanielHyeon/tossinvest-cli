@@ -1,0 +1,181 @@
+# a233 5.2 — KR 메우기 두 회차, 다시 돌린 것(2026-12-31 16:00 · 16:15 KST, 사람 승인 2026-12-31 「1번으로 진행하세요」 — design D10 186)
+# 둘 다 rc 0 · 429 0. 빠진 KR 단계 셋(2026-12-29 신호 · 2026-12-30 체결 · 2026-12-30 신호)을 메움. OpenDART 호출 0.
+# 키 폴더 · 시험용 폴더 경로는 가림. 실행은 일회용 systemd 사용자 타이머(코드 기준 3436e052f, 저장소의 analysis/harness/live_run/kr-run.sh)가 띄움. 값 · 가격은 찍지 않음(이름 · 사유 · 건수 · 시각만).
+
+## 1. 등록 전 차단 창 확인(2026-12-31 15:38 KST — 외부 호출 0)
+저장소의 tools/a233-lane-paper-compare/markethours.go 를 저장소 밖 임시 폴더에 그대로 복사해(cmp 동일) marketHoursBlocked 에 KST 시각을 넣어 찍은 것:
+2026-12-31 11:00:00 KST blocked=true
+2026-12-31 15:40:00 KST blocked=true
+2026-12-31 15:40:01 KST blocked=false
+2026-12-31 15:45:00 KST blocked=false
+2026-12-31 15:52:00 KST blocked=false
+2026-12-31 16:00:00 KST blocked=false
+2026-12-31 16:10:00 KST blocked=false
+2026-12-31 16:15:00 KST blocked=false
+2026-12-31 16:30:00 KST blocked=false
+2026-12-31 22:59:59 KST blocked=false
+2026-12-31 23:00:00 KST blocked=true
+(11:00 의 true 는 오전의 실제 거절과 같다 — 대조군. 확인 시각이 15:38 이라 15:45 는 촉박하다고 보고 사람이 허락한 16:00 · 16:15 로 등록했다.)
+
+## 2. 실행 출력(원문) — 2026-12-31 16:00 체결 메우기(타이머 a233-kr-catchup2-1231-fills, 실행 날짜 2026-12-30 · 상한 900)
+시작 2026-12-31 16:00:00 KST HEAD 64ec828a0ccaad9de88ba9219b477ecf7230daf3 이름표 kr-1230-catchup2-fills 단계 fills --max-calls 900 --max-dart-calls 0
+$ go run ./tools/a233-lane-paper-compare run --market KR --date 2026-12-30 --stage fills --config-dir <둘째 키 폴더> --max-calls 900  --state <시험용>/state
+run: 규칙 판 2026-12-25b (sha256 791aeb07e118)
+run: KR 2026-12-30 fills 씀
+run: 창 확인 KR — 걸음 0 · 확인한 가장 이른 날 2026-03-09 · 창의 가장 오래된 봉 2026-03-11 · 창 200봉 가운데 200번째 봉까지 · 구멍 0 · 창 끝 물음 묻지 않음(완료) · 멈춘 이유 완료
+run: 공시 원문 없음(메우기) 51종목(KR 2026-12-29): 032830 006400 010120 011200 298040 267260 096770 006800 035720 010140 010950 079550 005940 259960 071050 016360 326030 032640 009830 271560 047040 062040 008930 267270 036570 001440 454910 036460 111770 009420 103590 028670 006360 139130 457190 082740 020150 489790 450080 018670 112610 051600 000120 103140 439260 001120 316140 033780 024110 000100 031210
+run: 레인 B 공시 호출(KR 2026-12-29): 보유 0 · 후보 0 · 비교 기업 0 · 시장 0
+run: 호출 간격 — official/candles 요청 600 · limit 20 · 429 0 · 쉼 56.5초; official/market-calendar 요청 1 · limit 3 · 429 0 · 쉼 0.0초; official/market-indicator-candles 요청 4 · limit 5 · 429 0 · 쉼 0.8초
+run: 전송 계측 — GET 응답 200×605 · 전송 오류 0 · 토큰 발급 1(2xx 1) · 한도 헤더 읽힘 605 / 605 · limit 20 · remaining 최소 2 · reset 최대 1
+run: HTTP 시도 605 / 상한 900
+rc=0
+끝 2026-12-31 16:02:15 KST 걸린 시간 135.5초(빌드 포함)
+
+## 3. 실행 출력(원문) — 2026-12-31 16:15 신호 메우기(타이머 a233-kr-catchup2-1231-signals, 실행 날짜 2026-12-30 · 상한 900 · OpenDART 상한 1)
+시작 2026-12-31 16:15:00 KST HEAD 64ec828a0ccaad9de88ba9219b477ecf7230daf3 이름표 kr-1230-catchup2-signals 단계 signals --max-calls 900 --max-dart-calls 1
+$ go run ./tools/a233-lane-paper-compare run --market KR --date 2026-12-30 --stage signals --config-dir <둘째 키 폴더> --max-calls 900 --max-dart-calls 1 --disclosure-cache <시험용>/disclosure-cache --state <시험용>/state
+run: 규칙 판 2026-12-25b (sha256 791aeb07e118)
+run: KR 2026-12-30 signals 씀
+run: 창 확인 KR — 걸음 0 · 확인한 가장 이른 날 2026-03-09 · 창의 가장 오래된 봉 2026-03-11 · 창 200봉 가운데 200번째 봉까지 · 구멍 0 · 창 끝 물음 묻지 않음(완료) · 멈춘 이유 완료
+run: 공시 원문 없음(메우기) 31종목(KR 2026-12-30): 298040 003550 003670 028050 278470 000150 071050 326030 047040 008930 001440 022100 011790 111770 009420 302440 066970 017800 282330 001720 489790 007070 000120 439260 001120 316140 033780 024110 031210 139130 011200
+run: 레인 B 공시 호출(KR 2026-12-30): 보유 0 · 후보 0 · 비교 기업 0 · 시장 0
+run: 공시 HTTP 시도 0 / 상한 1
+run: 공시 전송 계측 — 응답 0 · 전송 오류 0
+run: 호출 간격 — official/candles 요청 596 · limit 20 · 429 0 · 쉼 56.5초; official/market-calendar 요청 1 · limit 3 · 429 0 · 쉼 0.0초; official/market-indicator-candles 요청 2 · limit 5 · 429 0 · 쉼 0.4초
+run: 전송 계측 — GET 응답 200×599 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 599 / 599 · limit 20 · remaining 최소 2 · reset 최대 1
+run: HTTP 시도 599 / 상한 900
+rc=0
+끝 2026-12-31 16:17:13 KST 걸린 시간 132.9초(빌드 포함)
+
+## 4. 쓰인 상태 파일(수정 시각 · 바이트 · 경로 — 2026-12-31 15:59 뒤에 바뀐 것 전부)
+2026-12-31 16:02 1204 days/KR/2026-12-29/signals/accounts.json
+2026-12-31 16:02 13130206 days/KR/2026-12-29/signals/inputs.json
+2026-12-31 16:02 79949 days/KR/2026-12-29/signals/signals.json
+2026-12-31 16:02 1205 days/KR/2026-12-30/fills/accounts.json
+2026-12-31 16:02 171473 days/KR/2026-12-30/fills/inputs.json
+2026-12-31 16:02 3 days/KR/2026-12-30/fills/signals.json
+2026-12-31 16:17 1667 days/KR/2026-12-30/signals/accounts.json
+2026-12-31 16:17 13126701 days/KR/2026-12-30/signals/inputs.json
+2026-12-31 16:17 79034 days/KR/2026-12-30/signals/signals.json
+(체결 메우기의 출력에는 「KR 2026-12-30 fills 씀」 한 줄뿐이나 2026-12-29 신호 단계 파일 셋도 같은 16:02 에 쓰였다.)
+2026-12-31 15:59 뒤에 바뀐 공시 캐시 파일 0.
+
+## 5. 메운 날의 장부 · 신호 — KR 2026-12-29(일회용 읽기 — 이름 · 사유 · 건수 · 날짜만, 실주문 아님, 외부 호출 0)
+- 신호 400건(레인, 통과, 사유 · 건수):
+    ('A', False, 'no_entry_setup') 146
+    ('A', False, 'backfill_no_original') 46
+    ('A', False, 'near_resistance') 7
+    ('A', False, 'history_short') 1
+    ('B', False, 'chart_range_ratio') 138
+    ('B', False, 'chart_not_sideways') 50
+    ('B', False, 'backfill_no_original') 6
+    ('B', False, 'chart_above_mid') 5
+    ('B', False, 'history_short') 1
+- 통과 종목 []
+- response_format_error: []
+- input_missing: []
+- daily_bar_missing: []
+- history_short: ['279570', '279570']
+- 지켜볼 종목의 신호 행: [('011200', False, 'backfill_no_original'), ('011200', False, 'chart_range_ratio')]
+- [fills] 원장 진행: 2026-12-29 fills · 국면 {'as_of': '2026-12-28', 'regime': 'defense', 'bars': 250, 'last_bar_date': '2026-12-28', 'close_source': 'KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07)'} · 마지막 판정 {'as_of': '2026-12-28', 'regime': 'defense', 'bars': 250, 'last_bar_date': '2026-12-28', 'close_source': 'KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07)'}
+    계좌 A: 보유 ['011200'] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 [] · 보유 열쇠 ['avg_price', 'entry_atr', 'entry_date', 'entry_price', 'invested', 'last_buy_price', 'last_buy_qty', 'market', 'qty', 'sector', 'stop_price', 'symbol', 'target', 'tranche']
+    계좌 B: 보유 [] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 [] · 보유 열쇠 []
+    계좌 B-noavg: 보유 [] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 [] · 보유 열쇠 []
+    사건 0건: []
+    trades 형 dict 크기 1 {'A': [{'market': 'KR', 'symbol': '011200', 'side': 'buy', 'kind': 'entry', 'tranche': 1}]}
+- [signals] 원장 진행: 2026-12-29 done · 국면 {'as_of': '2026-12-29', 'regime': 'neutral', 'bars': 249, 'last_bar_date': '2026-12-29', 'close_source': 'KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07)'} · 마지막 판정 {'as_of': '2026-12-29', 'regime': 'neutral', 'bars': 249, 'last_bar_date': '2026-12-29', 'close_source': 'KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07)'}
+    계좌 A: 보유 ['011200'] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 [] · 보유 열쇠 ['avg_price', 'entry_atr', 'entry_date', 'entry_price', 'invested', 'last_buy_price', 'last_buy_qty', 'market', 'qty', 'sector', 'stop_price', 'symbol', 'target', 'tranche']
+    계좌 B: 보유 [] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 [] · 보유 열쇠 []
+    계좌 B-noavg: 보유 [] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 [] · 보유 열쇠 []
+    사건 0건: []
+    trades 형 dict 크기 0 {}
+- [fills] 규칙 판 2026-12-25b sha 791aeb07e118 · IndexSymbol 'KOSPI' · Index 봉 400 · Cal {'market': 'KR', 'day': '2026-12-29', 'open': '09:00', 'close': '15:30'}
+    Stocks: {'011200': 400}
+- [signals] 규칙 판 2026-12-25b sha 791aeb07e118 · 거래일 252개 끝 ['2026-12-23', '2026-12-24', '2026-12-28', '2026-12-29'] · 후보 A 200 · 후보 B 200
+- 후보군 {'status': 'ok', 'built': '2026-12-28', 'fetched_at': '2026-12-28T11:30:13Z', 'listed': 801, 'members': 200, 'details_unconfirmed': 0, 'price_unconfirmed': 0}
+- lane_b_calls {'held': 0, 'candidates': 0, 'peers': 0, 'market': 0}
+- 레인 A 점수 기록 46건 · 결측 사유별: {'corpcode_backfill_no_original': 46}
+    지켜볼 종목 011200 ['corpcode_backfill_no_original'] {}
+- 레인 A 논리 손절 기록 46건 · 결측 사유별: {'corpcode_backfill_no_original': 46}
+    지켜볼 종목 011200 ['corpcode_backfill_no_original'] {'logic_stop': None}
+- earnings 형 NoneType
+- 지켜볼 종목이 후보 A 에 있는가: {'011200': True} · 점수 기록에 있는가: {'011200': True}
+
+## 6. 메운 날의 장부 · 신호 — KR 2026-12-30(같은 읽기)
+- 신호 400건(레인, 통과, 사유 · 건수):
+    ('A', False, 'no_entry_setup') 160
+    ('A', False, 'backfill_no_original') 25
+    ('A', False, 'near_resistance') 14
+    ('A', False, 'history_short') 1
+    ('B', False, 'chart_range_ratio') 138
+    ('B', False, 'chart_not_sideways') 50
+    ('B', False, 'chart_above_mid') 6
+    ('B', False, 'backfill_no_original') 5
+    ('B', False, 'history_short') 1
+- 통과 종목 []
+- response_format_error: []
+- input_missing: []
+- daily_bar_missing: []
+- history_short: ['279570', '279570']
+- 지켜볼 종목의 신호 행: [('011200', False, 'near_resistance'), ('011200', False, 'chart_range_ratio')]
+- [fills] 원장 진행: 2026-12-30 fills · 국면 {'as_of': '2026-12-29', 'regime': 'neutral', 'bars': 249, 'last_bar_date': '2026-12-29', 'close_source': 'KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07)'} · 마지막 판정 {'as_of': '2026-12-29', 'regime': 'neutral', 'bars': 249, 'last_bar_date': '2026-12-29', 'close_source': 'KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07)'}
+    계좌 A: 보유 ['011200'] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 [] · 보유 열쇠 ['avg_price', 'entry_atr', 'entry_date', 'entry_price', 'invested', 'last_buy_price', 'last_buy_qty', 'market', 'qty', 'sector', 'stop_price', 'symbol', 'target', 'tranche']
+    계좌 B: 보유 [] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 [] · 보유 열쇠 []
+    계좌 B-noavg: 보유 [] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 [] · 보유 열쇠 []
+    사건 0건: []
+    trades 형 dict 크기 0 {}
+- [signals] 원장 진행: 2026-12-30 done · 국면 {'as_of': '2026-12-30', 'regime': 'defense', 'bars': 250, 'last_bar_date': '2026-12-30', 'close_source': 'KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07)'} · 마지막 판정 {'as_of': '2026-12-30', 'regime': 'defense', 'bars': 250, 'last_bar_date': '2026-12-30', 'close_source': 'KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07)'}
+    계좌 A: 보유 ['011200'] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 [] · 보유 열쇠 ['avg_price', 'entry_atr', 'entry_date', 'entry_price', 'invested', 'last_buy_price', 'last_buy_qty', 'market', 'qty', 'sector', 'stop_price', 'symbol', 'target', 'tranche']
+    계좌 B: 보유 [] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 [] · 보유 열쇠 []
+    계좌 B-noavg: 보유 [] · 대기 주문 0 · 손절 주문 0 · hold_counts 열쇠 [] · 보유 열쇠 []
+    사건 3건: [{'account': 'A', 'market': 'KR', 'kind': 'regime_reduce', 'reason': 'neutral→defense'}, {'account': 'B', 'market': 'KR', 'kind': 'regime_reduce', 'reason': 'neutral→defense'}, {'account': 'B-noavg', 'market': 'KR', 'kind': 'regime_reduce', 'reason': 'neutral→defense'}]
+    trades 형 dict 크기 0 {}
+- [fills] 규칙 판 2026-12-25b sha 791aeb07e118 · IndexSymbol 'KOSPI' · Index 봉 400 · Cal {'market': 'KR', 'day': '2026-12-30', 'open': '09:00', 'close': '15:30'}
+    Stocks: {'011200': 400}
+- [signals] 규칙 판 2026-12-25b sha 791aeb07e118 · 거래일 253개 끝 ['2026-12-24', '2026-12-28', '2026-12-29', '2026-12-30'] · 후보 A 200 · 후보 B 200
+- 후보군 {'status': 'ok', 'built': '2026-12-28', 'fetched_at': '2026-12-28T11:30:13Z', 'listed': 801, 'members': 200, 'details_unconfirmed': 0, 'price_unconfirmed': 0}
+- lane_b_calls {'held': 0, 'candidates': 0, 'peers': 0, 'market': 0}
+- 레인 A 점수 기록 25건 · 결측 사유별: {'corpcode_backfill_no_original': 25}
+- 레인 A 논리 손절 기록 26건 · 결측 사유별: {'corpcode_backfill_no_original': 26}
+    지켜볼 종목 011200 ['corpcode_backfill_no_original'] {'logic_stop': None}
+- earnings 형 NoneType
+- 지켜볼 종목이 후보 A 에 있는가: {'011200': True} · 점수 기록에 있는가: {'011200': False}
+
+## 7. 실행 뒤 확인(외부 호출 0, 2026-12-31 16:2x KST 에 잼)
+- 세기 스크립트(first_run_count/count.py) rc 0 — 첫 줄과 합계:
+상태 폴더 <시험용>/state — JSON 파일 72개
+---- 합계 ----
+봉 합계 | day/daily | 전체 1407766 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | day/index_daily | 전체 5998 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | fills/Index | 전체 3800 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+봉 합계 | fills/Stocks | 전체 6400 · 시가·종가가 고저 밖 0 · 고가<저가 0 · 저가≤0 0 · 못 읽음 0
+사유 합계 | cvbd_detail_incomplete | 값 0
+사유 합계 | cvbd_held_unconfirmed | 값 0
+사유 합계 | index_recent_gaps_over_limit | 값 0
+- verify rc 0 — verify: 24 단계 바이트 동일  (21 → 24: KR 세 단계)
+- report --as-of 2026-12-30 rc 0(462줄). 값이 들어 있어 본문은 옮기지 않음. 머리 줄의 표본 기간: 「KR 2026-12-24 ~ 2026-12-30 (관측 4일) · US 2026-12-18 ~ 2026-12-30 (관측 8일)」.
+- 상태 폴더의 JSON 파일 72(63 + 9).
+- days/KR/ 아래: 2026-12-24 · 2026-12-28 · 2026-12-29 · 2026-12-30 모두 fills · signals.
+
+## 8. 엔진 로그의 한도 줄 — 2026-12-31(analysis/harness/first_run_count/ratewin.py engine.log soak.log 2026-12-31 15:30-16:00 16:00-16:03 16:03-16:15 16:15-16:18, rc 0 — 줄 수와 시각만)
+마지막 줄 시각(KST) engine 2026-12-31 16:17:08 · soak 2026-12-31 16:03:18 · 시각 못 읽은 줄 {'eng': 386, 'soak': 615}
+[15:30~16:00 KST] engine 줄 29 수준 {'INFO': 29} 한도 줄 0 [] | soak 줄 8 한도 줄 6 ['15:31:42', '15:31:58', '15:47:15', '15:47:31', '15:47:46', '15:48:02']
+[16:00~16:03 KST] engine 줄 3 수준 {'INFO': 3} 한도 줄 0 [] | soak 줄 0 한도 줄 0 []
+[16:03~16:15 KST] engine 줄 12 수준 {'INFO': 11, 'ERROR': 1} 한도 줄 1 ['16:03:50'] | soak 줄 5 한도 줄 4 ['16:03:18', '16:03:34', '16:03:50', '16:04:05']
+[16:15~16:18 KST] engine 줄 3 수준 {'INFO': 3} 한도 줄 0 [] | soak 줄 0 한도 줄 0 []
+(체결 메우기는 16:00:00 ~ 16:02:15, 신호 메우기는 16:15:00 ~ 16:17:13 에 돌았다.)
+
+## 9. 타이머(2026-12-31 16:2x KST — systemctl --user list-timers, 다음 실행 시각과 이름만)
+남은 a233 타이머 12(14 → 12) · 실패한 a233 단위 5(앞과 같음 — 새 메우기 둘은 성공) · 재부팅 없음(부팅 2026-12-13 16:41).
+Fri 2027-01-01 06:31:00 KST a233-us-run-0101h.timer
+Mon 2027-01-04 15:45:00 KST a233-kr-run-0104-fills.timer
+Mon 2027-01-04 20:30:00 KST a233-kr-run-0104-signals.timer
+Tue 2027-01-05 06:31:00 KST a233-us-run-0105h.timer
+Tue 2027-01-05 15:45:00 KST a233-kr-run-0105-fills.timer
+Tue 2027-01-05 20:30:00 KST a233-kr-run-0105-signals.timer
+Wed 2027-01-06 06:31:00 KST a233-us-run-0106h.timer
+Wed 2027-01-06 15:45:00 KST a233-kr-run-0106-fills.timer
+Wed 2027-01-06 20:30:00 KST a233-kr-run-0106-signals.timer
+Thu 2027-01-07 06:31:00 KST a233-us-run-0107h.timer
+Thu 2027-01-07 15:45:00 KST a233-kr-run-0107-fills.timer
+Thu 2027-01-07 20:30:00 KST a233-kr-run-0107-signals.timer
