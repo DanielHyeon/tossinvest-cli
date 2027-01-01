@@ -1,0 +1,151 @@
+{
+  "file": "tools/a233-lane-paper-compare/run_meter.go",
+  "source_sha256": "970acba89e66081438e8f92bcdbfa539276dc1fb40ce36610a0e0307c484afdc",
+  "package": "main",
+  "function": "String",
+  "receiver": "callMeter",
+  "signature": "callMeter.String(params=0, results=1)",
+  "start": {
+    "line": 60,
+    "column": 1
+  },
+  "end": {
+    "line": 79,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 64,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 68,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 72,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 75,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 78,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 62,
+        "column": 2
+      },
+      "text": "b.WriteString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 64,
+        "column": 20
+      },
+      "text": "slices.Sorted"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 64,
+        "column": 34
+      },
+      "text": "maps.Keys"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 65,
+        "column": 3
+      },
+      "text": "fmt.Fprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 69,
+        "column": 3
+      },
+      "text": "b.WriteString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 71,
+        "column": 2
+      },
+      "text": "fmt.Fprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 73,
+        "column": 3
+      },
+      "text": "fmt.Fprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 76,
+        "column": 3
+      },
+      "text": "fmt.Fprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 78,
+        "column": 9
+      },
+      "text": "b.String"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 63,
+        "column": 2
+      }
+    },
+    {
+      "kind": "+=",
+      "at": {
+        "line": 66,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

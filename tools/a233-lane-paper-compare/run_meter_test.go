@@ -62,6 +62,9 @@ func TestCallMeterCountsTransport(t *testing.T) {
 		}
 		return &http.Response{StatusCode: s.code, Body: io.NopCloser(strings.NewReader(`{}`)), Header: h, Request: r}, nil
 	})
+	old := runDeps.now
+	t.Cleanup(func() { runDeps.now = old })
+	runDeps.now = func() time.Time { return atKST("2025-10-27", 15, 45) }
 	origin, _ := url.Parse("https://meter.test")
 	rec := &sourceRecorder{base: base, now: time.Now, origin: origin}
 	if got, want := rec.meter.String(), "GET 응답 0 · 전송 오류 0 · 토큰 발급 0(2xx 0) · 한도 헤더 읽힘 0 / 0"; got != want {
@@ -78,7 +81,9 @@ func TestCallMeterCountsTransport(t *testing.T) {
 	if _, err := rec.RoundTrip(req); err == nil || i != len(steps) {
 		t.Fatalf("refused request reached the server (err %v, sent %d)", err, i)
 	}
-	const want = "GET 응답 200×4 401×1 429×1 · 전송 오류 1 · 토큰 발급 3(2xx 1) · 한도 헤더 읽힘 4 / 6 · limit 20 · remaining 최소 3 · reset 최대 2"
+	// 429 응답의 기록(run_meter_429.go)은 줄 끝에 붙음 — 글자는 run_meter_429_test.go 가 고정함.
+	const want = "GET 응답 200×4 401×1 429×1 · 전송 오류 1 · 토큰 발급 3(2xx 1) · 한도 헤더 읽힘 4 / 6 · limit 20 · remaining 최소 3 · reset 최대 2" +
+		" · 첫 429 응답(2025-10-27 15:45:00 KST · code 못 읽음 · Retry-After 없음 · limit 20 · remaining 없음 · reset 없음)"
 	for n := 0; n < 30; n++ { // 상태 코드는 늘 오름차순(맵 순회 순서에 기대지 않음)
 		if got := rec.meter.String(); got != want {
 			t.Fatalf("meter line\n got %q\nwant %q", got, want)

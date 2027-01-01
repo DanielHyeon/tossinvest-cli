@@ -1,0 +1,8 @@
+# 리뷰 뒤 다시 돌린 변이(저장소 사본 · -run 'Meter|429|RunFailure'). 리뷰어의 15개 표는 review.md §109
+대조군(무변이) | 통과
+M12 Close 전달 제거 | 잡힘 | TestMeter429BrokenBodyStillFails
+M13 정규식 끝 고정 제거 | 잡힘 | TestMeter429Line,TestMeter429Line/코드_뒤에_딴_글자,TestMeter429Line/코드_65자
+M14 길이 상한 제거 | 잡힘 | TestMeter429Line,TestMeter429Line/코드_65자
+M16 처음 받은 오류를 넘기지 않음 | 잡힘 | TestMeter429BrokenBodyStillFails
+M17 봉투 아님을 가르지 않음 | 잡힘 | TestFetchRetry429KnownLimit
+대조군(끝) | 통과

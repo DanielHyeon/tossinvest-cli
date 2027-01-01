@@ -20,10 +20,11 @@ type callMeter struct {
 	tokens   int         // 서버로 보낸 토큰 발급 POST 수
 	tokensOK int         // 그중 2xx 응답 수
 	// 한도 헤더는 GET 응답에서 셋이 다 읽힐 때만 셈(fetchReadLimits — 받기 문과 같은 읽기). 토큰 응답의 헤더는 읽지 않음.
-	withLim   int // 한도 헤더가 읽힌 GET 응답 수
-	limit     int // 가장 최근에 읽힌 X-RateLimit-Limit
-	minRemain int // 읽힌 X-RateLimit-Remaining 의 최솟값(한도에 가장 가까이 간 순간)
-	maxReset  int // 읽힌 X-RateLimit-Reset 의 최댓값
+	withLim   int    // 한도 헤더가 읽힌 GET 응답 수
+	limit     int    // 가장 최근에 읽힌 X-RateLimit-Limit
+	minRemain int    // 읽힌 X-RateLimit-Remaining 의 최솟값(한도에 가장 가까이 간 순간)
+	maxReset  int    // 읽힌 X-RateLimit-Reset 의 최댓값
+	first429  string // 첫 429 응답의 기록(run_meter_429.go) — 없었으면 빈 글자
 }
 
 // note 는 보낸 요청 하나의 결과를 셈. token 은 그 요청이 토큰 발급 POST 였는지임. err 가 nil 이 아니면 resp 는 nil 임(RoundTripper 계약).
@@ -41,6 +42,9 @@ func (m *callMeter) note(token bool, resp *http.Response, err error) {
 			m.codes = map[int]int{}
 		}
 		m.codes[resp.StatusCode]++
+		if resp.StatusCode == http.StatusTooManyRequests {
+			m.note429(resp, runDeps.now()) // 어느 한도였는지 가를 값 — 적기만 함
+		}
 		if l := fetchReadLimits(resp.Header); l.ok {
 			if m.withLim == 0 || l.remaining < m.minRemain {
 				m.minRemain = l.remaining
@@ -67,6 +71,9 @@ func (m *callMeter) String() string {
 	fmt.Fprintf(&b, " · 전송 오류 %d · 토큰 발급 %d(2xx %d) · 한도 헤더 읽힘 %d / %d", m.errs, m.tokens, m.tokensOK, m.withLim, total)
 	if m.withLim > 0 {
 		fmt.Fprintf(&b, " · limit %d · remaining 최소 %d · reset 최대 %d", m.limit, m.minRemain, m.maxReset)
+	}
+	if m.first429 != "" {
+		fmt.Fprintf(&b, " · 첫 429 응답(%s)", m.first429)
 	}
 	return b.String()
 }
